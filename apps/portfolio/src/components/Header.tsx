@@ -4,6 +4,7 @@ import { useTheme } from '../contexts/ThemeContext';
 const navigation = [
   { name: 'Home', path: '/' },
   { name: 'Projects', path: '/projects' },
+  { name: 'Crawl', path: '/crawl' },
   { name: 'Learning', path: '/learning' },
   { name: 'Interview', path: '/interview' },
   { name: 'System Design', path: '/system-design' },

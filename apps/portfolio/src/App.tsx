@@ -7,6 +7,7 @@ import LoadingSpinner from './components/LoadingSpinner';
 // Lazy-loaded route components for code splitting
 const Home = lazy(() => import('./pages/Home'));
 const Projects = lazy(() => import('./pages/Projects'));
+const Crawl = lazy(() => import('./pages/Crawl'));
 const Learning = lazy(() => import('./pages/Learning'));
 const LearningCategory = lazy(() => import('./pages/LearningCategory'));
 const Interview = lazy(() => import('./pages/Interview'));
@@ -23,6 +24,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/projects/*" element={<Projects />} />
+            <Route path="/crawl" element={<Crawl />} />
             <Route path="/learning" element={<Learning />} />
             <Route path="/learning/:categoryId" element={<LearningCategory />} />
             <Route path="/interview/*" element={<Interview />} />

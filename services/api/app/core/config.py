@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # Security
-    SECRET_KEY: str = "CHANGE-ME-IN-PRODUCTION"
+    SECRET_KEY: str = "CHANGE-ME-IN-PRODUCTION"  # noqa: S105 - placeholder, real value comes from env
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
