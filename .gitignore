@@ -69,3 +69,6 @@ ehthumbs.db
 tmp/
 temp/
 scratch/
+
+# Angular build cache
+.angular/

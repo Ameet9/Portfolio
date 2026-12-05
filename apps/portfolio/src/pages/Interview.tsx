@@ -1580,6 +1580,104 @@ Instead of re-evaluating each window from scratch ($\mathcal{O}(n^2)$), you main
 ⚠️ **Prerequisite:** Elements in \`nums\` must be **non-negative**. If negative numbers exist, the monotonic property breaks (expanding could decrease sum, shrinking could increase sum), and you must use a Prefix Sum + Hash Map / Monotonic Deque approach instead.`,
     tags: ['DSA', 'Sliding Window', 'Subarray Sum', 'Prefix Sum'],
   },
+
+  // ── Oct 8: Connection pool, RBAC guards, N-Queens ────────────────────────────
+  {
+    id: 'sd-pool-1',
+    category: 'System Design',
+    question: 'What happens when your database connection pool is exhausted under high traffic?',
+    answer: `Requests queue for a free connection. If the queue is unbounded, latency grows without limit and the app looks frozen while threads pile up.
+
+**Measured in a 50-requests-vs-5-slots load test (0.5s queries, 2s acquire timeout):** 5 ran immediately, 20 queued and succeeded, 25 timed out (50% failures, max wait 2.0s).
+
+**Fix:** bounded wait (acquire timeout), a cap on queue length, and clear errors (503 + Retry-After) so callers fail fast instead of hanging.`,
+    tags: ['System Design', 'Connection Pool', 'Backpressure', 'Timeouts'],
+  },
+  {
+    id: 'sd-pool-2',
+    category: 'System Design',
+    question: 'Backpressure vs load shedding: what is the trade-off?',
+    answer: `**Backpressure** makes callers wait (queue + timeout): higher success rate for moderate overload, but latency rises and waiting requests hold resources.
+
+**Load shedding** rejects immediately once the wait queue passes a threshold: bounded latency and protected resources, but more requests are refused.
+
+**Same load test with shedding (max 10 waiters):** 35 shed (70% failures) but the average wait dropped from 1.50s to 0.15s and the run finished in 1.5s vs 2.5s. Choose based on whether a slow answer or a fast "no" is worse for the user; shed low-priority traffic first.`,
+    tags: ['System Design', 'Load Shedding', 'Backpressure', 'Graceful Degradation'],
+  },
+  {
+    id: 'ng-rbac-1',
+    category: 'React & Angular',
+    question: 'How do you implement RBAC with Angular route guards and lazy loading, and why is it not enough on its own?',
+    answer: `Use functional guards (\`CanActivateFn\` + \`inject()\`) returning \`true\` or a \`UrlTree\` redirect, backed by a signal holding the current user. Pair the admin route with \`loadComponent: () => import(...)\` so the admin chunk is only fetched after the guard passes (the build output shows it as a separate lazy chunk).
+
+**Not enough alone:** guards are UX. Anyone can edit client JS or call the API directly, so the backend must enforce the same permissions. Test guards by running them in an injection context with a mocked/real \`AuthService\` per role and asserting \`true\` vs the redirect \`UrlTree\`.`,
+    tags: ['Angular', 'Route Guards', 'RBAC', 'Lazy Loading', 'Signals'],
+  },
+  {
+    id: 'dsa-42',
+    category: 'DSA',
+    question: 'Explain N-Queens and how backtracking solves it. What is its complexity?',
+    answer: `Place one queen per row. For each row try every column; if it does not share a column or diagonal (\`|r1-r2| == |c1-c2|\`) with earlier queens, place it and recurse; if the deeper rows fail, **undo** and try the next column.
+
+Worst case is roughly $\\mathcal{O}(n!)$ since it is a search over permutations with pruning. For N=8 the trace shows 92 solutions and 2,056 placements/backtracks, so constant-factor pruning matters.`,
+    tags: ['DSA', 'Backtracking', 'Recursion', 'N-Queens'],
+  },
+  {
+    id: 'dsa-43',
+    category: 'DSA',
+    question: 'How do bitmasks speed up N-Queens?',
+    answer: `Track attacked columns and both diagonal directions as three integers. Free squares in a row are \`full & ~(cols | d1 | d2)\`, the next candidate is \`free & -free\`, and moving to the next row shifts the diagonal masks (\`d1 << 1\`, \`d2 >> 1\`). Each safety check becomes O(1) instead of an O(n) scan.
+
+**Measured:** N=10 went from 0.98s to 0.02s (about 45x), N=11 from 5.6s to 0.12s. It is still exponential; only the constant factor improves.`,
+    tags: ['DSA', 'Bitmask', 'Backtracking', 'Optimization'],
+  },
+
+  // ── Oct 9: Outbox, Reactive Forms, LCA ──────────────────────────────────────
+  {
+    id: 'sd-outbox-1',
+    category: 'System Design',
+    question: 'How do you reliably publish an event after a database write without losing it on a crash?',
+    answer: `A DB commit and a broker publish cannot share one transaction (the **dual-write problem**): crash between them and you lose the event, or publish one for a write that rolled back.
+
+**Transactional outbox:** insert the business row and an \`outbox_events\` row (status PENDING) in the **same transaction**. A separate poller (or CDC such as Debezium) publishes pending rows and marks them PUBLISHED. In the demo, an order and its event survive a restart before any publish happens.`,
+    tags: ['System Design', 'Outbox Pattern', 'Dual Write', 'Reliability'],
+  },
+  {
+    id: 'sd-outbox-2',
+    category: 'System Design',
+    question: 'At-least-once vs exactly-once delivery: what does the outbox guarantee and how do you handle duplicates?',
+    answer: `The outbox gives **at-least-once**: if the poller crashes after publishing but before marking the row PUBLISHED, the event is published again. True exactly-once across a network is not realistic.
+
+Make consumers **idempotent** by deduplicating on a stable event id. To scale pollers, claim rows with \`SELECT ... FOR UPDATE SKIP LOCKED\`, index on status, and move events that keep failing to a NEEDS_REVIEW state so one poison message cannot block the queue.`,
+    tags: ['System Design', 'Idempotency', 'At-Least-Once', 'Eventual Consistency'],
+  },
+  {
+    id: 'ng-forms-1',
+    category: 'React & Angular',
+    question: 'How do you build a form whose fields are only known at runtime, and write a validator that spans several fields?',
+    answer: `Use Reactive Forms with a \`FormArray\` of \`FormGroup\`s (and nested \`FormArray\`s, e.g. a question with many options), rendered with \`formArrayName\` / \`formGroupName\`. Mutate it only through its API (\`push\`, \`removeAt\`, \`setControl\`) so validity and \`valueChanges\` stay in sync.
+
+A validator is just \`(control) => ValidationErrors | null\`. For rules spanning controls, attach it to the **parent** FormArray/FormGroup (e.g. "choice questions need 2+ non-blank options"). Test it without a DOM by instantiating the component and calling \`addQuestion()\`.`,
+    tags: ['Angular', 'Reactive Forms', 'FormArray', 'Custom Validators'],
+  },
+  {
+    id: 'dsa-44',
+    category: 'DSA',
+    question: 'Walk me through the recursive Lowest Common Ancestor algorithm. What does the return value mean?',
+    answer: `For each call: if the node is null return null; if it is one of the targets return it; otherwise recurse into every child. The return value means either "neither target is in my subtree" (null), or "a target (or the LCA) is somewhere below me".
+
+If **two** children return non-null, this node is the split point, so it is the LCA and bubbles up. If only one does, pass that result up unchanged. A node counts as its own ancestor. It assumes both targets exist and costs $\\mathcal{O}(n)$ per query.`,
+    tags: ['DSA', 'Trees', 'Recursion', 'LCA'],
+  },
+  {
+    id: 'dsa-45',
+    category: 'DSA',
+    question: 'How would you answer thousands of LCA queries on the same tree, and how does a BST differ?',
+    answer: `**Many queries on a static tree:** binary lifting. Precompute \`up[k][v]\` (the 2^k-th ancestor) in $\\mathcal{O}(n \\log n)$, then each query lifts the deeper node to equal depth and jumps both up together in $\\mathcal{O}(\\log n)$. Euler tour + sparse table gives $\\mathcal{O}(1)$ queries.
+
+**BST:** no need to search both sides. Walk from the root: if both values are smaller go left, if both larger go right, otherwise the current node is the LCA ($\\mathcal{O}(h)$, $\\mathcal{O}(1)$ space).`,
+    tags: ['DSA', 'LCA', 'Binary Lifting', 'BST'],
+  },
 ];
 
 // ─── Category config ──────────────────────────────────────────────────────────

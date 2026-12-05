@@ -5,7 +5,7 @@ const highlights = [
     title: 'Daily Builds',
     description: 'Hands-on projects covering full-stack, systems, and DSA',
     path: '/projects',
-    count: '59',
+    count: '65',
   },
   {
     title: 'Engineering Notes',
@@ -23,7 +23,7 @@ const highlights = [
     title: 'Interview Prep',
     description: 'Senior-level Q&A extracted from actual project work',
     path: '/interview',
-    count: '124',
+    count: '134',
   },
 ];
 
