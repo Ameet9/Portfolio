@@ -7,4 +7,11 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  server: {
+    // In development, /api/crawl is served by the Crawl Finder server
+    // (projects/crawl-finder, `npm run dev`). On Vercel it is api/crawl.ts.
+    proxy: {
+      '/api': 'http://localhost:4000',
+    },
+  },
 })

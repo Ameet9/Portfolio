@@ -136,7 +136,26 @@ interface MatchResult {
 
 Everything is in memory. `MAX_RESULTS` caps results per job, `MAX_MATCHES_PER_PAGE` per page, HTML snippets are truncated to 5 KB, and jobs expire. A single crawl of the default 200 pages fits comfortably in tens of MB.
 
+## Online mode (hosted)
+
+The job API above keeps crawls in memory and streams them over a second request (SSE), which needs one long-lived process. Serverless hosts give no such guarantee: the request that starts a job and the one that reads it can land on different instances. So the hosted version uses a different shape:
+
+```
+Browser (/crawl page)                      Vercel Function api/crawl.ts
+  POST /api/crawl {url, query, …}  ───────►  online.ts: validate ─ SSRF precheck ─ IP/concurrency limits
+  read NDJSON lines  ◄─────────────────────  new CrawlJob(…) → each event written as one JSON line
+  AbortController.abort()  ────────────────►  stream cancelled → job.stop()
+```
+
+* **One request = one crawl.** No job ids, TTLs or storage. The response stays open until `done`, which also makes "stop" trivial and leak-free.
+* **Same crawler.** `CrawlJob`, `safeHttp`, `urlPolicy`, `robots` and the extractors are reused unchanged; only the orchestration differs. `validate.ts` holds the request parsing both APIs share.
+* **NDJSON over `fetch` instead of SSE**, because `EventSource` cannot send a POST body, and a single streamed response needs no reconnect logic. Export happens in the browser from the streamed data.
+* **Public-safe settings** are built in `loadOnlineSettings()` (private targets and rendering always off, clamped limits, time budget under the function's 300 s `maxDuration`).
+* **Why not a container host?** A long-running server (Render, Fly, Cloud Run) could run the full job API with Playwright, but needs a new account, billing and secrets. The stateless design runs on the Vercel project the portfolio already uses. Its trade-offs: no JavaScript rendering online, and rate limits are per instance. The Vercel Firewall can add a global rate limit on `/api/crawl` if traffic grows.
+* The local Express server also mounts `POST /api/crawl`, so the portfolio page can be developed against it.
+
 ## Testing
 
 * **Unit**: URL normalisation, same-site checks, skip and trap rules, SSRF address checks, mode detection, each extractor.
 * **Integration**: `sample-site/server.ts` starts the multi-level site on `localhost:5055` and a decoy "external" site on `127.0.0.1:5056` that counts hits. Tests run full crawls (static and rendered) with `ALLOW_PRIVATE_TARGETS=true` and assert the exact set of crawled pages, zero external hits, deduplication, extraction output, failure handling, robots compliance and SSE progress.
+* **Online mode** (`test/online.test.ts`): a full NDJSON crawl with clamped options, SSRF refusals through the public handler, input/body/method validation, the origin policy, the per-IP limit, and stop-on-cancel.
