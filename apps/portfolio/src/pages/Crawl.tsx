@@ -1,5 +1,7 @@
 // ─── Crawl Finder showcase ────────────────────────────────────────────────────
 // Source lives in projects/crawl-finder (README, spec, architecture, tests).
+// The live demo calls the streaming API in apps/portfolio/api/crawl.ts.
+import CrawlRunner from '../components/crawl/CrawlRunner';
 
 const stack = [
   'TypeScript',
@@ -8,6 +10,7 @@ const stack = [
   'Playwright',
   'Cheerio',
   'Server-Sent Events',
+  'Vercel Functions',
   'React 19',
   'Vite',
   'Tailwind CSS',
@@ -39,6 +42,7 @@ const pipeline = [
   { name: 'UrlPolicy', detail: 'Normalisation, same-site rules, duplicate detection, skip rules and crawler-trap protection.' },
   { name: 'Extractor', detail: 'Cheerio-based tag, text, selector and metadata matchers, each result tagged with its page URL.' },
   { name: 'JobManager', detail: 'In-memory jobs with TTL, timeouts and a cap on concurrent crawls.' },
+  { name: 'Online mode', detail: 'A stateless endpoint for serverless hosts: one request runs one crawl and streams NDJSON, with public-safe limits and per-IP rate limiting.' },
 ];
 
 const security = [
@@ -58,6 +62,8 @@ const testing = [
 ];
 
 const api = [
+  { method: 'POST', path: '/api/crawl', note: 'Online: run a crawl and stream NDJSON until done' },
+  { method: 'GET', path: '/api/crawl', note: 'Online: defaults and limits' },
   { method: 'POST', path: '/api/crawls', note: 'Start a crawl' },
   { method: 'GET', path: '/api/crawls/:id', note: 'Full snapshot' },
   { method: 'GET', path: '/api/crawls/:id/events', note: 'SSE stream' },
@@ -89,6 +95,17 @@ export default function Crawl() {
           ))}
         </div>
         <p className="text-xs text-gray-400 dark:text-gray-600 font-mono">projects/crawl-finder</p>
+      </section>
+
+      {/* Live demo */}
+      <section className="space-y-4" id="try">
+        <h2 className="text-2xl font-bold">Try it online</h2>
+        <p className="text-gray-600 dark:text-gray-400 max-w-3xl">
+          Enter a public website and what to look for. The crawl runs on the server and results stream in as each page
+          is fetched. The online version crawls static HTML (no headless browser) with smaller limits than a local
+          install; run it locally for JavaScript rendering and bigger crawls.
+        </p>
+        <CrawlRunner />
       </section>
 
       {/* Features */}
@@ -178,7 +195,10 @@ npm install
 npx playwright install chromium
 cp .env.example .env
 npm run dev          # client on :5173, API on :4000
-npm test             # unit + integration tests`}</code>
+npm test             # unit + integration tests
+
+# Use this page's "Try it online" against your local API:
+cd apps/portfolio && npm run dev   # proxies /api to :4000`}</code>
         </pre>
       </section>
     </div>
