@@ -1,0 +1,9 @@
+# Postgres with a deliberately tiny connection ceiling so exhaustion reproduces on a laptop.
+services:
+  postgres:
+    image: postgres:16.4
+    command: ["postgres", "-c", "max_connections=15"]
+    environment:
+      POSTGRES_PASSWORD: ${PGPASSWORD:?set PGPASSWORD in your shell or .env}
+    ports:
+      - "127.0.0.1:5433:5432"
