@@ -1,0 +1,31 @@
+{
+  "name": "@crawl-finder/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test --test-concurrency=1 test/*.test.ts",
+    "sample-site": "tsx ../sample-site/server.ts"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "domhandler": "^5.0.3",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "ipaddr.js": "^2.5.0",
+    "playwright": "1.63.0",
+    "robots-parser": "^3.1.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3"
+  }
+}
