@@ -1,0 +1,814 @@
+{
+ "angular": [
+  {
+   "id": "auth-interceptor",
+   "title": "Angular Auto-Refreshing Auth Interceptor",
+   "desc": "This project demonstrates a production-ready HTTP Interceptor for Angular that automatically refreshes an expired access token using a refresh token, and robustly handles concurrent requests using an RxJS lock (BehaviorSubject).",
+   "hasReadme": true
+  },
+  {
+   "id": "component-forge",
+   "title": "ComponentForge: standalone mini UI library",
+   "desc": "Three standalone components (no NgModules) built around content projection.",
+   "hasReadme": true
+  },
+  {
+   "id": "crypto-ticker",
+   "title": "Live Crypto Ticker Dashboard",
+   "desc": "A real-time cryptocurrency dashboard built with Angular 18 that fetches and displays the current prices of popular cryptocurrencies, using RxJS for data stream management.",
+   "hasReadme": true
+  },
+  {
+   "id": "dynamic-form",
+   "title": "Angular Dynamic Form Builder",
+   "desc": "This project is a dynamic form builder built with Angular 18 using standalone components and the Reactive Forms module. It takes a JSON schema and generates a form dynamically, applying standard and custom validations.",
+   "hasReadme": true
+  },
+  {
+   "id": "gatekeeper",
+   "title": "Gatekeeper: lazy routes, guards and a resolver (Angular standalone)",
+   "desc": "canMatch -> canActivate -> resolve -> component. Each step can stop or redirect, so the component never renders half-loaded or unauthorized.",
+   "hasReadme": true
+  },
+  {
+   "id": "jobhunt-tracker",
+   "title": "Angular 18 JobHunt Tracker",
+   "desc": "A standalone Angular application to track job applications, demonstrating the use of Reactive Forms, Custom Validators, and HTTP Interceptors.",
+   "hasReadme": true
+  },
+  {
+   "id": "live-search",
+   "title": "Angular Live Search",
+   "desc": "This is a modern Angular standalone application demonstrating how to build a robust live search feature using RxJS.",
+   "hasReadme": true
+  },
+  {
+   "id": "pluggable-logger",
+   "title": "PluggableLogger (Angular 18)",
+   "desc": "Angular dependency injection, shown with a logger. Components call LoggerService. Which sinks receive the message is DI configuration, not component code.",
+   "hasReadme": true
+  },
+  {
+   "id": "rbac-demo",
+   "title": "Angular RBAC Route Guards + Lazy-Loaded Admin",
+   "desc": "Three tiers: public home, user dashboard (any logged-in user), admin panel (admins only). The admin component is lazy-loaded, so its code is only downloaded after the guard allows navigation.",
+   "hasReadme": true
+  },
+  {
+   "id": "signals-cart",
+   "title": "Angular Signals-Powered Shopping Cart",
+   "desc": "This project demonstrates how to build a reactive shopping cart in Angular using Angular Signals.",
+   "hasReadme": true
+  },
+  {
+   "id": "stock-ticker",
+   "title": "Real-Time Stock Ticker Dashboard",
+   "desc": "A Real-Time Stock Ticker Dashboard built with Angular 18 and RxJS. It displays a simulated list of stocks with prices that update every 2 seconds. The app includes a real-time search box to filter stocks by symbol.",
+   "hasReadme": true
+  },
+  {
+   "id": "survey-builder",
+   "title": "Angular Survey Builder (Reactive Forms + nested FormArray)",
+   "desc": "Add text / number / multiple-choice questions at runtime, reorder or remove them, and submit. Standalone component, Angular 18, typed Reactive Forms.",
+   "hasReadme": true
+  },
+  {
+   "id": "task-board",
+   "title": "Task Board: Angular CDK virtual scroll + drag and drop",
+   "desc": "5,000 tasks in a <cdk-virtual-scroll-viewport>, reorderable by drag, filterable by status, order persisted to localStorage.",
+   "hasReadme": true
+  },
+  {
+   "id": "widget-dashboard",
+   "title": "Dynamic Widget Dashboard (Angular)",
+   "desc": "Widgets (stats, to-do, weather) are created, configured and destroyed at runtime from a config array, with no widget hard-coded in the template.",
+   "hasReadme": true
+  }
+ ],
+ "databases": [
+  {
+   "id": "firebase",
+   "title": "firebase",
+   "desc": "",
+   "hasReadme": false
+  },
+  {
+   "id": "mongodb",
+   "title": "mongodb",
+   "desc": "",
+   "hasReadme": false
+  },
+  {
+   "id": "postgresql",
+   "title": "postgresql",
+   "desc": "",
+   "hasReadme": false
+  },
+  {
+   "id": "redis",
+   "title": "redis",
+   "desc": "",
+   "hasReadme": false
+  },
+  {
+   "id": "supabase",
+   "title": "supabase",
+   "desc": "",
+   "hasReadme": false
+  }
+ ],
+ "dsa": [
+  {
+   "id": "astar-router",
+   "title": "A* Router: Dijkstra vs A* on a grid",
+   "desc": "Shortest delivery path on a grid (0 open, 1 wall, 4-directional moves, unit cost), solved by Dijkstra and A*, with an expansion count and ASCII picture of what each explored.",
+   "hasReadme": true
+  },
+  {
+   "id": "bloom-filter",
+   "title": "Bloom filter from scratch: a duplicate-username checker",
+   "desc": "\"Definitely not seen\" or \"probably seen\", never a false \"no\", in fixed memory.",
+   "hasReadme": true
+  },
+  {
+   "id": "brightest-region",
+   "title": "Brightest Region Finder: Kadane's algorithm in 1D and 2D",
+   "desc": "Needs Pillow for the image part only (kadane.py has no dependencies).",
+   "hasReadme": true
+  },
+  {
+   "id": "capacity-planner",
+   "title": "Delivery Capacity Planner (Binary Search on the Answer)",
+   "desc": "Binary search runs over *possible capacities*, not the input array. It works because can_ship(capacity) is monotonic: once a capacity is enough, every larger one is too.",
+   "hasReadme": true
+  },
+  {
+   "id": "compass",
+   "title": "Compass: BFS vs Dijkstra vs A* on a grid",
+   "desc": "One engine, three algorithms. dijkstra is literally astar with h = 0, which is the \"A* generalises Dijkstra\" answer made concrete. bfs is the independent baseline.",
+   "hasReadme": true
+  },
+  {
+   "id": "daily-temperatures",
+   "title": "Daily Temperatures",
+   "desc": "This project solves the \"Daily Temperatures\" problem, where given an array of temperatures, the goal is to calculate the number of days you have to wait until a warmer temperature. If there is no future day for which this is possible, the answer is 0.",
+   "hasReadme": true
+  },
+  {
+   "id": "dijkstra",
+   "title": "Dijkstra's Flight Route Optimizer",
+   "desc": "This project implements Dijkstra's Algorithm to find the shortest (cheapest) paths between nodes in a graph. In our scenario, the graph represents a flight network where nodes are cities and edges are flights with a dollar cost.",
+   "hasReadme": true
+  },
+  {
+   "id": "fenwick-tree",
+   "title": "Fenwick Tree (Binary Indexed Tree)",
+   "desc": "A Fenwick Tree or Binary Indexed Tree (BIT) is a data structure that can efficiently update elements and calculate prefix sums in an array of numbers. It balances the time complexity of both operations to O(log N).",
+   "hasReadme": true
+  },
+  {
+   "id": "flow-max",
+   "title": "FlowMax: network bandwidth allocator (max-flow)",
+   "desc": "Input is one from to capacity per line. Output is the max flow, the saturated links (your real bottlenecks) and the min cut.",
+   "hasReadme": true
+  },
+  {
+   "id": "grid-traversal",
+   "title": "Number of Islands",
+   "desc": "The Number of Islands problem is a classic algorithmic challenge in grid traversal. Given an m x n 2D binary grid representing a map of '1's (land) and '0's (water), the task is to return the number of islands. An island is surrounded by water and is…",
+   "hasReadme": true
+  },
+  {
+   "id": "heap",
+   "title": "Min-Heap and Meeting Rooms II",
+   "desc": "This project demonstrates the implementation of a Min-Heap data structure from scratch and uses it to efficiently solve the \"Meeting Rooms II\" algorithmic problem.",
+   "hasReadme": true
+  },
+  {
+   "id": "huffman",
+   "title": "ShrinkIt: a Huffman-coding file compressor",
+   "desc": "Counts byte frequencies, builds an optimal prefix code with a min-heap, packs the encoded bits into real bytes, and restores the original exactly. Works on any file (it codes bytes, not characters).",
+   "hasReadme": true
+  },
+  {
+   "id": "kmp-highlighter",
+   "title": "KMP Substring Highlighter",
+   "desc": "Naive search re-scans after a mismatch (O(n*m) on aaa...b). KMP precomputes lps for the pattern: the longest *proper* prefix that is also a suffix. On a mismatch the pattern pointer falls back to lps[j-1] instead of 0, so the text pointer never moves…",
+   "hasReadme": true
+  },
+  {
+   "id": "lcs-diff",
+   "title": "LCS-based Diff Tool",
+   "desc": "This project implements a simplified file difference (diff) tool similar to git diff, utilizing the Longest Common Subsequence (LCS) dynamic programming algorithm. The LCS allows us to identify the lines that have not changed between two files, enabling us…",
+   "hasReadme": true
+  },
+  {
+   "id": "leaderboard-engine",
+   "title": "Leaderboard Engine: Fenwick trees for live ranks",
+   "desc": "Update a player's score and ask \"what is the total score of everyone ranked below rank r?\" in O(log M), no sorting.",
+   "hasReadme": true
+  },
+  {
+   "id": "lfu-cache",
+   "title": "LFU (Least Frequently Used) Cache",
+   "desc": "This project implements an LFU Cache in Python with O(1) time complexity for get and put operations.",
+   "hasReadme": true
+  },
+  {
+   "id": "log-window",
+   "title": "Log Window: Minimum Window, generalised from characters to log lines",
+   "desc": "Finds the smallest contiguous block of log lines containing every keyword, using the same sliding-window algorithm as Minimum Window Substring.",
+   "hasReadme": true
+  },
+  {
+   "id": "lru-cache",
+   "title": "LRU Cache Implementation",
+   "desc": "This project contains a complete, production-quality implementation of a Least Recently Used (LRU) Cache in Python.",
+   "hasReadme": true
+  },
+  {
+   "id": "manacher",
+   "title": "Longest palindromic substring: brute force, expand-around-center, Manacher",
+   "desc": "Tie rule used by all three: the leftmost longest palindrome; empty input returns \"\". That is what makes exact cross-checking possible.",
+   "hasReadme": true
+  },
+  {
+   "id": "median-tracker",
+   "title": "Real-Time Median Tracker",
+   "desc": "This project implements a Real-Time Median Tracker using the Two-Heaps (priority queue) algorithm. It is frequently used in systems that need to analyze telemetry, network latency, or financial data streams where recalculating percentiles on the fly is…",
+   "hasReadme": true
+  },
+  {
+   "id": "merge-intervals",
+   "title": "Calendar Conflict Resolver (Merge Intervals)",
+   "desc": "Merge overlapping meetings, list conflicts, check attendability and compute minimum rooms.",
+   "hasReadme": true
+  },
+  {
+   "id": "merge-k-logs",
+   "title": "Merge K Sorted Logs",
+   "desc": "This project implements and benchmarks the \"Merge K Sorted Lists\" pattern, specifically applied to merging large, time-stamped log files from distributed services.",
+   "hasReadme": true
+  },
+  {
+   "id": "monotonic-stack",
+   "title": "Stock Span Analyzer (Monotonic Stack)",
+   "desc": "This project implements the \"Online Stock Span\" problem using a Monotonic Stack to achieve amortized O(1) time complexity per next() operation (overall O(n) for n elements). It also includes the related \"Next Greater Element\" problem which utilizes the…",
+   "hasReadme": true
+  },
+  {
+   "id": "n-queens-visualizer",
+   "title": "N-Queens Visualizer with Backtracking Trace",
+   "desc": "Solves N-Queens while printing every placement, dead end and backtrack on an ASCII board, then reports solution and backtrack counts. A bitmask solver shows the \"make it faster\" follow-up.",
+   "hasReadme": true
+  },
+  {
+   "id": "org-chart-lca",
+   "title": "Org Chart Lowest Common Ancestor",
+   "desc": "Finds the closest shared manager of two employees in a general (N-ary) tree, three ways, cross-validated against each other.",
+   "hasReadme": true
+  },
+  {
+   "id": "quickselect-topk",
+   "title": "Quickselect Top-K Finder",
+   "desc": "Counts words in a file and reports the K most frequent, using three methods that are cross-checked against each other.",
+   "hasReadme": true
+  },
+  {
+   "id": "rain-catcher",
+   "title": "RainCatcher: Trapping Rain Water, four ways",
+   "desc": "(dsa/trapping-rain-water from Sept 27 has brute force and two-pointer only; this adds prefix/suffix arrays, a monotonic stack, validation, an oracle-style test suite and a larger benchmark.)",
+   "hasReadme": true
+  },
+  {
+   "id": "repeat-finder",
+   "title": "RepeatFinder: Suffix Array + LCP from scratch",
+   "desc": "Naive wins at n=1,000: it sorts slices with C-level string comparison, while doubling does Python-level work per round. Doubling pulls ahead by 10k and is the only viable option at 100k, where the naive version would need ~5 GB for suffix slices. Numbers…",
+   "hasReadme": true
+  },
+  {
+   "id": "reservoir-sampler",
+   "title": "StreamSampler: reservoir sampling",
+   "desc": "A fair random sample of k items from a stream of unknown (even endless) length, in one pass, using O(k) memory.",
+   "hasReadme": true
+  },
+  {
+   "id": "rolling-dupes",
+   "title": "Rolling Dupes: Rabin-Karp and a duplicate detector",
+   "desc": "(dsa/kmp-highlighter is the deterministic single-pattern alternative.)",
+   "hasReadme": true
+  },
+  {
+   "id": "segment-tree",
+   "title": "Segment Tree Project",
+   "desc": "This project demonstrates the implementation and application of a Segment Tree data structure. It includes a generic Segment Tree that can be customized with different merge functions (e.g., sum, min, max) and a practical wrapper class StockPriceTracker to…",
+   "hasReadme": true
+  },
+  {
+   "id": "skip-list",
+   "title": "Skip List from scratch (+ a Redis-style sorted set)",
+   "desc": "A skip list is a sorted linked list with random \"express lanes\": each node is promoted to the next level with probability *p*, so higher levels are sparser and a search can jump far, then drop down a level. No rotations, no rebalancing, O(log n) expected.",
+   "hasReadme": true
+  },
+  {
+   "id": "skyline-stacker",
+   "title": "Skyline Stacker: LIS in O(n log n)",
+   "desc": "Given boxes (width, height) in order, find the longest stack where each box is strictly narrower than the one below. Two solutions, cross-checked against each other on 500 random inputs (heavy on width ties).",
+   "hasReadme": true
+  },
+  {
+   "id": "sliding-window-max",
+   "title": "Sliding Window Maximum / Monotonic Deque",
+   "desc": "This project demonstrates the implementation of the \"Sliding Window Maximum\" problem using a Monotonic Deque. It features both a brute force solution and an optimal O(n) amortized solution, along with a simulated real-world stream tracker.",
+   "hasReadme": true
+  },
+  {
+   "id": "substring-sliding-window",
+   "title": "Substring Sliding Window Toolkit",
+   "desc": "A production-grade algorithmic toolkit and visual laboratory implementing the three classic variable-size sliding window substring algorithms in Python:",
+   "hasReadme": true
+  },
+  {
+   "id": "sudoku-solver",
+   "title": "Sudoku Solver (Backtracking + MRV)",
+   "desc": "N-Queens, permutations, subsets, word search and combination sum are the same skeleton; only the constraint check and the base case change.",
+   "hasReadme": true
+  },
+  {
+   "id": "topological-sort",
+   "title": "Topological Sort / Build-Order Resolver",
+   "desc": "This project implements Topological Sort, an algorithm designed to linearly order the vertices of a Directed Acyclic Graph (DAG) such that for every directed edge u -> v, vertex u comes before vertex v in the ordering.",
+   "hasReadme": true
+  },
+  {
+   "id": "trapping-rain-water",
+   "title": "Trapping Rain Water",
+   "desc": "This project visualizes and solves the classic \"Trapping Rain Water\" algorithmic problem. Given n non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.",
+   "hasReadme": true
+  },
+  {
+   "id": "trend-spotter",
+   "title": "TrendSpotter: Boyer-Moore Majority Vote (n/2 and n/3)",
+   "desc": "Keep k-1 candidate/count pairs. A match increments, a free slot adopts the element, and a mismatch decrements every candidate (k distinct elements cancel together). Anything over n/k occurrences cannot be fully cancelled, so it survives.",
+   "hasReadme": true
+  },
+  {
+   "id": "trie",
+   "title": "Trie (Prefix Tree) Autocomplete",
+   "desc": "This project implements a Trie data structure from scratch in Python, specifically tailored for an autocomplete engine.",
+   "hasReadme": true
+  },
+  {
+   "id": "trie-autocomplete",
+   "title": "Trie Autocomplete",
+   "desc": "This project demonstrates a Trie (Prefix Tree) data structure for implementing an efficient autocomplete feature.",
+   "hasReadme": true
+  },
+  {
+   "id": "union-find",
+   "title": "Union-Find (Disjoint Set Union)",
+   "desc": "This project provides a professional, production-ready implementation of the Union-Find (also known as Disjoint Set Union or DSU) data structure.",
+   "hasReadme": true
+  }
+ ],
+ "python": [
+  {
+   "id": "async-task-queue",
+   "title": "Async Task Queue",
+   "desc": "A high-performance asynchronous task queue implemented in Python using asyncio and FastAPI. This project demonstrates the Producer-Consumer pattern, concurrency in Python, and robust error handling mechanisms like exponential backoff.",
+   "hasReadme": true
+  },
+  {
+   "id": "expense-tracker",
+   "title": "JWT-Authenticated Expense Tracker API",
+   "desc": "This is a secure, RESTful API for tracking personal expenses. It allows users to register, authenticate, and manage their expenses. Every expense is tied to the authenticated user, preventing unauthorized access to other users' data.",
+   "hasReadme": true
+  },
+  {
+   "id": "flagforge",
+   "title": "flagforge",
+   "desc": "",
+   "hasReadme": false
+  },
+  {
+   "id": "middleware-pipeline",
+   "title": "Middleware Pipeline from Scratch",
+   "desc": "A mini framework core (MiniApp) with an Express/Django-style middleware chain: middleware(request, next). Each layer can pass through, modify, or short-circuit (Chain of Responsibility).",
+   "hasReadme": true
+  },
+  {
+   "id": "minissg",
+   "title": "MiniSSG: Markdown -> static site",
+   "desc": "Posts are posts/*.md with frontmatter (title, date: 2026-11-04). templates/ holds base.html (layout), post.html, index.html.",
+   "hasReadme": true
+  },
+  {
+   "id": "query-builder",
+   "title": "Fluent query builder",
+   "desc": "python -m pytest -q runs 49 tests (about 0.2 s).",
+   "hasReadme": true
+  },
+  {
+   "id": "snaptask",
+   "title": "SnapTask: async thumbnail + watermark service",
+   "desc": "POST /upload returns a job id immediately (202); resizing and watermarking happen in the background; the client polls GET /jobs/{id} and downloads from /jobs/{id}/result.",
+   "hasReadme": true
+  },
+  {
+   "id": "spliteasy",
+   "title": "SplitEasy: Splitwise-style expense splitter CLI",
+   "desc": "Log shared expenses, see who is owed, and get a short list of payments that settles the group.",
+   "hasReadme": true
+  },
+  {
+   "id": "websocket-chat",
+   "title": "FastAPI Real-Time Chat Room",
+   "desc": "This project demonstrates how to build a real-time, multi-user chat application using WebSockets with FastAPI. All connected clients receive messages instantly without needing to refresh the page.",
+   "hasReadme": true
+  }
+ ],
+ "react": [
+  {
+   "id": "chunkup",
+   "title": "ChunkUp: a resumable chunked file uploader (React + a tiny FastAPI server)",
+   "desc": "Slices a file into chunks, uploads 3 at a time, retries each chunk with backoff, and can resume after a pause, a failure or a page reload, sending only what the server doesn't already have.",
+   "hasReadme": true
+  },
+  {
+   "id": "compound-components",
+   "title": "React Compound Component Pattern",
+   "desc": "This project demonstrates the Compound Component Pattern in React, showcasing how to build flexible and expressive component APIs.",
+   "hasReadme": true
+  },
+  {
+   "id": "hooks-demo",
+   "title": "React Hooks Mini-Library",
+   "desc": "This project is a demonstration of how to build and integrate custom React hooks into a robust application. It features a searchable, infinitely-scrolling GitHub repository explorer.",
+   "hasReadme": true
+  },
+  {
+   "id": "infinite-scroll",
+   "title": "Infinite Scroll with React Custom Hook",
+   "desc": "This project demonstrates a reusable useInfiniteScroll custom hook in React, built using TypeScript and Vite. It fetches data from the JSONPlaceholder API.",
+   "hasReadme": true
+  },
+  {
+   "id": "optimistic-comments",
+   "title": "React 19 Optimistic Comments Feed",
+   "desc": "A production-grade demonstration of Optimistic UI, React 19 Concurrent Actions, and Compensating Transactions built with React 19, TypeScript, and Vite.",
+   "hasReadme": true
+  },
+  {
+   "id": "optimistic-ui",
+   "title": "React Optimistic UI Demo",
+   "desc": "This project demonstrates Optimistic UI in React. When a user interacts with the app (e.g., liking a post), the UI updates immediately, assuming the server request will succeed. If the request fails, the UI \"rolls back\" to its previous state and alerts the…",
+   "hasReadme": true
+  },
+  {
+   "id": "snap-grid",
+   "title": "snap-grid",
+   "desc": "30 images in a responsive grid. Images are requested only when their card nears the viewport; until then (and while loading) a blurred colour placeholder shows, then the photo cross-fades in.",
+   "hasReadme": true
+  },
+  {
+   "id": "timetravel-notes",
+   "title": "React TimeTravel Notes",
+   "desc": "A simple notes application demonstrating how to build an undo/redo \"time travel\" feature using React's useReducer and the Memento pattern.",
+   "hasReadme": true
+  },
+  {
+   "id": "use-form",
+   "title": "useForm: a form hook built from scratch (React + TypeScript)",
+   "desc": "Field values, per-field sync validation, touched / dirty tracking, and debounced async validation with stale-response protection, driving a signup form.",
+   "hasReadme": true
+  },
+  {
+   "id": "websocket-ticker",
+   "title": "React Auto-Reconnecting WebSocket Ticker",
+   "desc": "This project demonstrates a React frontend connected to a Python WebSocket server that broadcasts live ticker prices. It showcases handling persistent real-time connections, graceful error recovery using exponential backoff with jitter, and handling React…",
+   "hasReadme": true
+  }
+ ],
+ "system-design": [
+  {
+   "id": "blue-green",
+   "title": "Blue-Green Deployment Simulator",
+   "desc": "This project simulates a Blue-Green deployment strategy using Docker Compose, Nginx, and two simple Flask services representing the \"blue\" (current) and \"green\" (new) versions of an application.",
+   "hasReadme": true
+  },
+  {
+   "id": "bulkhead-pattern",
+   "title": "Bulkhead Pattern Simulation",
+   "desc": "This project demonstrates the Bulkhead pattern, a resilience pattern used in software architecture to prevent a failure in one part of a system from cascading and taking down the entire system.",
+   "hasReadme": true
+  },
+  {
+   "id": "cache-aside",
+   "title": "Cache-Aside Pattern with Redis",
+   "desc": "This project demonstrates the Cache-Aside pattern using Redis and FastAPI, with built-in cache stampede (thundering herd) prevention.",
+   "hasReadme": true
+  },
+  {
+   "id": "cache-shield",
+   "title": "Cache Shield: cache-aside + stampede protection",
+   "desc": "GET key -> miss -> SET lock:key token NX EX 5 -> winner double-checks the cache, loads, SETs with TTL 60 + rand(0..10), releases the lock. Losers poll the cache every 50 ms until the value appears.",
+   "hasReadme": true
+  },
+  {
+   "id": "cache-strategy-lab",
+   "title": "Cache Strategy Lab: cache-aside vs write-through vs write-behind",
+   "desc": "One scripted workload (80% reads / 20% writes, 80% of traffic on 20% of keys) run against a SlowDB (fake latency via time.sleep) behind each strategy.",
+   "hasReadme": true
+  },
+  {
+   "id": "canary-deployment",
+   "title": "Canary Deployment with Automated Rollback",
+   "desc": "Two versions of an API behind Nginx with a 90/10 weighted split. A watcher measures the canary's (v2) error rate and either ramps it up (10 -> 25 -> 50 -> 100%) or rolls it back automatically.",
+   "hasReadme": true
+  },
+  {
+   "id": "circuit-breaker",
+   "title": "Circuit Breaker Pattern",
+   "desc": "The Circuit Breaker pattern is used to detect failures and encapsulate the logic of preventing a failure from constantly recurring during maintenance, temporary external system failure, or unexpected system difficulties. Instead of continuously trying and…",
+   "hasReadme": true
+  },
+  {
+   "id": "connection-pool-backpressure",
+   "title": "Connection Pool & Backpressure Simulator",
+   "desc": "A bounded connection pool in front of a fake slow database (time.sleep(0.5)), load-tested with far more concurrent requests than slots. Shows how a system degrades under overload and compares two strategies.",
+   "hasReadme": true
+  },
+  {
+   "id": "consistent-hashing",
+   "title": "Consistent Hashing Implementation",
+   "desc": "This project demonstrates a Python implementation of Consistent Hashing, a distributed systems technique used in systems like DynamoDB, Cassandra, and Memcached to distribute data efficiently while minimizing reorganization when the cluster size changes.",
+   "hasReadme": true
+  },
+  {
+   "id": "cqrs-orders",
+   "title": "CQRS Order Service",
+   "desc": "Writes and reads use different models in different databases, joined by an asynchronous projection.",
+   "hasReadme": true
+  },
+  {
+   "id": "distributed-locking",
+   "title": "Distributed Locking Project",
+   "desc": "This project demonstrates the need for and implementation of a distributed lock using Redis.",
+   "hasReadme": true
+  },
+  {
+   "id": "distributed-tracing",
+   "title": "Distributed Tracing with OpenTelemetry + Jaeger",
+   "desc": "This project demonstrates distributed tracing across multiple microservices using OpenTelemetry for instrumentation and Jaeger for trace storage and visualization.",
+   "hasReadme": true
+  },
+  {
+   "id": "edge-stampede",
+   "title": "Edge Stampede: Nginx cache, a thundering herd, and the fix",
+   "desc": "A deliberately slow origin (2 s per product) behind an Nginx edge cache. experiment.py warms one key, waits for the TTL to expire, then fires 50 concurrent requests at it and asks the origin directly how many actually arrived.",
+   "hasReadme": true
+  },
+  {
+   "id": "flagforge",
+   "title": "FlagForge: a mini feature-flag service",
+   "desc": "Turn features on or off, or roll them out to a percentage of users, without redeploying.",
+   "hasReadme": true
+  },
+  {
+   "id": "glass-box",
+   "title": "Glass Box: Prometheus + Grafana for a FastAPI service",
+   "desc": "Pytest checks counter increments per template, 404 labelling, bounded label cardinality, cumulative histogram buckets with +Inf == count, /metrics not self-counted, in-flight gauge returns to 0. Not run in the build environment: docker compose up, the…",
+   "hasReadme": true
+  },
+  {
+   "id": "grpc-microservices",
+   "title": "gRPC Microservices Implementation",
+   "desc": "This project demonstrates a basic gRPC implementation in Python, featuring a microservice for inventory management.",
+   "hasReadme": true
+  },
+  {
+   "id": "idempotency-keys",
+   "title": "Distributed Idempotency Keys for Payment APIs",
+   "desc": "A production-grade, distributed idempotency implementation for financial APIs using FastAPI, Redis, and the Idempotency-Key header pattern.",
+   "hasReadme": true
+  },
+  {
+   "id": "k8s-hpa",
+   "title": "Kubernetes HPA Simulator",
+   "desc": "This project demonstrates how Kubernetes Horizontal Pod Autoscaling (HPA) works. It includes a Python web application that exposes a CPU-intensive endpoint, along with the necessary Kubernetes manifests to deploy the application and configure an HPA policy.",
+   "hasReadme": true
+  },
+  {
+   "id": "k8s-self-healing",
+   "title": "Kubernetes Self-Healing Pods",
+   "desc": "Kubernetes uses a declarative model where you define the desired state (e.g., \"I want 3 replicas of my app\"), and the Kubernetes control plane continuously runs a reconciliation loop to ensure the actual state matches the desired state.",
+   "hasReadme": true
+  },
+  {
+   "id": "ledger-replay",
+   "title": "LedgerReplay: an event-sourced account ledger",
+   "desc": "No stored balance. Accounts are streams of immutable Deposited / Withdrawn events; the balance is a fold over them (state' = apply(state, event)).",
+   "hasReadme": true
+  },
+  {
+   "id": "load-balancer",
+   "title": "Load Balancing with Nginx",
+   "desc": "This project is a hands-on system design demonstration of horizontal scaling, where Nginx routes traffic to multiple identical Flask application instances. It illustrates how a load balancer can distribute incoming network traffic across a group of backend…",
+   "hasReadme": true
+  },
+  {
+   "id": "mesh-lite",
+   "title": "MeshLite: a mini service-mesh sidecar",
+   "desc": "A separate FastAPI proxy that sits in front of backends and handles cross-cutting concerns so the backends don't have to. Service A just calls its local sidecar; Service B (v1/v2) is a trivial JSON app.",
+   "hasReadme": true
+  },
+  {
+   "id": "order-pipeline",
+   "title": "RabbitMQ Order Pipeline",
+   "desc": "This project demonstrates the concept of producer-consumer decoupling using RabbitMQ. An API (producer) accepts orders quickly and queues them, while a separate worker (consumer) processes them asynchronously.",
+   "hasReadme": true
+  },
+  {
+   "id": "outbox-pattern",
+   "title": "Transactional Outbox Pattern",
+   "desc": "An order service writes the order and an OrderCreated event in one database transaction; a separate poller publishes pending events to a (fake) broker and marks them PUBLISHED.",
+   "hasReadme": true
+  },
+  {
+   "id": "pool-guard",
+   "title": "PoolGuard: Connection Pool Exhaustion Lab",
+   "desc": "A FastAPI service that reaches Postgres two ways, load-tested with 50 concurrent requests: /naive opens a connection per request, /pooled borrows from a bounded pool.",
+   "hasReadme": true
+  },
+  {
+   "id": "postgres-read-replica",
+   "title": "PostgreSQL Primary-Replica Streaming Replication & Query Router",
+   "desc": "A production-grade simulation and architectural blueprint demonstrating PostgreSQL 16 Physical Streaming Replication, horizontal read scaling, replication lag measurement, and intelligent query routing with Read-Your-Own-Writes (RYOW) causal consistency.",
+   "hasReadme": true
+  },
+  {
+   "id": "quorum-kv",
+   "title": "QuorumKV: Dynamo-style tunable consistency",
+   "desc": "Five in-memory nodes, a replication factor N, and per-operation quorums W (write acks needed) and R (replies needed). Tune them and watch consistency, availability and latency trade off.",
+   "hasReadme": true
+  },
+  {
+   "id": "quota-guard",
+   "title": "QuotaGuard: multi-tenant fair queuing",
+   "desc": "One shared worker pool (2 workers x 50 ms of \"work\" per request, about 40 req/s). Tenants identify via X-Tenant-ID. Tenant a sends 10x the traffic of b and c.",
+   "hasReadme": true
+  },
+  {
+   "id": "rate-limiter",
+   "title": "Token Bucket Rate Limiter",
+   "desc": "A production-ready rate limiting service implementing the Token Bucket algorithm, backed by Redis and built with Python/Flask.",
+   "hasReadme": true
+  },
+  {
+   "id": "redis-rate-limiter",
+   "title": "Redis-Backed Rate Limiter",
+   "desc": "This project demonstrates a distributed rate limiter using the Token Bucket algorithm, backed by Redis.",
+   "hasReadme": true
+  },
+  {
+   "id": "rolling-deploy",
+   "title": "Zero-downtime rolling deploys (Kubernetes)",
+   "desc": "A small app, real manifests, and a model of the rollout rules. This environment has no Docker, minikube or kubectl, so nothing here was applied to a cluster. What *was* verified: the app's probe behaviour, the manifests' structure (parsed and…",
+   "hasReadme": true
+  },
+  {
+   "id": "saga-pattern",
+   "title": "Saga Pattern Simulation",
+   "desc": "This project is a Python-based simulation of the Saga Pattern, a design pattern commonly used in distributed systems and microservices to manage long-running transactions and ensure data consistency without relying on distributed transactions (like…",
+   "hasReadme": true
+  },
+  {
+   "id": "serverless-notes",
+   "title": "Serverless Notes API",
+   "desc": "This project demonstrates a serverless REST API using LocalStack to simulate AWS Lambda, API Gateway, and DynamoDB locally.",
+   "hasReadme": true
+  },
+  {
+   "id": "service-registry",
+   "title": "Mini Service Registry (Consul-lite)",
+   "desc": "Services register once, heartbeat to prove they are alive, and a client discovers live instances and round-robins across them. Instances that stop heartbeating disappear after a TTL.",
+   "hasReadme": true
+  },
+  {
+   "id": "sharding-router",
+   "title": "Database Sharding Router",
+   "desc": "An application-layer router that picks one of N SQLite files (shards) per user_id.",
+   "hasReadme": true
+  },
+  {
+   "id": "speed-showdown",
+   "title": "Speed Showdown: REST/JSON vs gRPC/protobuf",
+   "desc": "The same \"order lookup\" (10 hard-coded orders, shared data.py) served two ways, then benchmarked with both servers running as real processes on loopback.",
+   "hasReadme": true
+  },
+  {
+   "id": "strangler-fig",
+   "title": "Strangler Fig migration simulator",
+   "desc": "A legacy monolith (/users, /orders, /products) is replaced one slice at a time. A facade proxy sits in front, and a JSON file decides, per resource, who serves each request. Nothing is rewritten in one go, and every step is reversible by editing the file.",
+   "hasReadme": true
+  },
+  {
+   "id": "stream-groups",
+   "title": "Stream Groups: Kafka-style partitions and consumer groups",
+   "desc": "Two things live here, and only one of them has been run:",
+   "hasReadme": true
+  },
+  {
+   "id": "terraform-localstack",
+   "title": "Terraform-in-a-Box: LocalStack S3 Static Website",
+   "desc": "This project demonstrates how to use Terraform (Infrastructure as Code) to provision an AWS S3 bucket configured for static website hosting, entirely locally using LocalStack. This allows you to develop and test cloud infrastructure without incurring cloud…",
+   "hasReadme": true
+  },
+  {
+   "id": "two-phase-commit",
+   "title": "Two-Phase Commit Coordinator",
+   "desc": "A simulated 2PC protocol: a coordinator gets Participant services to commit or abort a transaction atomically, with failure scenarios built in.",
+   "hasReadme": true
+  },
+  {
+   "id": "webhook-dispatcher",
+   "title": "Webhook Dispatcher",
+   "desc": "At-least-once webhook delivery: retries with exponential backoff + jitter, a dead-letter queue, HMAC-signed requests, and a receiver that dedupes by event id.",
+   "hasReadme": true
+  }
+ ],
+ "vue": [
+  {
+   "id": "command-palette",
+   "title": "Vue 3 Command Palette",
+   "desc": "An elegant, accessible, and fast command palette for Vue 3 applications, modeled after tools like macOS Spotlight or Raycast.",
+   "hasReadme": true
+  },
+  {
+   "id": "csv-worker",
+   "title": "CSV on a Web Worker (Vue 3 + Vite + TypeScript)",
+   "desc": "Aggregates a large CSV (date,category,amount) twice, on the main thread (deliberately naive) and in a Web Worker, with a click counter and a \"longest UI stall\" meter so the difference is visible.",
+   "hasReadme": true
+  },
+  {
+   "id": "grid-flow",
+   "title": "grid-flow",
+   "desc": "A tiny react-grid-layout: drag a widget by its header, resize it by the bottom-right corner, layout persisted to localStorage.",
+   "hasReadme": true
+  },
+  {
+   "id": "kanban",
+   "title": "Vue 3 Kanban Board",
+   "desc": "A complete drag-and-drop Kanban board built with Vue 3 and Pinia.",
+   "hasReadme": true
+  },
+  {
+   "id": "kanban-board",
+   "title": "Vue 3 Kanban Board",
+   "desc": "A lightweight, performant Kanban board built with Vue 3, Vite, and Pinia. This project demonstrates state management, component composition, and HTML5 drag-and-drop APIs.",
+   "hasReadme": true
+  },
+  {
+   "id": "lazy-dashboard",
+   "title": "Lazy-loaded dashboard: defineAsyncComponent + per-widget <Suspense>",
+   "desc": "Three widgets (revenue chart, recent orders, key stats), each its own code-split chunk, each with its own loading skeleton and its own error boundary with Retry.",
+   "hasReadme": true
+  },
+  {
+   "id": "market-ticker",
+   "title": "Live Market Ticker Dashboard",
+   "desc": "A real-time market ticker dashboard built using Vue 3 Composition API and Vite.",
+   "hasReadme": true
+  },
+  {
+   "id": "onboarding-wizard",
+   "title": "Vue Onboarding Wizard (provide/inject + resume on refresh)",
+   "desc": "Three steps (Personal info -> Preferences -> Review & submit) sharing state through provide/inject, per-step validation gating, and a draft that survives refresh.",
+   "hasReadme": true
+  },
+  {
+   "id": "smart-form",
+   "title": "Vue 3 Smart Form Composable",
+   "desc": "A Vue 3 Composition API project demonstrating the creation of a reusable useForm composable. This composable handles form state (values, errors, submitting state) and complex asynchronous validation with debouncing and race-condition prevention.",
+   "hasReadme": true
+  },
+  {
+   "id": "synced-cart",
+   "title": "Synced Cart (Vue 3)",
+   "desc": "A small cart whose state stays in sync across every open tab of the same origin, with no server.",
+   "hasReadme": true
+  },
+  {
+   "id": "use-fetch",
+   "title": "Vue 3 useFetch Composable",
+   "desc": "This project demonstrates a robust, production-ready useFetch composable in Vue 3. It utilizes the Composition API to create a reactive data-fetching layer with advanced capabilities.",
+   "hasReadme": true
+  },
+  {
+   "id": "virtual-scroll",
+   "title": "Vue.js Virtual Scroll List",
+   "desc": "This project demonstrates a virtual scroll list in Vue 3. It efficiently renders a list of 10,000 items by only rendering the DOM nodes that are currently visible within the scrolling container, plus a small buffer.",
+   "hasReadme": true
+  }
+ ]
+}

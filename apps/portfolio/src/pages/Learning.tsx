@@ -1,10 +1,19 @@
 import { Link } from 'react-router-dom';
+import projectData from '../data/learningProjects.json';
+
+const projectCounts = Object.fromEntries(
+  Object.entries(projectData as Record<string, unknown[]>).map(([k, v]) => [k, v.length]),
+);
+const pathId = (path: string) => path.split('/').pop() ?? '';
 
 const categories = [
   { name: 'JavaScript', path: '/learning/javascript', topics: 16, icon: '📜' },
   { name: 'TypeScript', path: '/learning/typescript', topics: 15, icon: '🔷' },
   { name: 'React', path: '/learning/react', topics: 20, icon: '⚛️' },
   { name: 'Vue', path: '/learning/vue', topics: 11, icon: '💚' },
+  { name: 'Angular', path: '/learning/angular', topics: 0, icon: '🅰️' },
+  { name: 'Data Structures & Algorithms', path: '/learning/dsa', topics: 0, icon: '🧮' },
+  { name: 'Databases', path: '/learning/databases', topics: 0, icon: '🗄️' },
   { name: 'Python', path: '/learning/python', topics: 18, icon: '🐍' },
   { name: 'FastAPI', path: '/learning/fastapi', topics: 18, icon: '⚡' },
   { name: 'PostgreSQL', path: '/learning/postgresql', topics: 11, icon: '🐘' },
@@ -43,7 +52,11 @@ export default function Learning() {
               {category.name}
             </h3>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              {category.topics} topics
+              {category.path.endsWith('/javascript')
+                ? '16 notes'
+                : projectCounts[pathId(category.path)]
+                  ? `${projectCounts[pathId(category.path)]} projects`
+                  : 'Coming soon'}
             </p>
           </Link>
         ))}

@@ -1,10 +1,18 @@
 import { Link, useParams } from 'react-router-dom';
+import projectData from '../data/learningProjects.json';
+
+const REPO = 'https://github.com/Ameet9/Portfolio';
+interface LearningProject { id: string; title: string; desc: string; hasReadme: boolean }
+const projectsByArea = projectData as Record<string, LearningProject[]>;
 
 const allCategories = [
   { id: 'javascript', name: 'JavaScript', icon: '📜' },
   { id: 'typescript', name: 'TypeScript', icon: '🔷' },
   { id: 'react', name: 'React', icon: '⚛️' },
   { id: 'vue', name: 'Vue', icon: '💚' },
+  { id: 'angular', name: 'Angular', icon: '🅰️' },
+  { id: 'dsa', name: 'Data Structures & Algorithms', icon: '🧮' },
+  { id: 'databases', name: 'Databases', icon: '🗄️' },
   { id: 'python', name: 'Python', icon: '🐍' },
   { id: 'fastapi', name: 'FastAPI', icon: '⚡' },
   { id: 'postgresql', name: 'PostgreSQL', icon: '🐘' },
@@ -53,6 +61,7 @@ export default function LearningCategory() {
   }
 
   const isJavaScript = category.id === 'javascript';
+  const projects = projectsByArea[category.id] ?? [];
 
   return (
     <div className="space-y-8 max-w-4xl">
@@ -95,7 +104,7 @@ export default function LearningCategory() {
                     learning/javascript/{topic.path}.md
                   </code>
                   <a 
-                    href={`https://github.com/ameet/portfolio/blob/master/learning/javascript/${topic.path}.md`}
+                    href={`https://github.com/Ameet9/Portfolio/blob/main/learning/javascript/${topic.path}.md`}
                     target="_blank"
                     rel="noreferrer"
                     className="shrink-0 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
@@ -118,12 +127,37 @@ export default function LearningCategory() {
             </code>
           </div>
         </>
+      ) : projects.length > 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {projects.map((p) => (
+            <div
+              key={p.id}
+              className="p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 flex flex-col h-full"
+            >
+              <h2 className="font-semibold text-lg leading-snug mb-2">{p.title}</h2>
+              {p.desc && <p className="text-sm text-gray-600 dark:text-gray-400">{p.desc}</p>}
+              <div className="mt-auto pt-4 flex justify-between items-end gap-4">
+                <code className="text-[11px] text-gray-400 font-mono truncate">
+                  learning/{category.id}/{p.id}
+                </code>
+                <a
+                  href={`${REPO}/${p.hasReadme ? 'blob' : 'tree'}/main/learning/${category.id}/${p.id}${p.hasReadme ? '/README.md' : ''}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  {p.hasReadme ? 'Read README →' : 'View code →'}
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
       ) : (
         <div className="p-12 mt-8 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 text-center bg-gray-50 dark:bg-gray-900/20">
           <div className="text-4xl mb-4 opacity-50">{category.icon}</div>
-          <h2 className="text-xl font-semibold mb-2">Notes coming soon</h2>
+          <h2 className="text-xl font-semibold mb-2">Nothing here yet</h2>
           <p className="text-gray-500 dark:text-gray-400 max-w-md mx-auto">
-            The deep dive notes for {category.name} will be populated in upcoming phases of the engineering lab curriculum.
+            There are no {category.name} notes or projects yet.
           </p>
         </div>
       )}
