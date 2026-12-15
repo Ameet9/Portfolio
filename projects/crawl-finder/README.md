@@ -58,6 +58,33 @@ npm run dev           # in another terminal
 
 Open http://localhost:5173, enter `http://localhost:5055`, and search for `img`, `pricing`, `.product-card` or `meta`.
 
+## Use it online
+
+The portfolio site runs Crawl Finder in the browser at **`/crawl`** ("Try it online"). It calls a stateless endpoint, `POST /api/crawl`, that runs one crawl per request and streams its events back as NDJSON until the crawl ends. Nothing is stored between requests, so it runs as a Vercel Function (`apps/portfolio/api/crawl.ts`) next to the static site. Stopping a crawl just aborts the request.
+
+Because anyone can use it, the online mode is stricter than a local install (all in `server/src/online.ts`):
+
+* the SSRF guard is always on: private, loopback, link-local and metadata targets are refused whatever `ALLOW_PRIVATE_TARGETS` says;
+* static HTML only, no headless browser;
+* up to 40 pages, depth 4, 3 parallel fetches, at least 300 ms between requests, and a 4-minute time budget per crawl;
+* 5 crawls per client IP per 10 minutes and 4 crawls running at once per server instance (in memory, so best effort across serverless instances);
+* browser calls must come from the same site or an origin in `CRAWL_ALLOWED_ORIGINS`; bodies over 8 KB or not JSON are rejected.
+
+The limits can be tuned with the `CRAWL_ONLINE_*` variables in [`.env.example`](.env.example) (set them in the Vercel project for the hosted site). Every value is clamped to a hard ceiling, so a typo cannot make the public API unsafe.
+
+### Deployment (Vercel)
+
+`apps/portfolio/vercel.json` does the wiring: it installs this project's server dependencies next to the portfolio's, gives `api/crawl.ts` a 300 s `maxDuration`, and rewrites client-side routes such as `/crawl` to `index.html`. The Vercel project's root directory is `apps/portfolio` and "Include files outside the root directory" must stay on (the default). No secrets are needed.
+
+### Local development of the online page
+
+```bash
+npm run dev                              # this project: API on :4000 (also serves POST /api/crawl)
+cd ../../apps/portfolio && npm run dev   # portfolio on :5173, proxies /api to :4000
+```
+
+Set `VITE_CRAWL_API_BASE` in the portfolio to point the page at an API on another origin (and add that origin to `CRAWL_ALLOWED_ORIGINS` on the API).
+
 ## Tests
 
 ```bash
@@ -110,13 +137,15 @@ All settings live in `.env` (see [`.env.example`](.env.example)). The UI's *Adva
 * The crawler only sends `GET`. In the browser, non-GET requests, script-triggered navigations, pop-ups, downloads, service workers and WebSockets are blocked; dialogs are dismissed.
 * Login walls, 401/403, CAPTCHAs and paywalls are reported as failures; nothing tries to get past them.
 * HTML snippets are displayed as text, never injected into the page. CSV export neutralises spreadsheet formulas.
-* The API has no authentication. Run it on a trusted network or behind your own auth if you expose it.
+* The job API (`/api/crawls`) has no authentication. Run it on a trusted network or behind your own auth if you expose it. The public online endpoint (`/api/crawl`) is built for exposure instead: no stored state, fixed safe limits and per-IP rate limiting (see *Use it online*).
 * Outbound requests do not use `HTTP(S)_PROXY`. If your network requires a proxy for outbound traffic, crawling public sites will fail until proxy support is added.
 
 ## API
 
 | Method | Path | |
 | --- | --- | --- |
+| `POST` | `/api/crawl` | Online mode: `{ url, query, mode?, options? }` → NDJSON stream of `start`, `page`, `results`, `stats`, `log`, `job`, `done` |
+| `GET` | `/api/crawl` | Online defaults and limits |
 | `POST` | `/api/crawls` | `{ url, query, mode?, options? }` → `{ id, mode, explanation, … }` |
 | `GET` | `/api/crawls/:id` | Full snapshot |
 | `GET` | `/api/crawls/:id/events` | SSE: `snapshot`, `page`, `results`, `stats`, `log`, `job`, `done` |

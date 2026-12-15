@@ -1,64 +1,51 @@
-import dns from 'node:dns/promises';
 import { Router, type Request, type Response } from 'express';
 import type { Config } from './config.js';
 import { resolveQuery } from './crawler/extract.js';
-import { assertAllowedAddress, assertAllowedUrl, BlockedError } from './crawler/ssrf.js';
-import { parseStartUrl } from './crawler/urlPolicy.js';
+import { BlockedError } from './crawler/ssrf.js';
 import type { CrawlEvent } from './crawler/CrawlJob.js';
 import { resultsToCsv, snapshotToJson } from './export.js';
 import { JobManager, TooManyJobsError } from './jobs.js';
 import { isPlaywrightAvailable } from './crawler/renderer.js';
-import type { CrawlOptions, SearchMode } from './types.js';
-import ipaddr from 'ipaddr.js';
-
-const MODES: SearchMode[] = ['auto', 'tag', 'text', 'selector', 'meta'];
-
-class BadRequest extends Error {}
-
-function clampInt(v: unknown, fallback: number, min: number, max: number, name: string): number {
-  if (v === undefined || v === null || v === '') return fallback;
-  const n = typeof v === 'number' ? v : Number(v);
-  if (!Number.isFinite(n)) throw new BadRequest(`${name} must be a number.`);
-  return Math.min(max, Math.max(min, Math.round(n)));
-}
-
-function parseOptions(raw: unknown, cfg: Config): CrawlOptions {
-  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-  return {
-    maxPages: clampInt(o.maxPages, cfg.defaults.maxPages, 1, cfg.limits.maxPages, 'Max pages'),
-    maxDepth: clampInt(o.maxDepth, cfg.defaults.maxDepth, 0, cfg.limits.maxDepth, 'Max depth'),
-    concurrency: clampInt(o.concurrency, cfg.defaults.concurrency, 1, cfg.limits.concurrency, 'Concurrency'),
-    delayMs: clampInt(o.delayMs, cfg.defaults.delayMs, 0, 10_000, 'Delay'),
-    renderJs: typeof o.renderJs === 'boolean' ? o.renderJs : cfg.defaults.renderJs,
-    ignoreQuery: o.ignoreQuery === true,
-    includeSubdomains: o.includeSubdomains === true,
-  };
-}
-
-/** Resolve the start host now so the person gets an immediate, readable error. */
-async function precheckHost(url: URL, cfg: Config): Promise<void> {
-  const policy = { allowPrivate: cfg.allowPrivateTargets };
-  assertAllowedUrl(url, policy);
-  const host = url.hostname.replace(/^\[|\]$/g, '');
-  if (ipaddr.isValid(host)) return;
-  let addresses: { address: string }[];
-  try {
-    addresses = await dns.lookup(host, { all: true, verbatim: true });
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException).code;
-    throw new BadRequest(
-      code === 'ENOTFOUND' ? `The domain “${host}” could not be found. Check the spelling.` : `Could not resolve “${host}” (${code ?? 'DNS error'}).`,
-    );
-  }
-  for (const a of addresses) assertAllowedAddress(a.address, policy);
-}
+import type { SearchMode } from './types.js';
+import { BadRequest, MODES, parseCrawlRequest, precheckHost } from './validate.js';
+import { loadOnlineSettings, onlineInfo, startOnlineCrawl, type OnlineSettings } from './online.js';
+import { Readable } from 'node:stream';
+import type { ReadableStream as NodeWebStream } from 'node:stream/web';
 
 function sendError(res: Response, status: number, message: string) {
   res.status(status).json({ error: message });
 }
 
-export function createRouter(cfg: Config, jobs: JobManager): Router {
+export function createRouter(cfg: Config, jobs: JobManager, online: OnlineSettings = loadOnlineSettings()): Router {
   const router = Router();
+
+  // Online mode: the same stateless, streaming endpoint the hosted site uses
+  // (apps/portfolio/api/crawl.ts). Lets the portfolio page talk to a local server.
+  router.get('/crawl', (_req, res) => {
+    res.json(onlineInfo(online));
+  });
+
+  router.post('/crawl', async (req: Request, res: Response) => {
+    const ac = new AbortController();
+    res.on('close', () => {
+      if (!res.writableFinished) ac.abort();
+    });
+    const result = await startOnlineCrawl(
+      { body: req.body, clientIp: req.ip ?? 'local', signal: ac.signal },
+      online,
+      { allowPrivateTargets: cfg.allowPrivateTargets },
+    );
+    if (result.kind === 'error') {
+      if (result.headers) res.set(result.headers);
+      return sendError(res, result.status, result.error);
+    }
+    res.writeHead(200, {
+      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      'Cache-Control': 'no-store, no-transform',
+      'X-Accel-Buffering': 'no',
+    });
+    Readable.fromWeb(result.stream as unknown as NodeWebStream<Uint8Array>).pipe(res);
+  });
 
   router.get('/health', async (_req, res) => {
     res.json({ ok: true, playwright: await isPlaywrightAvailable(), allowPrivateTargets: cfg.allowPrivateTargets });
@@ -70,25 +57,8 @@ export function createRouter(cfg: Config, jobs: JobManager): Router {
 
   router.post('/crawls', async (req: Request, res: Response) => {
     try {
-      const body = (req.body ?? {}) as Record<string, unknown>;
-      if (typeof body.url !== 'string') throw new BadRequest('Please enter a website URL.');
-      if (typeof body.query !== 'string') throw new BadRequest('Please enter something to search for.');
-      const mode = (body.mode ?? 'auto') as SearchMode;
-      if (!MODES.includes(mode)) throw new BadRequest(`Unknown search mode “${String(body.mode)}”.`);
-      let startUrl: URL;
-      try {
-        startUrl = parseStartUrl(body.url);
-      } catch (e) {
-        throw new BadRequest((e as Error).message);
-      }
-      let resolved;
-      try {
-        resolved = resolveQuery(body.query, mode);
-      } catch (e) {
-        throw new BadRequest((e as Error).message);
-      }
-      const options = parseOptions(body.options, cfg);
-      await precheckHost(startUrl, cfg);
+      const { startUrl, resolved, mode, options } = parseCrawlRequest(req.body, cfg);
+      await precheckHost(startUrl, cfg.allowPrivateTargets);
       const job = jobs.create(startUrl, resolved, mode, options);
       res.status(201).json({ id: job.id, mode: resolved.mode, query: resolved.query, explanation: resolved.explanation, startUrl: startUrl.toString(), options });
     } catch (err) {
