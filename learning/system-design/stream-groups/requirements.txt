@@ -1,0 +1,2 @@
+kafka-python     # only needed for producer.py / consumer.py against a real broker
+pytest

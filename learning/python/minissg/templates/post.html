@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - {{ site_title }}{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ post.title }}</h1>
+  <time datetime="{{ post.date.isoformat() }}">{{ post.date.strftime("%d %b %Y") }}</time>
+  {{ post.html | safe }}
+</article>
+{% endblock %}

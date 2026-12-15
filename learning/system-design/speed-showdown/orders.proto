@@ -1,0 +1,24 @@
+syntax = "proto3";
+package orders;
+
+// Field numbers are the wire contract: never renumber or reuse them; add new fields with new numbers.
+message OrderRequest { int32 id = 1; }
+
+message LineItem {
+  string sku = 1;
+  int32 qty = 2;
+  int32 price_cents = 3;
+}
+
+message OrderResponse {
+  int32 id = 1;
+  string customer = 2;
+  string status = 3;
+  repeated LineItem items = 4;
+  int64 total_cents = 5;
+  string created_at = 6;
+}
+
+service OrderService {
+  rpc GetOrder(OrderRequest) returns (OrderResponse);
+}

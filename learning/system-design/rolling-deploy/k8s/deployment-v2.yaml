@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 4
+  selector:
+    matchLabels: { app: web }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1   # at most 1 of 4 may be unready at any moment
+      maxSurge: 1         # at most 1 extra pod above 4 while rolling
+  minReadySeconds: 3      # a new pod must stay ready this long before it counts as available
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: web
+          image: rolling-demo:v2          # pinned tag, never :latest
+          imagePullPolicy: IfNotPresent   # image comes from `minikube image load`
+          env:
+            - { name: VERSION, value: v2 }
+            - { name: STARTUP_DELAY_S, value: "5" }
+          ports: [{ containerPort: 8000 }]
+          readinessProbe:                  # gates Service traffic
+            httpGet: { path: /ready, port: 8000 }
+            initialDelaySeconds: 2
+            periodSeconds: 2
+            failureThreshold: 3
+          livenessProbe:                   # restarts a wedged process
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 10        # generous so slow starts aren't killed
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true

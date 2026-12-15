@@ -1,0 +1,10 @@
+# UNTESTED in this repo's environment (no Docker available); the same config was exercised via edge.py + a local nginx.
+services:
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile.api }
+    environment: { ORIGIN_DELAY: "2" }
+  edge:
+    image: nginx:1.28-alpine
+    ports: ["8080:80"]
+    volumes: ["./docker/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on: [api]

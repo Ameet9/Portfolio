@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  annotations: { note: "BROKEN ON PURPOSE: no readiness probe" }
+spec:
+  replicas: 4
+  selector:
+    matchLabels: { app: web }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1   # at most 1 of 4 may be unready at any moment
+      maxSurge: 1         # at most 1 extra pod above 4 while rolling
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: web
+          image: rolling-demo:v2          # pinned tag, never :latest
+          imagePullPolicy: IfNotPresent   # image comes from `minikube image load`
+          env:
+            - { name: VERSION, value: v2 }
+            - { name: STARTUP_DELAY_S, value: "5" }
+          ports: [{ containerPort: 8000 }]
+          # readinessProbe REMOVED on purpose: pods receive traffic the moment the container starts
+          livenessProbe:                   # restarts a wedged process
+            httpGet: { path: /healthz, port: 8000 }
+            initialDelaySeconds: 10        # generous so slow starts aren't killed
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true

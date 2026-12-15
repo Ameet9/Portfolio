@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Posts</h1>
+{% if posts %}
+<ul>
+{% for p in posts %}
+  <li><a href="{{ p.filename }}">{{ p.title }}</a> <time datetime="{{ p.date.isoformat() }}">{{ p.date.strftime("%d %b %Y") }}</time></li>
+{% endfor %}
+</ul>
+{% else %}
+<p>No posts yet.</p>
+{% endif %}
+{% endblock %}

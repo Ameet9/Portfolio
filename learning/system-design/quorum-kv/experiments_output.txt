@@ -1,0 +1,24 @@
+Experiment 1: consistency vs latency (read issued right after the write is acknowledged; 3000 ops)
+config                     W+R>N   write p50/p99    read p50/p99  stale reads
+(a) strong   N5 W3 R3        yes     7.8/14.3        7.9/14.3           0.0%
+(b) eventual N5 W1 R1         NO     5.5/8.5         5.5/8.5           11.1%
+(c) balanced N3 W2 R2        yes     8.0/19.9        7.9/19.5           0.0%
+    all-in   N5 W5 R1        yes    31.9/70.9        5.5/8.5            0.0%
+    all-in   N5 W1 R5        yes     5.5/8.5        31.8/75.1           0.0%
+
+Experiment 2: availability when nodes die (share of operations that succeeded; N=5 unless noted)
+config                          0 dead        1 dead        2 dead        3 dead
+W3 R3                    w 100% r 100% w 100% r 100% w 100% r 100% w   0% r   0%
+W1 R1                    w 100% r 100% w 100% r 100% w 100% r 100% w 100% r 100%
+W5 R1                    w 100% r 100% w   0% r   0% w   0% r   0% w   0% r   0%
+W2 R2 (N3)               w 100% r 100% w 100% r 100% w  62% r 100% w  41% r 100%
+
+Experiment 3: how long is the stale window for N5 W1 R1? (stale reads vs delay between write and read)
+   delay  stale reads
+     0ms        11.1%
+     2ms         6.0%
+     5ms         2.0%
+    10ms         0.3%
+    20ms         0.0%
+    40ms         0.0%
+   100ms         0.0%

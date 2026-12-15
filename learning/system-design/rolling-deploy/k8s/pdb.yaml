@@ -1,0 +1,8 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web
+spec:
+  minAvailable: 3     # voluntary disruptions (node drain, upgrades) may never leave fewer than 3 ready
+  selector:
+    matchLabels: { app: web }
