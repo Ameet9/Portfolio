@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useTheme } from '../contexts/ThemeContext';
+import { useTheme } from '../contexts/theme';
 
 const navigation = [
   { name: 'Home', path: '/' },
@@ -15,14 +16,42 @@ const navigation = [
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+  // The path the phone menu was opened on: navigating anywhere closes it.
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath === location.pathname;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuPath(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
-    return location.pathname.startsWith(path);
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
   };
 
+  const links = navigation.map((item) => (
+    <Link
+      key={item.path}
+      to={item.path}
+      onClick={() => setMenuPath(null)}
+      className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+        isActive(item.path)
+          ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white'
+          : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800/50'
+      }`}
+      aria-current={isActive(item.path) ? 'page' : undefined}
+    >
+      {item.name}
+    </Link>
+  ));
+
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-sm">
+    <header className="print:hidden sticky top-0 z-50 border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-950/80 backdrop-blur-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="text-xl font-bold tracking-tight">
@@ -30,23 +59,12 @@ export default function Header() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
-            {navigation.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  isActive(item.path)
-                    ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800/50'
-                }`}
-                aria-current={isActive(item.path) ? 'page' : undefined}
-              >
-                {item.name}
-              </Link>
-            ))}
+            {links}
           </nav>
 
+          <div className="flex items-center gap-1">
           <button
+            type="button"
             onClick={toggleTheme}
             className="p-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
@@ -61,7 +79,25 @@ export default function Header() {
               </svg>
             )}
           </button>
+          <button
+            type="button"
+            onClick={() => setMenuPath(menuOpen ? null : location.pathname)}
+            className="md:hidden p-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d={menuOpen ? 'M5 5l10 10M15 5L5 15' : 'M3 5h14M3 10h14M3 15h14'} />
+            </svg>
+          </button>
+          </div>
         </div>
+        {menuOpen && (
+          <nav id="mobile-menu" className="md:hidden flex flex-col gap-1 pb-4" aria-label="Main navigation">
+            {links}
+          </nav>
+        )}
       </div>
     </header>
   );

@@ -1,6 +1,11 @@
 """Application configuration using Pydantic Settings."""
 
+from typing import Self
+
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
+
+DEFAULT_SECRET_KEY = "CHANGE-ME-IN-PRODUCTION"  # noqa: S105 - placeholder, refused in production
 
 
 class Settings(BaseSettings):
@@ -22,7 +27,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # Security
-    SECRET_KEY: str = "CHANGE-ME-IN-PRODUCTION"  # noqa: S105 - placeholder, real value comes from env
+    SECRET_KEY: str = DEFAULT_SECRET_KEY
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
@@ -31,6 +36,13 @@ class Settings(BaseSettings):
         "env_file_encoding": "utf-8",
         "case_sensitive": True,
     }
+
+    @model_validator(mode="after")
+    def refuse_default_secret_in_production(self) -> Self:
+        """Fail at startup instead of running production with a publicly known key."""
+        if self.ENVIRONMENT == "production" and self.SECRET_KEY == DEFAULT_SECRET_KEY:
+            raise ValueError("Set SECRET_KEY before running with ENVIRONMENT=production.")
+        return self
 
 
 settings = Settings()

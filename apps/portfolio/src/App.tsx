@@ -1,8 +1,9 @@
 import { Suspense, lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoadingSpinner from './components/LoadingSpinner';
+import RouteEffects from './components/RouteEffects';
 
 // Lazy-loaded route components for code splitting
 const Home = lazy(() => import('./pages/Home'));
@@ -17,25 +18,29 @@ const Resume = lazy(() => import('./pages/Resume'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function App() {
+  const { pathname } = useLocation();
+
   return (
-    <ErrorBoundary>
-      <Layout>
+    <Layout>
+      <RouteEffects />
+      {/* Keyed by path, so navigating away from a page that crashed recovers. */}
+      <ErrorBoundary key={pathname}>
         <Suspense fallback={<LoadingSpinner />}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/projects/*" element={<Projects />} />
+            <Route path="/projects" element={<Projects />} />
             <Route path="/crawl" element={<Crawl />} />
             <Route path="/learning" element={<Learning />} />
             <Route path="/learning/:categoryId" element={<LearningCategory />} />
-            <Route path="/interview/*" element={<Interview />} />
-            <Route path="/system-design/*" element={<SystemDesign />} />
+            <Route path="/interview" element={<Interview />} />
+            <Route path="/system-design" element={<SystemDesign />} />
             <Route path="/resume" element={<Resume />} />
             <Route path="/about" element={<About />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
-      </Layout>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    </Layout>
   );
 }
 

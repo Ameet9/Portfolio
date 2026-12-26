@@ -1,25 +1,10 @@
 """FastAPI application entry point."""
 
-from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
 from app.core.config import settings
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Application lifespan handler for startup and shutdown."""
-    # Startup
-    # TODO: Initialize database connection pool
-    # TODO: Initialize Redis connection
-    yield
-    # Shutdown
-    # TODO: Close database connection pool
-    # TODO: Close Redis connection
 
 
 def create_app() -> FastAPI:
@@ -31,7 +16,6 @@ def create_app() -> FastAPI:
         docs_url="/api/docs",
         redoc_url="/api/redoc",
         openapi_url="/api/openapi.json",
-        lifespan=lifespan,
     )
 
     # CORS middleware

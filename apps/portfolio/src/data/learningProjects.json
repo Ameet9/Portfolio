@@ -85,38 +85,6 @@
    "hasReadme": true
   }
  ],
- "databases": [
-  {
-   "id": "firebase",
-   "title": "firebase",
-   "desc": "",
-   "hasReadme": false
-  },
-  {
-   "id": "mongodb",
-   "title": "mongodb",
-   "desc": "",
-   "hasReadme": false
-  },
-  {
-   "id": "postgresql",
-   "title": "postgresql",
-   "desc": "",
-   "hasReadme": false
-  },
-  {
-   "id": "redis",
-   "title": "redis",
-   "desc": "",
-   "hasReadme": false
-  },
-  {
-   "id": "supabase",
-   "title": "supabase",
-   "desc": "",
-   "hasReadme": false
-  }
- ],
  "dsa": [
   {
    "id": "astar-router",
@@ -389,12 +357,6 @@
    "title": "JWT-Authenticated Expense Tracker API",
    "desc": "This is a secure, RESTful API for tracking personal expenses. It allows users to register, authenticate, and manage their expenses. Every expense is tied to the authenticated user, preventing unauthorized access to other users' data.",
    "hasReadme": true
-  },
-  {
-   "id": "flagforge",
-   "title": "flagforge",
-   "desc": "",
-   "hasReadme": false
   },
   {
    "id": "middleware-pipeline",

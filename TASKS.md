@@ -1,14 +1,41 @@
-# Master Task Tracker
-**Senior Software Engineer Portfolio & Engineering Learning Laboratory**
+# Tasks
 
-This document tracks all tasks across all phases of the portfolio and learning laboratory project.
+Current state first, long-term roadmap below. Statuses were checked on 2026-12-26 by running the code
+(see [TESTING_REPORT.md](TESTING_REPORT.md)); details of each finding are in [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
+
+## Status
+
+| Module | Feature | Status | What is missing | Priority | Depends on |
+|---|---|---|---|---|---|
+| Site | Navigation, theme, page titles, error and 404 pages | Completed | – | – | – |
+| Site | Projects: search, filter, source links | Completed | – | – | – |
+| Site | Learning index and category pages | Completed | – | – | – |
+| Site | Interview answers: search, filter, formatting | Completed | – | – | – |
+| Site | System design case studies | Completed | 19 of 42 projects have a written case study | Low | – |
+| Site | Resume | Blocked | Real experience, education, contact details, LinkedIn | High | Owner: fill in `apps/portfolio/src/data/profile.ts` |
+| Site | Custom domain, social preview image | Pending | Both | Low | Owner: choose a domain |
+| Site | Error tracking | Pending | A provider; errors only reach the browser console | Medium | Owner: provider account |
+| Crawl Finder | Online crawl, streaming, export | Completed | – | – | – |
+| Crawl Finder | Per-IP rate limit | Needs improvement | Counters are per server instance; a shared store would make them exact | Medium | Owner: Redis/KV store |
+| Crawl Finder | Local app with JavaScript rendering | Completed | – | – | – |
+| API service | Health endpoint, settings | Completed | – | – | – |
+| API service | Database, auth, business endpoints | Pending | All of it; nothing uses the service today | Low | A flagship project that needs it |
+| CI | Lint, unit, browser, accessibility, crawler and API tests | Completed | – | – | – |
+| CI | Tests of the projects in `learning/` | Pending | Run by hand today; each has its own dependencies | Low | – |
+| Learning | JavaScript notes (16) and exercises | Completed | – | – | – |
+| Learning | Notes for the other 12 planned topics | Pending | Content | Medium | Owner |
+| Flagship projects | All 10 | Pending | Not started; shown on the site as planned | Medium | Product decision |
+
+How to do each open item is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 ---
+
+# Roadmap
 
 ## PHASE 0 — FOUNDATION
 
 ### TASK-0001: Create repository structure (all directories as specified in Section 39)
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Create the full directory structure as specified in Section 39 of the architecture documentation.
@@ -19,7 +46,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: Directory structure is committed to the main branch.
 
 ### TASK-0002: Create PRODUCT.md
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Create the PRODUCT.md document outlining the product vision, goals, target audience, and key features.
@@ -31,7 +58,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: File is reviewed and committed.
 
 ### TASK-0003: Create SPEC.md
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: TASK-0002
 - **Description**: Create the SPEC.md document detailing functional and non-functional requirements.
@@ -42,7 +69,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: File is reviewed and committed.
 
 ### TASK-0004: Create ARCHITECTURE.md
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: TASK-0003
 - **Description**: Create the ARCHITECTURE.md document explaining the system design, tech stack, and data flow.
@@ -53,7 +80,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: File is reviewed and committed.
 
 ### TASK-0005: Create TASKS.md (this file)
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Create the master task tracker with all phases and initial tasks.
@@ -65,7 +92,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: File is reviewed and committed.
 
 ### TASK-0006: Create AGENTS.md
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Create the AGENTS.md document specifying the configuration and roles of AI agents used in the project.
@@ -76,7 +103,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: File is reviewed and committed.
 
 ### TASK-0007: Create README.md
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Create the root README.md to serve as the entry point for the repository.
@@ -87,7 +114,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: File is reviewed and committed.
 
 ### TASK-0008: Create SECURITY.md (root level)
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Create the SECURITY.md document detailing security policies and vulnerability reporting procedures.
@@ -98,7 +125,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: File is reviewed and committed.
 
 ### TASK-0009: Create CONTRIBUTING.md
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Create the CONTRIBUTING.md document with guidelines for contributing to the repository.
@@ -109,7 +136,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: File is reviewed and committed.
 
 ### TASK-0010: Set up Git repository with .gitignore
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Initialize the Git repository and configure appropriate .gitignore rules for a monorepo setup.
@@ -120,7 +147,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: Initial commit is made with correct ignore rules.
 
 ### TASK-0011: Set up base GitHub Actions CI workflow
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: TASK-0010
 - **Description**: Create a base CI workflow for automated linting and testing.
@@ -131,7 +158,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: Workflow is active and passing.
 
 ### TASK-0012: Set up ESLint + Prettier config
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: TASK-0010
 - **Description**: Configure centralized ESLint and Prettier for all JavaScript/TypeScript packages.
@@ -142,7 +169,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: Configurations are committed and integrated into CI.
 
 ### TASK-0013: Set up Python linting (ruff/black/mypy)
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: TASK-0010
 - **Description**: Configure Python linting and formatting tools for backend services.
@@ -152,7 +179,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: Configurations are committed and integrated into CI.
 
 ### TASK-0014: Create portfolio app shell (React + TypeScript + Vite)
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: TASK-0001, TASK-0012
 - **Description**: Initialize the React frontend app for the portfolio using Vite and TypeScript.
@@ -163,7 +190,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: Shell code is committed and builds successfully.
 
 ### TASK-0015: Create notebook app shell (React + TypeScript + Vite)
-- **Status**: In Progress
+- **Status**: Superseded by ADR-0002 (the notebook is the Learning section of the portfolio)
 - **Phase**: 0
 - **Dependencies**: TASK-0001, TASK-0012
 - **Description**: Initialize the React frontend app for the engineering learning notebook using Vite and TypeScript.
@@ -174,7 +201,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: Shell code is committed and builds successfully.
 
 ### TASK-0016: Create learning curriculum outline
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Draft a detailed outline of all topics to be covered in the engineering learning laboratory.
@@ -184,7 +211,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: Outline is reviewed and committed.
 
 ### TASK-0017: Create project dependency graph
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Map out how internal projects, applications, and packages depend on each other.
@@ -194,7 +221,7 @@ This document tracks all tasks across all phases of the portfolio and learning l
 - **Definition of Done**: Graph is reviewed and committed.
 
 ### TASK-0018: Create technology dependency graph
-- **Status**: In Progress
+- **Status**: Completed
 - **Phase**: 0
 - **Dependencies**: None
 - **Description**: Map out external technologies and tools used across the ecosystem.

@@ -95,32 +95,19 @@ class Trie:
         Returns:
             True if the word was successfully deleted, False if it wasn't found.
         """
-        def _delete_recursive(node: TrieNode, word: str, depth: int) -> bool:
-            # Base case: we've reached the end of the word
-            if depth == len(word):
-                if not node.is_end_of_word:
-                    return False
-                # Unmark the end of word flag
-                node.is_end_of_word = False
-                # If the node has no children, it can be safely deleted by the parent
-                return len(node.children) == 0
-
-            char = word[depth]
-            if char not in node.children:
-                return False
-
-            # Recurse down the trie
-            should_delete_child = _delete_recursive(node.children[char], word, depth + 1)
-
-            # If the child tells us it can be deleted, we remove it from our children dict
-            if should_delete_child:
-                del node.children[char]
-                # Return True if the current node also has no other children and is not an end of word
-                return len(node.children) == 0 and not node.is_end_of_word
-
+        if not self.search(word):
             return False
 
-        return _delete_recursive(self.root, word, 0)
+        def _delete_recursive(node: TrieNode, depth: int) -> bool:
+            """Unmark the word; return True if the parent can drop this node."""
+            if depth == len(word):
+                node.is_end_of_word = False
+            elif _delete_recursive(node.children[word[depth]], depth + 1):
+                del node.children[word[depth]]
+            return not node.children and not node.is_end_of_word
+
+        _delete_recursive(self.root, 0)
+        return True
 
     def _find_node(self, prefix: str) -> Optional[TrieNode]:
         """
