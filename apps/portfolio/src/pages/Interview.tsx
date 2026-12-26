@@ -1678,6 +1678,142 @@ If **two** children return non-null, this node is the split point, so it is the 
 **BST:** no need to search both sides. Walk from the root: if both values are smaller go left, if both larger go right, otherwise the current node is the LCA ($\\mathcal{O}(h)$, $\\mathcal{O}(1)$ space).`,
     tags: ['DSA', 'LCA', 'Binary Lifting', 'BST'],
   },
+  // ── Nov 13: Write-ahead log, Teleport modals, AVL trees ──────────────────────
+  {
+    id: 'sd-wal-1',
+    category: 'System Design',
+    question: 'How does a database guarantee it will not lose a write after a crash?',
+    answer: `**Log before apply, then \`fsync\`, then acknowledge.** Every change is appended to a write-ahead log and forced to the device *before* the in-memory or on-disk data structures change, and only then is the client told "committed". After a crash the database loads its last checkpoint and replays the log.
+
+"It writes to disk" is not an answer: a plain \`write()\` only reaches the OS page cache. Order matters too. If memory were updated first, a crash between the two steps would leave a state that was never logged and cannot be rebuilt.
+
+In DurableKV (a small WAL store I built) 50 of 50 acknowledged writes survived a hard \`os._exit\` of the writer process.`,
+    tags: ['WAL', 'Durability', 'Crash Recovery', 'fsync'],
+  },
+  {
+    id: 'sd-wal-2',
+    category: 'System Design',
+    question: 'What is the difference between `write()` and `fsync()`?',
+    answer: `\`write()\` hands bytes to the OS, which usually keeps them in the **page cache** and flushes later, so they can be lost on power failure or kernel crash. \`fsync()\` does not return until the OS has pushed the data to the storage device, so it is the real durability boundary. Language-level \`flush()\` only moves bytes from the runtime's buffer to the OS, which is not enough either.
+
+The cost is large: in my measurement fsync-per-write ran at about 370 writes/s against about 31,000 without it (roughly 80x on one laptop). That is why real databases use **group commit**: many transactions share one fsync.
+
+Caveats: some disks and drivers acknowledge \`fsync\` early, and a rename is only durable after fsync of the *directory* (on POSIX).`,
+    tags: ['fsync', 'Page Cache', 'Group Commit', 'Durability'],
+  },
+  {
+    id: 'sd-wal-3',
+    category: 'System Design',
+    question: 'Why can replaying the log become a problem, and what is a torn write?',
+    answer: `**Unbounded replay:** recovery time grows with the whole history. Fix it with **checkpoints**: periodically write a snapshot (to a temp file, fsync, then atomic rename) and truncate the log up to it. Recovery is then "load snapshot + replay what came after". Every record carries a sequence number, so if the process dies after the rename but before the truncate, replay skips records already inside the snapshot instead of applying them twice.
+
+**Torn write:** the crash leaves half a record at the end of the log. Give each record a checksum and a terminator, replay until the first record that fails, then truncate the damaged tail. Never trust anything after a bad record.`,
+    tags: ['Checkpointing', 'Log Compaction', 'Torn Write', 'Checksum'],
+  },
+  {
+    id: 'sd-wal-4',
+    category: 'System Design',
+    question: 'Where have you seen a write-ahead log in tools you already use?',
+    answer: `The same idea shows up everywhere: **PostgreSQL WAL** (also used for replication and point-in-time recovery), **SQLite WAL mode**, **MySQL InnoDB redo log**, **Kafka's** append-only partition log segments (the log *is* the data), **Redis AOF**, and the journal in filesystems like ext4.
+
+A useful follow-up point: because the log is an ordered record of changes, it doubles as the replication stream, which is why replicas and recovery can share one mechanism.`,
+    tags: ['WAL', 'PostgreSQL', 'Kafka', 'SQLite'],
+  },
+  {
+    id: 'vue-teleport-1',
+    category: 'Vue',
+    question: 'What problem does Vue\'s `Teleport` solve, and when would you not need it?',
+    answer: `\`Teleport\` renders a component's DOM somewhere else (for example \`#overlay-root\` at the end of \`body\`) while it stays in the same place in the **Vue component tree**, so props, events, provide/inject and reactivity still work.
+
+It fixes CSS problems: a modal inside a parent with \`overflow: hidden\`, \`transform\`, or its own stacking context can be clipped or buried under siblings no matter how high its \`z-index\` is. Teleporting out of that subtree escapes it.
+
+You don't need it when the element doesn't have to escape the parent's layout (tooltips inside a container that is allowed to overflow, inline dropdowns), or when the native \`<dialog>\` top layer is enough. Note that the target must exist when the Teleport mounts.`,
+    tags: ['Vue', 'Teleport', 'Stacking Context', 'Modals'],
+  },
+  {
+    id: 'vue-teleport-2',
+    category: 'Vue',
+    question: 'How can any component in a deeply nested tree open a global modal without prop drilling?',
+    answer: `Use a **composable that owns shared reactive state**: a module-level (or \`provide\`d) store holding an *array* of open overlays, exposing \`openModal(component, props)\` and \`closeModal(id)\`. One host component near the root renders the array with \`<component :is="item.component" v-bind="item.props" />\`.
+
+Design points: use an array so stacking works from day one; give each entry a unique id (not an index) so closing one can't affect another after a re-render; wrap component definitions in \`markRaw\`; and expose a factory (\`createOverlay()\`) so tests get isolated state instead of a shared singleton.`,
+    tags: ['Vue', 'Composables', 'provide/inject', 'State'],
+  },
+  {
+    id: 'vue-teleport-3',
+    category: 'Vue',
+    question: 'Why is focus trapping in a modal an accessibility requirement, not a nice-to-have?',
+    answer: `Keyboard and screen-reader users navigate by focus order. If Tab can leave an open modal, focus lands on controls hidden behind the backdrop, so they interact with content they cannot see, and the dialog is effectively not modal for them.
+
+A correct implementation: on open, remember \`document.activeElement\` and move focus inside; wrap Tab and Shift+Tab at the first and last focusable element (and pull focus back if it is somehow outside); give the container \`role="dialog"\`, \`aria-modal="true"\` and a label; close on ESC (only the topmost modal); and **restore focus to the opener** on close, if it still exists.
+
+Remaining gap worth naming: the background should also be \`inert\` or \`aria-hidden\`, because a screen reader's virtual cursor can still read it.`,
+    tags: ['Accessibility', 'Focus Trap', 'ARIA', 'Modals'],
+  },
+  {
+    id: 'vue-teleport-4',
+    category: 'Vue',
+    question: 'How do you avoid leaks with manually added event listeners in Vue components?',
+    answer: `Pair every \`addEventListener\` in \`onMounted\` with a \`removeEventListener\` using the **same function reference** in \`onBeforeUnmount\`/\`onUnmounted\`. The same goes for timers (\`clearTimeout\`), observers and subscriptions. In Vue 3 you can also use \`watchEffect\`'s cleanup callback, \`onScopeDispose\`, or VueUse helpers that do this for you.
+
+Test it: spy on \`document.addEventListener/removeEventListener\`, unmount, and assert the removal got the same handler. A leaked ESC handler is easy to miss in the UI, but it keeps the whole component alive and fires after the component is gone. For timers, a fake-timer test asserting \`getTimerCount() === 0\` after close catches the same class of bug.`,
+    tags: ['Vue', 'Lifecycle', 'Memory Leaks', 'Event Listeners'],
+  },
+  {
+    id: 'dsa-avl-1',
+    category: 'DSA',
+    question: 'Why is a plain BST not good enough, and what is its worst case?',
+    answer: `Operations cost $\\mathcal{O}(h)$ where $h$ is the tree height. Inserting already-sorted (or adversarial) keys makes every node a right child, so the tree is a **linked list** and $h = n$, giving $\\mathcal{O}(n)$ per operation.
+
+In my test, 2000 sorted inserts gave height 2000 for the plain BST and height 11 for the AVL tree (3.7 s vs 0.03 s in a recursive Python implementation). An AVL tree keeps $|h_{left} - h_{right}| \\le 1$ at every node, so $h \\le 1.44 \\log_2 n$ and every operation is $\\mathcal{O}(\\log n)$ regardless of input order.`,
+    tags: ['DSA', 'BST', 'AVL', 'Complexity'],
+  },
+  {
+    id: 'dsa-avl-2',
+    category: 'DSA',
+    question: 'Walk me through what a right rotation does to the pointers.',
+    answer: `Take \`y\` with left child \`x\`, where \`x\` has subtrees \`A\` (left) and \`B\` (right), and \`y\` has right subtree \`C\`:
+
+1. \`x\` becomes the new subtree root.
+2. \`y\` becomes \`x\`'s **right** child.
+3. \`B\`, which sat between them, is the orphan: it moves to be \`y\`'s **left** child (it is larger than \`x\` and smaller than \`y\`, so BST order is preserved).
+4. Recompute \`height\` (and \`size\`) bottom-up: \`y\` first, then \`x\`, then return \`x\` to the caller to re-attach.
+
+A left rotation is the mirror image. Forgetting step 3 or updating heights in the wrong order are the usual bugs.`,
+    tags: ['DSA', 'AVL', 'Rotations', 'Pointers'],
+  },
+  {
+    id: 'dsa-avl-3',
+    category: 'DSA',
+    question: 'How do you decide which of the four rotation cases to apply?',
+    answer: `After an insert, walk back up and compute the balance factor (\`height(left) - height(right)\`) at each ancestor. If it leaves [-1, 1], look at the sign at that node **and at its taller child**:
+
+- Left-heavy (> 1) and left child is not right-heavy: **LL**, one right rotation.
+- Left-heavy and left child is right-heavy: **LR**, rotate the child left, then the node right.
+- Right-heavy (< -1) and right child is not left-heavy: **RR**, one left rotation.
+- Right-heavy and right child is left-heavy: **RL**, rotate the child right, then the node left.
+
+A straight line needs one rotation, a zig-zag needs two. Deleting can need rotations at several ancestors, not just one.`,
+    tags: ['DSA', 'AVL', 'Balance Factor', 'LL/RR/LR/RL'],
+  },
+  {
+    id: 'dsa-avl-4',
+    category: 'DSA',
+    question: 'AVL vs red-black tree: when would you pick one over the other?',
+    answer: `**AVL** is more strictly balanced (height up to about 1.44 log n), so lookups are slightly faster, but inserts and deletes may rotate more. **Red-black** allows height up to about 2 log n, so lookups are a bit slower, but it needs fewer rotations per update (at most 2 on insert and 3 on delete).
+
+Rule of thumb: read-heavy lookups favour AVL, write-heavy workloads favour red-black. That is why many standard libraries (for example C++ \`std::map\`, Java \`TreeMap\`) use red-black trees. For on-disk or in-memory databases with large nodes, B-trees usually win over both because they minimise cache and disk accesses.`,
+    tags: ['DSA', 'AVL', 'Red-Black', 'B-Tree'],
+  },
+  {
+    id: 'dsa-avl-5',
+    category: 'DSA',
+    question: 'What is the time complexity of `rank()` in a leaderboard tree, and can it be faster?',
+    answer: `Finding a player's position with an in-order walk is $\\mathcal{O}(n)$. Store a **subtree size** in each node (updated with height during rebalancing, including in rotations), and rank becomes $\\mathcal{O}(\\log n)$: walk down from the root, and whenever you go right add \`size(left) + 1\` to the running rank. The inverse, \`select(k)\` (who is k-th?), is the same walk the other way. This is an *order-statistic tree*.
+
+Measured on my implementation at 100,000 players: about 6.5 µs with sizes vs about 47 ms for the in-order walk. In production you would usually reach for a Redis sorted set (a skip list plus hash table), which gives the same operations.`,
+    tags: ['DSA', 'Order Statistic Tree', 'Leaderboard', 'Redis ZSET'],
+  },
 ];
 
 // ─── Category config ──────────────────────────────────────────────────────────

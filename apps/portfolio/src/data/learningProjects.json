@@ -281,6 +281,12 @@
    "hasReadme": true
   },
   {
+   "id": "rank-tree",
+   "title": "RankTree: an AVL tree as a live leaderboard",
+   "desc": "A from-scratch AVL tree (self-balancing BST) wrapped as a leaderboard: submit, rank, top, at_rank, remove.",
+   "hasReadme": true
+  },
+  {
    "id": "repeat-finder",
    "title": "RepeatFinder: Suffix Array + LCP from scratch",
    "desc": "Naive wins at n=1,000: it sorts slices with C-level string comparison, while doubling does Python-level work per round. Doubling pulls ahead by 10k and is the only viable option at 100k, where the naive version would need ~5 GB for suffix slices. Numbers…",
@@ -563,6 +569,12 @@
    "hasReadme": true
   },
   {
+   "id": "durable-kv",
+   "title": "DurableKV: a write-ahead log and crash-recovery simulator",
+   "desc": "A tiny key-value store where every write goes to an append-only log and is fsynced before memory changes. Reopening the store rebuilds state from a snapshot plus the log.",
+   "hasReadme": true
+  },
+  {
    "id": "edge-stampede",
    "title": "Edge Stampede: Nginx cache, a thundering herd, and the fix",
    "desc": "A deliberately slow origin (2 s per product) behind an Nginx edge cache. experiment.py warms one key, waits for the TTL to expire, then fires 50 concurrent requests at it and asks the origin directly how many actually arrived.",
@@ -784,6 +796,12 @@
    "id": "onboarding-wizard",
    "title": "Vue Onboarding Wizard (provide/inject + resume on refresh)",
    "desc": "Three steps (Personal info -> Preferences -> Review & submit) sharing state through provide/inject, per-step validation gating, and a draft that survives refresh.",
+   "hasReadme": true
+  },
+  {
+   "id": "pop-kit",
+   "title": "PopKit: a Teleport-based modal and toast manager (Vue 3)",
+   "desc": "A dependency-free overlay manager. Any component calls openModal(Component, props) or toast.success('Saved'). Stacking, focus-trapping, ESC handling and auto-dismiss are handled centrally.",
    "hasReadme": true
   },
   {
