@@ -1,0 +1,10 @@
+# Real Postgres for TenantWall. NOT used for the verification in README (that ran on PGlite).
+# Usage: POSTGRES_PASSWORD=<choose one> docker compose up -d
+services:
+  db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
