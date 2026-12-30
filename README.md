@@ -37,6 +37,13 @@ This is NOT a simple developer portfolio. It is a comprehensive:
 9. **Cloud-Native Production System** — Docker, Cloud Run, Terraform, full observability
 10. **System Design Playground** — Interactive system design case studies
 
+## Learning Laboratory
+
+Small, tested build-to-learn projects live in [`learning/`](learning/README.md) (index of every project with a one-line summary).
+Each has its own README stating how to run it, what was **measured**, and what was **not** verified.
+Interview Q&A for these projects is on the site's Interview page and mirrored as Markdown in [`docs/interview/`](docs/interview/) (`qa-*.md`).
+Both the index and the Q&A files are generated (`apps/portfolio/scripts/gen-docs.mjs`) so they stay in sync with the source.
+
 ## Repository Structure
 
 ```text
