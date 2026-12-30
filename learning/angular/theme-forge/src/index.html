@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ThemeForge</title><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Runs before first paint so a dark-mode user never sees a white flash (FOUC). Mirrors resolveTheme() in theme.service.ts. -->
+<script id="theme-init">
+(function () {
+  var mode = 'system';
+  try { var v = localStorage.getItem('theme-mode'); if (v === 'light' || v === 'dark' || v === 'system') mode = v; } catch (e) {}
+  var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var t = dark ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.style.colorScheme = t;
+})();
+</script>
+<style>
+  :root, [data-theme="light"] { --bg:#ffffff; --fg:#14171a; --card:#f4f6f8; --border:#cfd6dd; --accent:#1f5fd6; --accent-fg:#ffffff; }
+  [data-theme="dark"] { --bg:#0e1116; --fg:#e6e9ed; --card:#171c23; --border:#2c333d; --accent:#6ea2ff; --accent-fg:#0e1116; }
+  html { background: var(--bg); }
+</style></head>
+<body><app-root></app-root></body></html>
