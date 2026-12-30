@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Zoneless Change Detection Lab</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>body{font-family:system-ui,sans-serif;margin:1.5rem} #meter{background:#111;color:#9f9;padding:.6rem;border-radius:6px;white-space:pre}</style>
+</head>
+<body>
+  <!-- Written outside Angular so that displaying the numbers cannot itself trigger change detection. -->
+  <pre id="meter">measuring…</pre>
+  <app-root></app-root>
+</body>
+</html>
