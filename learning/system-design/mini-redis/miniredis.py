@@ -1,6 +1,7 @@
 """MiniRedis: a tiny Redis-compatible server speaking RESP2 over TCP (asyncio).
 
 Commands: PING ECHO GET SET(EX|PX|NX|XX) DEL EXISTS EXPIRE PEXPIRE TTL PTTL PERSIST INCR DECR INCRBY KEYS DBSIZE FLUSHALL QUIT
+plus EVAL for exactly one recognised script (compare-and-delete lock release), not general Lua
 Expiry: LAZY (a key is checked when touched) + ACTIVE (a background cycle samples keys that have a TTL, like real Redis).
 Binds to 127.0.0.1 only and has NO authentication: a learning toy, not something to expose to a network.
 """
@@ -267,6 +268,25 @@ class Store:
     def cmd_incr(self, a): self._need(a, 1, 1); return self._incr(a[0], 1)
     def cmd_decr(self, a): self._need(a, 1, 1); return self._incr(a[0], -1)
     def cmd_incrby(self, a): self._need(a, 2, 2); return self._incr(a[0], self._int(a[1]))
+
+    # NOT a Lua interpreter. Real Redis lock libraries release with ONE script (compare the stored token, delete only if it
+    # matches, atomically). That exact script is recognised by its text and executed natively; anything else is refused.
+    RELEASE_SCRIPT = 'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end'
+
+    def cmd_eval(self, a):
+        self._need(a, 2)
+        script = " ".join(a[0].decode("latin-1").split())
+        if script != self.RELEASE_SCRIPT:
+            raise _Err("ERR scripting is not supported (MiniRedis only recognises the compare-and-delete release script)")
+        nkeys = self._int(a[1])
+        if nkeys != 1 or len(a) != 4:
+            raise _Err("ERR the release script needs exactly 1 key and 1 argument")
+        key, token = a[2], a[3]
+        if self._alive(key) and self.data[key] == token:
+            del self.data[key]
+            self.expires.pop(key, None)
+            return integer(1)
+        return integer(0)
 
     def cmd_keys(self, a):
         self._need(a, 1, 1)

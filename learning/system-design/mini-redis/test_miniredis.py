@@ -237,6 +237,29 @@ def test_incr_keeps_ttl():
     assert run(s, b"TTL", b"n") == b":50\r\n"
 
 
+RELEASE = 'if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end'
+
+
+def test_eval_release_script_deletes_only_on_matching_token():
+    s, c = mk()
+    run(s, b'SET', b'lock', b'tokA', b'NX', b'PX', b'5000')
+    assert run(s, b'EVAL', RELEASE.encode(), b'1', b'lock', b'tokB') == b':0\r\n'    # wrong token: nothing deleted
+    assert run(s, b'GET', b'lock') == b'$4\r\ntokA\r\n'
+    assert run(s, b'EVAL', b'  ' + RELEASE.encode().replace(b' ', b'  ') + b'\n', b'1', b'lock', b'tokA') == b':1\r\n'   # whitespace-insensitive
+    assert run(s, b'EXISTS', b'lock') == b':0\r\n'
+    assert run(s, b'EVAL', RELEASE.encode(), b'1', b'lock', b'tokA') == b':0\r\n'      # already gone
+    run(s, b'SET', b'lock', b'tokA', b'PX', b'1000'); c.t += 2
+    assert run(s, b'EVAL', RELEASE.encode(), b'1', b'lock', b'tokA') == b':0\r\n'      # expired counts as gone
+
+
+def test_eval_refuses_arbitrary_scripts_and_bad_arity():
+    s, _ = mk()
+    assert run(s, b'EVAL', b'return 1', b'0').startswith(b'-ERR scripting is not supported')
+    assert run(s, b'EVAL', RELEASE.encode(), b'2', b'a', b'b').startswith(b'-ERR the release script')
+    assert run(s, b'EVAL', RELEASE.encode(), b'1', b'a').startswith(b'-ERR the release script')
+    assert run(s, b'EVAL', b'x').startswith(b'-ERR wrong number')
+
+
 def test_keys_pattern_exists_dbsize_flushall():
     s, c = mk()
     run(s, b"SET", b"user:1", b"a"); run(s, b"SET", b"user:2", b"b"); run(s, b"SET", b"other", b"c", b"EX", b"1")

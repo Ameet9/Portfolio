@@ -7,7 +7,7 @@ Commands: `PING ECHO GET SET(EX|PX|NX|XX) DEL EXISTS EXPIRE PEXPIRE TTL PTTL PER
 
 ```
 python miniredis.py          # listens on 127.0.0.1:6390
-python -m pytest -q          # 49 tests (needs: pip install redis pytest)
+python -m pytest -q          # 51 tests (needs: pip install redis pytest)
 ```
 
 ## How it works
@@ -18,12 +18,12 @@ python -m pytest -q          # 49 tests (needs: pip install redis pytest)
 - Single-threaded event loop: each command runs to completion before the next, which is what makes `INCR` and `SET NX` atomic.
 
 ## Verified
-- 49 tests pass (3 consecutive full runs): parser edge cases and oversize rejection, every command's semantics on a fake clock, active vs lazy expiry accounting, real TCP: split writes, 500-command pipeline, inline, protocol error then close and server still healthy, QUIT, 20 concurrent clients × 100 `INCR` = exactly 2000, background sweep, connection count back to zero.
+- 51 tests pass: parser edge cases and oversize rejection, every command's semantics on a fake clock, active vs lazy expiry accounting, real TCP: split writes, 500-command pipeline, inline, protocol error then close and server still healthy, QUIT, 20 concurrent clients × 100 `INCR` = exactly 2000, background sweep, connection count back to zero.
 - **Compatibility with the official `redis-py` 8.2.1 client** (ping, set/get/nx/ex, ttl, incr, exists, delete, expire, keys, non-transactional pipeline, and the `SET NX EX` lock pattern) passes. redis-py logs a warning that the server doesn't support `HELLO`/RESP3 and falls back to RESP2; that is expected.
 - 14 mutants run; 12 caught. Two survived at first and led to test fixes (a single active-expiry round was accepted; error replies were not checked for smuggled newlines); both are now caught. One (`isalpha` guard before the `cmd_` lookup) is an **equivalent mutant**: the `cmd_` prefix already prevents lookups of dunder names.
 - A real bug found by running redis-py: `stop()` hung on Python 3.14 because `wait_closed()` waits for open client connections; the server now closes live connections on stop.
 
 ## Not verified / not implemented
 - Not compared against a real `redis-server` (none installed; no Docker here), only against the redis-py client and my reading of the protocol.
-- **Not implemented**: MULTI/EXEC (redis-py pipelines need `transaction=False`), Lua/`EVAL` (needed for the *safe-release* script in CronLock), pub/sub, other types (lists, hashes, sets), persistence, auth, RESP3/`HELLO`, `SET ... GET/KEEPTTL`, `SCAN`. `KEYS` is O(n) like the real one.
+- **Not implemented**: MULTI/EXEC (redis-py pipelines need `transaction=False`), general Lua. `EVAL` only recognises the single compare-and-delete lock-release script by its exact text (used by CronLock) and refuses everything else; it is not a Lua interpreter. Also missing: pub/sub, other types (lists, hashes, sets), persistence, auth, RESP3/`HELLO`, `SET ... GET/KEEPTTL`, `SCAN`. `KEYS` is O(n) like the real one.
 - Loopback only and no authentication: do not expose it.
