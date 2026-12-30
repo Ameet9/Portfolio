@@ -1,0 +1,5 @@
+body { font-family: system-ui, sans-serif; margin: 2rem; color: #1b1f24; }
+.stage { position: relative; container-type: size; width: min(90vw, 800px); height: 420px; border: 2px dashed #8c959f; border-radius: 8px; overflow: hidden; background: #f6f8fa; touch-action: none; }
+.cursor { position: absolute; left: 0; top: 0; pointer-events: none; transition: transform 90ms linear; }
+.label { position: absolute; left: 14px; top: 14px; color: #fff; font-size: 12px; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+.cursor.idle { opacity: .25; }
