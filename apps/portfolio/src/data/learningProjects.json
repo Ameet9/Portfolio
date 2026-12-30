@@ -43,6 +43,12 @@
    "hasReadme": true
   },
   {
+   "id": "mini-store",
+   "title": "MiniStore: signal-based state management from scratch (Angular 18)",
+   "desc": "A Redux/NgRx-style store built from signal, computed and effect, with no state library. The demo is a todo list with filters, persistence and undo/redo.",
+   "hasReadme": true
+  },
+  {
    "id": "pluggable-logger",
    "title": "PluggableLogger (Angular 18)",
    "desc": "Angular dependency injection, shown with a logger. Components call LoggerService. Which sinks receive the message is DI configuration, not component code.",
@@ -173,6 +179,12 @@
    "hasReadme": true
   },
   {
+   "id": "floyd-warshall",
+   "title": "Floyd-Warshall: all-pairs latency across a service mesh",
+   "desc": "Shortest latency between every pair of services, the actual route (via a next-hop matrix), and negative-cycle detection.",
+   "hasReadme": true
+  },
+  {
    "id": "grid-traversal",
    "title": "Number of Islands",
    "desc": "The Number of Islands problem is a classic algorithmic challenge in grid traversal. Given an m x n 2D binary grid representing a map of '1's (land) and '0's (water), the task is to return the number of islands. An island is surrounded by water and is…",
@@ -233,6 +245,12 @@
    "hasReadme": true
   },
   {
+   "id": "median-merge",
+   "title": "MedianMerge: the median of two sorted arrays without merging them",
+   "desc": "Finds the median across two sorted arrays (think: two servers' sorted latency logs) by binary-searching a partition, in O(log min(m, n)), without building the merged list. A generalisation, kth_smallest, is included.",
+   "hasReadme": true
+  },
+  {
    "id": "median-tracker",
    "title": "Real-Time Median Tracker",
    "desc": "This project implements a Real-Time Median Tracker using the Two-Heaps (priority queue) algorithm. It is frequently used in systems that need to analyze telemetry, network latency, or financial data streams where recalculating percentiles on the fly is…",
@@ -260,6 +278,12 @@
    "id": "n-queens-visualizer",
    "title": "N-Queens Visualizer with Backtracking Trace",
    "desc": "Solves N-Queens while printing every placement, dead end and backtrack on an ASCII board, then reports solution and backtrack counts. A bitmask solver shows the \"make it faster\" follow-up.",
+   "hasReadme": true
+  },
+  {
+   "id": "net-guard",
+   "title": "NetGuard: critical connections (bridges) and critical servers (articulation points)",
+   "desc": "Finds every single point of failure in a network with Tarjan's low-link DFS, in one pass, O(V+E).",
    "hasReadme": true
   },
   {
@@ -354,8 +378,8 @@
   },
   {
    "id": "trend-spotter",
-   "title": "TrendSpotter: Boyer-Moore Majority Vote (n/2 and n/3)",
-   "desc": "Keep k-1 candidate/count pairs. A match increments, a free slot adopts the element, and a mismatch decrements every candidate (k distinct elements cancel together). Anything over n/k occurrences cannot be fully cancelled, so it survives.",
+   "title": "trend-spotter",
+   "desc": "$\u001a��m��mo�L�D��;�%g�?w��ŷ\u0019�\u0016��ovH0��a�5��*�ؒ��l͛�S�iy\u0001�r�O7����%L]��%��\u001c�hk\u0000����>v1�HB���\u0005���d\\�(\u0013e o\u001fIx�>3�\u00016BS%���( ��f\u0012$�h�\u0017� ���eԎ���H�\u001e�\u0001�\u0015ݶ f{�\u000eFo�\u0004Y���\u0001@00uMb\u001c�z-��X\bI$\u001d&�gf���7Ӵ�u|'K.�oP\u0003…",
    "hasReadme": true
   },
   {
@@ -400,6 +424,12 @@
    "id": "middleware-pipeline",
    "title": "Middleware Pipeline from Scratch",
    "desc": "A mini framework core (MiniApp) with an Express/Django-style middleware chain: middleware(request, next). Each layer can pass through, modify, or short-circuit (Chain of Responsibility).",
+   "hasReadme": true
+  },
+  {
+   "id": "migrate-lite",
+   "title": "MigrateLite: a database migration CLI from scratch (SQLite)",
+   "desc": "A small Alembic/Flyway. The database records its own history, so the tool is stateless and safe to re-run.",
    "hasReadme": true
   },
   {
@@ -471,9 +501,15 @@
    "hasReadme": true
   },
   {
+   "id": "panels",
+   "title": "Panels: a Suspense dashboard where each widget fails and loads on its own",
+   "desc": "Four widgets fetch independently. Each sits in its own Error Boundary and Suspense boundary, so a slow or failing widget never blocks or crashes the others. The \"resource\" mechanism that Suspense relies on is built by hand.",
+   "hasReadme": true
+  },
+  {
    "id": "snap-grid",
    "title": "snap-grid",
-   "desc": "30 images in a responsive grid. Images are requested only when their card nears the viewport; until then (and while loading) a blurred colour placeholder shows, then the photo cross-fades in.",
+   "desc": "$\u001a��m��mo�L�D��;�%g�?w��ŷ\u0019�\u0016��ovH0��a�5��*�ؒ��l͛�S�iy\u0001�r�O7����%L]��%��\u001c�hk\u0000����>v1�HB���\u0005���d\\�(\u0013e o\u001fIx�>3�\u00016BS%���( ��f\u0012$�h�\u0017� ���eԎ���H�\u001e�\u0001�\u0015ݶ f{�\u000eFo�\u0004Y���\u0001@00uMb\u001c�z-��X\bI$\u001d&�gf���7Ӵ�u|'K.�oP\u0003…",
    "hasReadme": true
   },
   {
@@ -590,6 +626,12 @@
    "id": "glass-box",
    "title": "Glass Box: Prometheus + Grafana for a FastAPI service",
    "desc": "Pytest checks counter increments per template, 404 labelling, bounded label cardinality, cumulative histogram buckets with +Inf == count, /metrics not self-counted, in-flight gauge returns to 0. Not run in the build environment: docker compose up, the…",
+   "hasReadme": true
+  },
+  {
+   "id": "graceful-shutdown",
+   "title": "GracefulShutdown: zero-downtime pod termination for a FastAPI service",
+   "desc": "On SIGTERM the service flips readiness to 503 immediately, keeps serving while routers catch up, waits (bounded) for in-flight requests, and only then closes its listener and exits.",
    "hasReadme": true
   },
   {
@@ -713,6 +755,12 @@
    "hasReadme": true
   },
   {
+   "id": "shed-guard",
+   "title": "ShedGuard: a backpressure gateway that sheds load instead of queueing forever",
+   "desc": "A FastAPI gateway in front of slow work (simulated at 0.5 to 2 s). It admits a bounded backlog, serves it by priority, and rejects the rest immediately with 503 and Retry-After.",
+   "hasReadme": true
+  },
+  {
    "id": "speed-showdown",
    "title": "Speed Showdown: REST/JSON vs gRPC/protobuf",
    "desc": "The same \"order lookup\" (10 hard-coded orders, shared data.py) served two ways, then benchmarked with both servers running as real processes on loopback.",
@@ -740,6 +788,12 @@
    "id": "two-phase-commit",
    "title": "Two-Phase Commit Coordinator",
    "desc": "A simulated 2PC protocol: a coordinator gets Participant services to commit or abort a transaction atomically, with failure scenarios built in.",
+   "hasReadme": true
+  },
+  {
+   "id": "twophase-tx",
+   "title": "TwoPhaseTx: a Two-Phase Commit coordinator with bank-account participants",
+   "desc": "A coordinator and three accounts (alice, bob, fees) must all agree before a transfer takes effect. Crashes can be injected on either side, and both sides recover from their logs.",
    "hasReadme": true
   },
   {

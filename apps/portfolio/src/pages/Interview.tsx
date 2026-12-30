@@ -1814,6 +1814,141 @@ Rule of thumb: read-heavy lookups favour AVL, write-heavy workloads favour red-b
 Measured on my implementation at 100,000 players: about 6.5 µs with sizes vs about 47 ms for the in-order walk. In production you would usually reach for a Redis sorted set (a skip list plus hash table), which gives the same operations.`,
     tags: ['DSA', 'Order Statistic Tree', 'Leaderboard', 'Redis ZSET'],
   },
+
+  // ── Nov 14-16: load shedding, Suspense, bridges, 2PC, signals store, Floyd-Warshall, graceful shutdown, migrations, median ──
+  {
+    id: 'sd-shed-1',
+    category: 'System Design',
+    question: 'How do you protect a service from a traffic spike, and why not just use an unbounded queue?',
+    answer: `Layer it: rate limiting at the edge, **load shedding at admission**, circuit breakers for failing dependencies, and autoscaling as the slower backstop.
+
+By Little's Law (items in system = arrival rate x time in system), once arrivals exceed service capacity an unbounded queue and its latency grow without limit. Callers time out while you keep working on requests nobody waits for. Cap the backlog and reject the excess fast with \`503\` + \`Retry-After\`, so well-behaved clients back off instead of hammering harder.
+
+In my ShedGuard test at ~2x sustained overload, high and normal priority were unaffected, 76% of low priority was shed in ~3 ms, and the low requests that were served waited 3x less than with an unbounded queue. In a simultaneous burst, priority did not help: early arrivals fill the slots whatever their class.`,
+    tags: ['Load Shedding', 'Backpressure', "Little's Law", 'Retry-After'],
+  },
+  {
+    id: 'sd-shed-2',
+    category: 'System Design',
+    question: 'Load shedding vs rate limiting vs circuit breaking?',
+    answer: `They protect different things. **Rate limiting** caps what one client may send. **Load shedding** protects *this* service's capacity from total load, rejecting by priority when full. A **circuit breaker** stops you wasting resources calling a *dependency* that is already failing.
+
+Deciding what to shed first: priority/business value (payment before "refresh recommendations"), shedding lower classes at lower backlog thresholds so headroom is kept for important traffic. The priority must come from authenticated identity, not a client-supplied header, or every client claims "high".`,
+    tags: ['Rate Limiting', 'Circuit Breaker', 'Load Shedding', 'Priority'],
+  },
+  {
+    id: 'react-suspense-1',
+    category: 'React & Angular',
+    question: 'How does Suspense work under the hood, and what is a fetch waterfall?',
+    answer: `A suspending component **throws a promise** from render. React catches it, shows the nearest \`<Suspense fallback>\`, waits for the promise, then renders again. When ready, the component just returns the data. A rejected resource throws the Error instead, which an Error Boundary catches.
+
+A **waterfall** is fetch-on-render: a child only starts fetching after its parent has rendered and received data, so requests run one after another. **Render-as-you-fetch** starts all fetches up front (before rendering children) so they run in parallel. In my Panels test, the same two 1 s requests took 2000 ms nested and 1000 ms when started together.`,
+    tags: ['React', 'Suspense', 'Waterfall', 'Render-as-you-fetch'],
+  },
+  {
+    id: 'react-suspense-2',
+    category: 'React & Angular',
+    question: 'Why must Error Boundaries be class components, and how do you stop one broken widget crashing the page?',
+    answer: `React has no hook equivalent of \`getDerivedStateFromError\` / \`componentDidCatch\`, a known and deliberate gap, so boundaries are classes.
+
+Use **granular** boundaries: one Error Boundary around one Suspense boundary per independent region, not one around the whole app. Retry should replace only that widget's resource (a new promise), leaving the others untouched; an immutable resource also means a late response from an old attempt cannot overwrite a newer one. In production use React Query, SWR or Relay instead of hand-rolling, for caching, deduplication and invalidation.`,
+    tags: ['Error Boundary', 'Resilient UI', 'React Query'],
+  },
+  {
+    id: 'dsa-bridges-1',
+    category: 'DSA',
+    question: 'How does Tarjan\'s algorithm find bridges, and what is the difference from articulation points?',
+    answer: `Run a DFS tracking \`disc[v]\` (discovery time) and \`low[v]\` (earliest discovery time reachable from v's subtree via tree edges and at most one back edge). After returning from a child, \`low[u] = min(low[u], low[child])\`; a visited non-parent neighbour is a back edge giving \`low[u] = min(low[u], disc[v])\`.
+
+An edge (u, child) is a **bridge** if \`low[child] > disc[u]\`. A non-root node u is an **articulation point** if some child has \`low[child] >= disc[u]\` (with \`>=\`, since reaching u itself is not enough once u is removed). The DFS root is one only if it has two or more DFS children. It is O(V+E); the brute force (remove each edge and recheck connectivity) was 1,242x slower at V=1,600.
+
+Skip the *edge* you arrived by (by edge id), not "the parent vertex": otherwise two parallel links between the same servers are wrongly reported as one bridge.`,
+    tags: ['Graphs', 'Tarjan', 'Bridges', 'Articulation Points'],
+  },
+  {
+    id: 'sd-2pc-1',
+    category: 'System Design',
+    question: 'What is Two-Phase Commit and what is its main weakness?',
+    answer: `A coordinator makes independent participants commit or abort atomically. **Phase 1 (prepare):** each participant validates, durably logs "PREPARED", takes a lock and votes. **Decision:** all YES means COMMIT, any NO or timeout means ABORT, and the coordinator logs the decision *before* telling anyone (the commit point). **Phase 2:** it sends the decision; participants apply it and release locks.
+
+The weakness is **blocking**: a participant that voted YES can neither commit (another may have voted NO) nor abort (the coordinator may have decided COMMIT), so if the coordinator dies it waits holding locks. I demonstrated this: a payment to the locked account is refused until the coordinator returns. Participants need a write-ahead log so they remember their promise across a crash and can ask the coordinator what it decided; a coordinator with no logged COMMIT answers ABORT (presumed abort). Mitigations: a replicated coordinator (Raft/Paxos), 3PC, or avoiding 2PC.`,
+    tags: ['2PC', 'Distributed Transactions', 'Blocking', 'WAL'],
+  },
+  {
+    id: 'sd-2pc-2',
+    category: 'System Design',
+    question: '2PC vs the Saga pattern?',
+    answer: `2PC is atomic and strongly consistent but blocks while locks are held across services and the coordinator is down. A **Saga** is a sequence of local transactions with a **compensating action** for each step: no cross-service locks, never blocks, but eventually consistent with visible intermediate states, and every step needs a compensation and idempotency.
+
+Pick 2PC for short, strict transactions across a few trusted participants (money movement between databases you own). Pick Saga for long workflows across services that can't share locks (order, payment, shipping).`,
+    tags: ['Saga', '2PC', 'Consistency', 'Microservices'],
+  },
+  {
+    id: 'ng-signals-1',
+    category: 'React & Angular',
+    question: 'How do Signals differ from RxJS for state, and why does immutability matter?',
+    answer: `Signals are synchronous and pull-based: reading \`store.remaining()\` always gives the current value and dependencies are tracked automatically. Observables are push-based streams that need subscription and cleanup, so they suit async flows (debounce, retry, websockets). Use signals for state and RxJS for event streams, bridged by \`toSignal\`/\`toObservable\`.
+
+Immutable updates (\`[...todos, x]\`, \`{ ...s, filter }\`) make "did it change?" a reference comparison, keep old snapshots intact (which gives undo/redo for free), and avoid shared-mutable-reference bugs. \`computed\` selectors are memoized: in my tests a derived value was not recomputed after an unrelated state change. Keep effects (persist, log) separate from the pure state updates, and treat persisted data as untrusted input.`,
+    tags: ['Angular', 'Signals', 'State Management', 'Immutability'],
+  },
+  {
+    id: 'ng-signals-2',
+    category: 'React & Angular',
+    question: 'What do you give up by hand-rolling state management instead of NgRx?',
+    answer: `Mainly tooling (Redux DevTools, time-travel debugging), the middleware/meta-reducer ecosystem, entity adapters, and a convention new team members already know. A hand-rolled signal store is fine for a small app or one feature. To scale it: split into per-feature stores, inject storage and config through \`InjectionToken\`s (a constructor default argument that DI cannot resolve fails at runtime, which unit tests can miss), and move to NgRx \`signalStore\` when you need the tooling.`,
+    tags: ['NgRx', 'Angular', 'Architecture', 'DI'],
+  },
+  {
+    id: 'dsa-fw-1',
+    category: 'DSA',
+    question: 'Walk through the Floyd-Warshall recurrence. Why is k the outermost loop?',
+    answer: `\`D_k[i][j]\` is the shortest i to j path using only nodes \`0..k-1\` as intermediate hops; \`D_k+1[i][j] = min(D_k[i][j], D_k[i][k] + D_k[k][j])\`. Pass k assumes every answer using lower waypoints is already final, which only holds if k is processed outside i and j. With k innermost the chain 2 to 4 to 3 to 0 comes back unreachable, because two waypoints cannot be chained in one sweep (I pinned that with a counterexample found by search).
+
+O(V^3) time, O(V^2) space. Reconstruct paths with a next-hop matrix: when \`dist[i][j]\` improves via k, set \`next[i][j] = next[i][k]\`. A negative cycle shows as \`dist[i][i] < 0\`; every pair that can route through it is unbounded.`,
+    tags: ['DP', 'Floyd-Warshall', 'Shortest Path', 'Negative Cycle'],
+  },
+  {
+    id: 'dsa-fw-2',
+    category: 'DSA',
+    question: 'When would you choose Floyd-Warshall over running Dijkstra from every source?',
+    answer: `Choose it for negative edge weights (no negative cycle), very dense graphs, or simple code. Repeated Dijkstra is O(V·E log V) and wins on sparse graphs. In my pure-Python benchmark Dijkstra won 4 of 5 runs, by up to 17x on a sparse 300-node graph, and Floyd-Warshall won only on the densest graph, by 1.4x. Don't expect a large gain from it unless you need negative weights.`,
+    tags: ['Floyd-Warshall', 'Dijkstra', 'All-Pairs', 'Complexity'],
+  },
+  {
+    id: 'sd-grace-1',
+    category: 'System Design',
+    question: 'What happens when Kubernetes terminates a pod, and how do you avoid dropped requests?',
+    answer: `The pod is marked Terminating and removed from Service endpoints, and SIGTERM is sent. These happen **concurrently**, so a pod can still receive traffic after being told to stop. After \`terminationGracePeriodSeconds\` (default 30 s) it is SIGKILLed.
+
+Handle SIGTERM by: (1) flipping **readiness to 503 first** (liveness stays 200, since the pod should be drained, not restarted); (2) continuing to serve for a short delay so routers catch up (or use a \`preStop\` sleep); (3) waiting for in-flight requests to reach zero, **bounded** by a max wait so a stuck request cannot block shutdown; (4) closing the listener and exiting. Count requests in middleware with a \`finally\` so errors cannot leave the counter stuck.
+
+Measured: with traffic during SIGTERM the naive server dropped 36 of 69 requests, the graceful one 0 of 60. Raising the grace period alone does not fix it, it only delays the kill. One honest caveat: my simulated load balancer did not show a benefit from the drain delay; its value comes from real endpoint-propagation lag.`,
+    tags: ['Kubernetes', 'SIGTERM', 'Graceful Shutdown', 'Readiness'],
+  },
+  {
+    id: 'py-migrate-1',
+    category: 'Python',
+    question: 'How do you safely add a NOT NULL column to a table with existing rows in production?',
+    answer: `Three steps: add the column **nullable** (with a default if the database makes that cheap), **backfill existing rows in batches**, then add the NOT NULL constraint. A single blocking \`ALTER\` can lock or rewrite the table. For huge tables use an online schema-change tool (gh-ost, pt-online-schema-change). Deploy in compatible steps so old and new app versions can both run (expand, migrate, contract).`,
+    tags: ['Migrations', 'Schema Change', 'Zero Downtime', 'PostgreSQL'],
+  },
+  {
+    id: 'py-migrate-2',
+    category: 'Python',
+    question: 'How does a migration tool stay safe when it crashes halfway or two runners start at once?',
+    answer: `Run each migration in **one transaction together with its bookkeeping row** (\`schema_migrations\`), so the schema change and the record commit together or not at all (needs transactional DDL: SQLite and Postgres have it, MySQL auto-commits DDL). Take the write lock first (\`BEGIN IMMEDIATE\`, or an advisory lock in Postgres) and re-read what is applied *inside* the lock, so two runners cannot both apply one migration. Also: store a checksum and refuse edits to applied migrations, refuse a stale branch's older-numbered migration, and pre-flight \`down\` so nothing is rolled back if any target lacks a rollback. Run migrations as a single separate deploy step, not on startup in every replica.`,
+    tags: ['Migrations', 'Transactions', 'Locking', 'Idempotency'],
+  },
+  {
+    id: 'dsa-median-1',
+    category: 'DSA',
+    question: 'Find the median of two sorted arrays in O(log(min(m, n))). Why binary search the partition, not the values?',
+    answer: `The median is a **split point**: choose \`i\` elements of the smaller array A for the left half, so the larger array B gives \`j = (m+n+1)//2 - i\`. The cut is valid when \`A[i-1] <= B[j]\` and \`B[j-1] <= A[i]\`; if \`A[i-1] > B[j]\` move left, otherwise right. Use \`-inf\`/\`+inf\` sentinels at the edges so empty or lopsided arrays need no special cases. Odd total: \`max(left)\`; even: average of \`max(left)\` and \`min(right)\`.
+
+You search for a cut, not a value, because the two arrays constrain each other through \`j\`. Searching the smaller array keeps \`j\` in range and gives log(min). It generalises to the k-th smallest of two sorted arrays. Merging is better for small inputs or arrays that get merged anyway. One practical trap I measured: validating that both inputs are sorted is itself O(m+n), which made the "fast" call slower than merging until I made validation optional.`,
+    tags: ['Binary Search', 'Median', 'Partition', 'Sentinels'],
+  },
 ];
 
 // ─── Category config ──────────────────────────────────────────────────────────
