@@ -2161,6 +2161,284 @@ Reconnect with **exponential backoff and full jitter**, otherwise every client r
 Two bugs I found by testing: unstable effect dependencies (an inline function option) caused a reconnect on every render, and my first version deleted a peer after 5 seconds without movement and then ignored its later moves, found only in a real two-tab browser run. The fix marks peers idle and fades them instead of deleting them.`,
     tags: ['WebSocket Security', 'Origin Check', 'Rate Limiting', 'Heartbeat'],
   },
+  {
+    id: 'sd-causal-1',
+    category: 'System Design',
+    question: 'How do vector clocks detect concurrent writes in a Dynamo-style store?',
+    answer: `Each version carries a clock, a map of node to counter. A coordinator bumps its own counter on every write. Comparing two clocks gives four outcomes: **equal**, **A before B** (every counter in A is at most B's), **B before A**, or **concurrent** (each has a counter the other lacks).
+
+Concurrent versions are never silently discarded. The store keeps both as **siblings** and returns them on read; the application merges them (for a shopping cart, a set union) and writes back with a clock that dominates both, which collapses the siblings.
+
+What I measured: three real server processes, two clients writing the same key through different nodes, the conflict was detected, the union write resolved it, and all nodes converged to one version. A bug I found: versions with equal clocks annihilated each other and zero counters made clocks non-canonical; fixing it needed canonical clocks and a deterministic tie-break.
+
+**Known limitation (tested and documented):** with plain per-node clocks, two clients writing through the **same** node look causally ordered even though they were concurrent, so one overwrites the other. Dotted version vectors fix this.`,
+    tags: ['Vector Clocks', 'Siblings', 'Dynamo', 'Eventual Consistency'],
+  },
+  {
+    id: 'sd-causal-2',
+    category: 'System Design',
+    question: 'Last-write-wins versus vector clocks: when would you choose each?',
+    answer: `**Last-write-wins (LWW)** keeps the write with the highest timestamp. It is simple and needs no merge logic, but it depends on synchronised clocks and **silently loses** one of two concurrent writes. Acceptable for data where a lost update is harmless (a "last seen" time, a cache).
+
+**Vector clocks** detect the concurrency so nothing is lost, at the cost of pushing conflict resolution to the application, storing siblings, and growing clocks with the number of writers (needs pruning in real systems).
+
+A third option is a **CRDT**, which makes merge automatic and commutative (a grow-only set, a counter) so no sibling handling is needed, but only for data shaped like one.
+
+Rule of thumb: LWW for overwritable facts, vector clocks plus an application merge when losing a write is a bug (carts, collaborative edits), CRDTs when the data type allows it. Cluster endpoints should also be authenticated; my demo nodes require a bearer token of at least 16 characters.`,
+    tags: ['LWW', 'CRDT', 'Conflict Resolution', 'Trade-offs'],
+  },
+  {
+    id: 'py-schema-1',
+    category: 'Python',
+    question: 'How do Python descriptors work, and how would you build a validating model on them?',
+    answer: `A descriptor is an object with **__get__**, **__set__** and optionally **__set_name__** placed on a class. When you assign obj.price = 5, Python calls the descriptor's __set__, so validation and coercion live in one reusable place instead of every __init__.
+
+My mini-library: a Field descriptor (type, default, required, validators) records its attribute name in __set_name__; **__init_subclass__** on the base model collects all fields at class creation without a metaclass; the constructor assigns every field and **collects all errors** into one ValidationError with paths such as items[2].qty, rather than stopping at the first.
+
+Details that mattered: **bool is a subclass of int**, so a naive check lets True pass as an integer (a test caught it); mutable defaults must be copied per instance or two objects share one list; nested models need a depth limit (I used 32) so a hostile payload cannot recurse forever; strict mode refuses to turn "5" into 5. Known quirk I documented: validators run twice per construction.`,
+    tags: ['Descriptors', '__set_name__', '__init_subclass__', 'Validation'],
+  },
+  {
+    id: 'py-schema-2',
+    category: 'Python',
+    question: 'Why report every validation error at once, and what are the pitfalls of coercion?',
+    answer: `Returning all errors in one pass lets a form or API client fix everything in one round trip, and a path (user.addresses[1].zip) tells them exactly where. First-error-only validation forces repeated submits.
+
+Coercion (lax mode) is friendly but ambiguous: should "1" become 1, "true" become True, 3.7 become 3? Silent coercion hides bugs and can change meaning, so offer a **strict** mode and make lax rules explicit and tested. Edge cases to decide deliberately: bool versus int, numeric strings, None versus missing, float to int truncation, huge strings and deep nesting (cap both).
+
+This is the same trade-off Pydantic exposes. Mine is deliberately small and I tested it with mutations (first-error-only, bool-as-int, shared mutable default, nesting limit removed); one mutant only died after I added a 40-level nesting test, which is a reminder that a test that passes for the wrong reason proves nothing.`,
+    tags: ['Validation', 'Coercion', 'Error Reporting', 'Pydantic'],
+  },
+  {
+    id: 'dsa-cms-1',
+    category: 'DSA',
+    question: 'How does a Count-Min Sketch work and what are its guarantees?',
+    answer: `A d by w grid of counters with d independent hash functions. To add a key, increment one counter in every row. To estimate, take the **minimum** across rows. Collisions only ever add, so the estimate is **never below** the true count; the minimum picks the least-polluted row.
+
+Guarantee: with width w = ceil(e / epsilon) and depth d = ceil(ln(1 / delta)), the estimate exceeds the truth by more than epsilon times N with probability at most delta, where N is the total of all counts.
+
+Measured on 1,000,000 events over about 101,000 distinct keys: a plain Counter used roughly 4 MB while the sketch used about 0.11 MB (about 36 times less), but pure Python made the sketch roughly 20 to 30 times slower. The top-10 error was about 0.9 percent (standard) and 0 percent with **conservative update** (only raise counters that are at the current minimum). On a tiny 20-wide sketch the top-10 error reached 63 percent, which shows the width must match the traffic.`,
+    tags: ['Count-Min Sketch', 'Probabilistic Data Structures', 'Heavy Hitters'],
+  },
+  {
+    id: 'dsa-cms-2',
+    category: 'DSA',
+    question: 'When is an approximate counter the right tool instead of a hash map?',
+    answer: `Use it when the key space is huge or unbounded and memory is the constraint, and an answer within epsilon times N is acceptable: trending hashtags, top URLs, network heavy hitters, per-user rate limiting at scale.
+
+Do not use it when you need exact counts (billing), when you must enumerate all keys (a sketch cannot list what it holds; I paired it with a small top-K heap), or when the data is small enough to fit in memory anyway.
+
+Practical points: sketches are **mergeable** (add two grids of equal size and seed), so they work across shards; they do not support deletion without a counting variant; hash quality matters (I used blake2b double hashing); and you must size from the error target, not guess. In my measurements the honest result is a trade, not a win: far less memory, noticeably more CPU in pure Python.`,
+    tags: ['Space-Time Trade-off', 'Streaming', 'Top-K', 'Mergeable Sketches'],
+  },
+  {
+    id: 'dsa-rmq-1',
+    category: 'DSA',
+    question: 'Sparse table versus segment tree for range minimum queries?',
+    answer: `A **sparse table** precomputes the minimum of every window of length 2^k. A query over [l, r] takes two overlapping windows and a min, which is fine for minimum because overlapping does not double count: **O(1) per query**, **O(n log n)** build and memory, and it is **static**.
+
+A **segment tree** answers a query in O(log n), supports **point updates** in O(log n), and uses O(n) memory.
+
+Measured on 100,000 elements and 10,000 queries: brute force 9.69 s, segment tree 0.055 s, sparse table 0.010 s (about 955 times faster than brute force and 5.4 times faster than the segment tree). Rebuilding the sparse table cost about as much as 30,000 segment-tree updates, so it only wins if updates are rare.
+
+Rule: read-heavy and immutable gives sparse table; mixed reads and writes gives segment tree; the overlap trick works only for idempotent operations (min, max, gcd), not sum.`,
+    tags: ['Sparse Table', 'Segment Tree', 'RMQ', 'Idempotent Operations'],
+  },
+  {
+    id: 'dsa-rmq-2',
+    category: 'DSA',
+    question: 'How do you test a data structure like this so you trust it?',
+    answer: `Compare it with an obviously correct **brute-force oracle** on many random inputs, including every possible range on small arrays, then check boundary cases: single element, full range, l equal to r, powers of two, and invalid ranges.
+
+Then **mutation test** the tests: deliberately introduce plausible bugs (use ceil instead of floor for the level, off by one in the second window, take the wrong half in the tree) and confirm the suite fails. All three of mine were caught. Hand-written expected values can be wrong too: one of mine was, and the oracle comparison exposed it, so I trusted the oracle over my arithmetic.
+
+Finally measure rather than assert performance claims, and report what was measured and on what size of input.`,
+    tags: ['Testing', 'Oracle', 'Mutation Testing', 'Benchmarking'],
+  },
+  {
+    id: 'vue-quickfind-1',
+    category: 'Vue',
+    question: 'How do you build a typeahead that never shows stale results?',
+    answer: `The bug: type l, la, lap and three requests fly; the one-letter response is slowest, arrives last and overwrites the results for lap. Three independent layers fix it:
+
+1. **Debounce**: wait until typing pauses so you send one request, not one per keystroke.
+2. **Abort**: an AbortController cancels the previous request when a new one starts.
+3. **Sequence guard**: a counter per request; a response that is not for the latest one is ignored. This matters because not every transport honours abort and a response may already be in flight.
+
+Also handle: an empty or too-short query clears results and cancels in-flight work; errors from superseded requests are ignored; unmounting clears the timer and aborts. In Vue this is a composable using onScopeDispose for cleanup.
+
+I made each layer switchable so a test reproduces the naive bug (3 requests, stale response wins). Mutation results: removing the guard fails 3 tests, removing abort fails 1, removing cancel-on-clear fails 1. I verified with fake timers and a controllable fake transport, not in a real browser.`,
+    tags: ['Debounce', 'AbortController', 'Race Conditions', 'Vue Composables'],
+  },
+  {
+    id: 'vue-quickfind-2',
+    category: 'Vue',
+    question: 'What makes a search box accessible and safe to render?',
+    answer: `Accessibility: the input has role combobox with aria-expanded and aria-activedescendant; the results are a listbox of options with aria-selected; arrow keys move (and wrap), Enter selects, Escape closes; a live region announces "N results" so screen-reader users know something changed.
+
+Safety: highlight matches by returning **segments** (text plus a match flag) and rendering the matched part in a mark element, never by building an HTML string. Then hostile result text such as an img tag with onerror stays inert text; a test asserts no img element is created. Also never put user input into a regular expression unescaped: treat regex characters literally (a query of "(" or "." must not throw or match everything).`,
+    tags: ['ARIA Combobox', 'Keyboard Navigation', 'XSS', 'Highlighting'],
+  },
+  {
+    id: 'sd-tenant-1',
+    category: 'System Design',
+    question: 'How does Postgres row level security isolate tenants, and what can go wrong?',
+    answer: `All tenants share one table with a tenant_id column. A policy says a row is visible and writable only when tenant_id equals the session setting app.tenant_id. Each request runs in a transaction that sets that value from the **server-side** authenticated identity (never from client input) using set_config with the local flag, then runs ordinary queries **without** any tenant WHERE clause: the database adds it. A forgotten filter can no longer leak data.
+
+Design details: the policy has USING for reads and WITH CHECK for writes; the setting is read with current_setting(name, true) so an unset value is NULL and **fails closed** (zero rows, inserts fail); FORCE ROW LEVEL SECURITY applies it to the table owner too; cross-tenant ids return the same 404 as missing ones so ids cannot be probed.
+
+Pitfalls: **superusers and BYPASSRLS roles skip RLS** (a test documents this, so the app runs SET LOCAL ROLE to an unprivileged role); **connection pools**, so the setting must be transaction-local or one tenant's identity leaks into the next request (tested); role names cannot be bind parameters, so validate them strictly.
+
+Verified on PGlite (Postgres in WebAssembly), not on a full server.`,
+    tags: ['Row Level Security', 'Multi-Tenancy', 'Fail Closed', 'Connection Pooling'],
+  },
+  {
+    id: 'sd-tenant-2',
+    category: 'System Design',
+    question: 'Shared table with RLS, schema per tenant, or database per tenant?',
+    answer: `**Shared table + tenant_id (+ RLS)**: cheapest, one migration, easy cross-tenant analytics; isolation is only as strong as the policy, noisy neighbours share resources, and per-tenant restore is hard.
+
+**Schema per tenant**: namespace-level separation and easier per-tenant export; migrations run N times and the catalog gets heavy at thousands of tenants.
+
+**Database per tenant**: strongest isolation, per-tenant backup, restore and placement (a regulated customer can get their own region); highest cost in connections, operations and fleet management.
+
+Choose by tenant count and isolation requirement: thousands of small tenants lean shared plus RLS; a handful of large or regulated tenants lean database-per-tenant; many systems mix (shared for the long tail, dedicated for whales). Always index tenant_id, and consider per-tenant rate limits for fairness.`,
+    tags: ['Multi-Tenancy', 'Isolation Models', 'Trade-offs', 'Compliance'],
+  },
+  {
+    id: 'sd-raft-1',
+    category: 'System Design',
+    question: 'Explain how Raft elects a leader and why it is safe.',
+    answer: `Time is divided into **terms**. A follower that hears nothing from a leader for a randomised timeout (mine: 150 to 300 ms) becomes a candidate, increments its term, votes for itself and sends RequestVote. Each node votes **at most once per term** and only for a candidate whose log is **at least as up to date** as its own (compare last term, then last index). A candidate with a majority becomes leader and sends heartbeats (25 ms) to stop new elections. Any message with a higher term makes a node step down.
+
+Safety comes from overlapping majorities: two leaders in the same term would need two disjoint majorities, impossible, so there is **at most one leader per term**. The up-to-date check guarantees any elected leader already has every committed entry. Randomised timeouts make split votes rare and self-resolving.
+
+In my simulation (5 nodes, seed 7) a leader was elected at 187 ms, killed, and a new one took over 166 ms later, with committed data intact. Random timeouts also mean failover time is not constant, and these milliseconds are simulated, not wall-clock.`,
+    tags: ['Raft', 'Leader Election', 'Terms', 'Consensus'],
+  },
+  {
+    id: 'sd-raft-2',
+    category: 'System Design',
+    question: 'How does Raft replicate the log, and why can a leader not commit old-term entries by counting replicas?',
+    answer: `The leader appends a command, sends AppendEntries with the previous index and term. A follower accepts only if its log matches at that point (the **consistency check**); otherwise the leader backs up and retries, and the follower **truncates conflicting entries** and adopts the leader's. An entry is **committed** once a majority has it; the leader then advances the commit index and followers apply entries in order to their state machine.
+
+The subtle rule (section 5.4.2): a leader only commits entries **from its own term** by counting replicas. An older-term entry replicated on a majority can still be overwritten by a later leader who lacks it; it becomes committed indirectly when a current-term entry after it commits. A test constructs exactly this state and checks the commit index does not advance.
+
+Partitions: the minority side cannot commit (no quorum), and after healing its uncommitted entry is overwritten. I checked election safety, log matching and state-machine prefix agreement under 10 seeded random crash, partition and drop runs, and caught six deliberate bugs with mutation testing. This is a simulation: no persistence, membership change or snapshots.`,
+    tags: ['Raft', 'Log Replication', 'Commit Rules', 'Partitions'],
+  },
+  {
+    id: 'react-tinystore-1',
+    category: 'React & Angular',
+    question: 'How does a Zustand-style store work with useSyncExternalStore, and why does it beat Context for updates?',
+    answer: `The store holds immutable state, a set of listeners, getState, setState and subscribe. useSyncExternalStore subscribes a component and reads a snapshot; it is the React 18 API that stays correct under concurrent rendering (no tearing).
+
+Context re-renders **every consumer** whenever the provided value changes. With a store each component passes a **selector** and re-renders only when its selected slice changes. In my test, changing field a re-rendered both Context consumers (2 of 2) but only the one reading a with the store.
+
+Crucial detail: getSnapshot must return a **stable** value. A selector that builds a new object each call makes React see a changed snapshot every time and loop. So I memoise per state object and reuse the previous selection when an equality function (shallowEqual) says nothing changed. A setState that changes nothing keeps the same state object and does not notify.
+
+A bug a test caught in my first version: caching only by state meant swapping the selector between renders still showed the old slice; the cache now also tracks the selector.`,
+    tags: ['useSyncExternalStore', 'Selectors', 'Re-renders', 'Context vs Store'],
+  },
+  {
+    id: 'react-tinystore-2',
+    category: 'React & Angular',
+    question: 'What belongs in store middleware, and what are the persistence pitfalls?',
+    answer: `Middleware wraps the set function so cross-cutting concerns stay out of components: logging (previous state, partial, next state), persistence, devtools, validation. Order matters: the first in the list is outermost.
+
+Persistence pitfalls: only save a **whitelist** of keys; treat what you load as **untrusted** (corrupt JSON, an array instead of an object, unknown keys, and a __proto__ key must be ignored, never merged blindly); storage can throw (quota, private mode) and that must not break setState; version the key so old shapes can be dropped.
+
+Other store pitfalls I tested: never mutate state in place (snapshots would not change and React would not re-render); iterate a **copy** of the listeners so a listener can unsubscribe or subscribe during notification; and StrictMode double-mounts effects, so subscription and cleanup must be symmetrical.`,
+    tags: ['Middleware', 'Persistence', 'Immutability', 'StrictMode'],
+  },
+  {
+    id: 'dsa-circuit-1',
+    category: 'DSA',
+    question: 'How does Tarjan find circular dependencies, and why write it iteratively?',
+    answer: `A circular group is a **strongly connected component** (every module reaches every other) of size above one, or a module that imports itself. Tarjan finds all components in one depth-first search in **O(V+E)**: each node gets a discovery index and a low-link (the smallest index reachable via the stack); when a node's low-link equals its own index it is the root of a component and everything above it on the stack belongs to it.
+
+The recursive version raises RecursionError on long chains, so I used an explicit stack of (node, next-neighbour). A test closes a ring of 50,000 modules and finds the single giant cycle.
+
+Measured on random graphs with two edges per node: 300 modules took 1.1 ms versus 31 ms for a reachability brute force (29 times faster), 1,000 modules 3.6 ms versus 296 ms (81 times), and 200,000 modules 1.9 s. For each group the tool prints one concrete shortest cycle found by BFS. Limits: dynamic imports, path aliases and type-only imports are not distinguished.`,
+    tags: ['Tarjan', 'SCC', 'Import Graph', 'Iterative DFS'],
+  },
+  {
+    id: 'dsa-circuit-2',
+    category: 'DSA',
+    question: 'How do you resolve imports reliably when scanning a codebase?',
+    answer: `Parse, do not grep: for Python use the ast module, which handles multi-line and aliased imports; for JavaScript and TypeScript a regex over import, export-from and require with relative specifiers is a pragmatic approximation.
+
+Resolution rules matter. Python relative imports depend on the importing module's package and the dot level (an off-by-one here silently changes the graph; a test caught my mutation of it). "from . import a" inside a package's __init__ means the submodule a, not the package itself; my first version recorded a false self-cycle until a tightened test showed it. JS needs extension guessing and index-file resolution. Skip node_modules, venvs and build output, tolerate syntax errors, and decide what to do about conditional imports.
+
+Then validate the graph builder with temporary directories in tests, and the cycle finder against a brute-force oracle on random graphs.`,
+    tags: ['AST', 'Import Resolution', 'Static Analysis', 'Testing'],
+  },
+  {
+    id: 'sd-cdc-1',
+    category: 'System Design',
+    question: 'How does trigger-based change data capture work, and how do you avoid losing or duplicating events?',
+    answer: `A trigger on the table writes every insert, update and delete into an append-only **change_log** (sequence number, operation, row image as JSON, writer transaction id) **in the same transaction** as the change, so rolled-back writes never appear. A consumer reads the log in order and applies it elsewhere.
+
+**No loss on crash:** the consumer stores its offset in the destination, in the **same transaction** as the applied rows. A crash before commit rolls back both; on restart it resumes from the old offset. My demo killed a consumer mid-batch: the offset stayed 0, then 16 events were applied after restart and source and replica matched.
+
+**No harm from duplicates:** delivery is at-least-once, so applies are idempotent upserts guarded by the event sequence (an old event cannot overwrite newer state), and deletes leave a tombstone so a replayed old insert cannot resurrect a row.
+
+**Commit-order gap:** a sequence number is assigned at insert, but a slow transaction may commit after a later one, and a simple "seq greater than offset" cursor would skip it forever. Reading only events whose transaction id is older than the oldest open transaction avoids that. I tested this with a fabricated row, not with concurrent writers (my test database was single-connection).`,
+    tags: ['CDC', 'Outbox', 'Idempotency', 'Exactly-Once Effect'],
+  },
+  {
+    id: 'sd-cdc-2',
+    category: 'System Design',
+    question: 'Triggers versus WAL-based CDC versus polling an updated_at column?',
+    answer: `**Triggers**: simple, transactional, no extra infrastructure and works on any Postgres, but they add write latency, are per-table schema objects to maintain, and the log table needs retention.
+
+**WAL-based CDC** (logical decoding, Debezium): no write-path cost, sees every table and the exact commit order, but needs replication slots (an unconsumed slot makes the primary retain WAL and can fill the disk), more components and operational skill.
+
+**Polling updated_at**: easiest, but **misses deletes**, can miss rows with equal timestamps or long transactions, and re-reads data.
+
+Pick polling for low-stakes sync, triggers for a modest system that wants transactional capture without new infrastructure, and WAL-based for high volume or many tables. Whichever you pick, design the consumer for duplicates and replays, and monitor lag.`,
+    tags: ['Logical Decoding', 'Debezium', 'Polling', 'Trade-offs'],
+  },
+  {
+    id: 'ng-widgetdock-1',
+    category: 'React & Angular',
+    question: 'How do you create Angular components dynamically, and why use setInput?',
+    answer: `Inject or query a ViewContainerRef and call createComponent with the component class. You get a ComponentRef holding the instance and its host view. Set inputs with **ref.setInput(name, value)**, not by assigning properties: setInput goes through Angular's input machinery and marks an **OnPush** component dirty, so it re-renders; a plain assignment would leave it stale. Subscribe to outputs on the instance, and call **ref.destroy()** to run ngOnDestroy and remove the DOM. Reordering uses ViewContainerRef.move.
+
+In WidgetDock the host is an ng-container inside the dock. A test counts live timers in the clock widget: zero after removing a widget and zero after destroying the whole dock, so there are no leaks. Destroying the host view also destroys the created children.
+
+Verified with 16 Jasmine tests in headless Chrome and a successful production build; I did not test drag and drop or lazy-loaded widgets.`,
+    tags: ['ViewContainerRef', 'createComponent', 'setInput', 'OnPush'],
+  },
+  {
+    id: 'ng-widgetdock-2',
+    category: 'React & Angular',
+    question: 'How do you make dynamic component creation safe against untrusted input?',
+    answer: `The type name and inputs may come from a saved layout, a URL or a server, so treat them as untrusted. Use a **registry as an allow-list**: look the component up with an own-property check (a plain object lookup would accept __proto__, constructor or toString), reject unknown types, and for each type declare which inputs are allowed and what type and size they have. Apply only those; drop the rest (wrong types, non-finite numbers, over-long strings). Never use the input to pick arbitrary classes or to build HTML; render text by interpolation so markup stays text (a test confirms an img with onerror is inert).
+
+Persistence is also untrusted: restore must survive corrupt JSON, wrong shapes, unknown types and huge lists (I cap at 24 widgets), and storage errors must not break the UI. Add resource limits so a hostile layout cannot create thousands of components.`,
+    tags: ['Allow-list', 'Input Validation', 'Prototype Pollution', 'localStorage'],
+  },
+  {
+    id: 'dsa-tsp-1',
+    category: 'DSA',
+    question: 'How does the Held-Karp algorithm solve the travelling salesman problem exactly?',
+    answer: `Brute force tries all (n-1)! orders. Held-Karp notices overlapping subproblems: let dp[mask][j] be the cheapest path that starts at the start city, visits exactly the cities in the bitmask, and ends at j. Extend a state by one unvisited city k: dp[mask | k][k] = min over j of dp[mask][j] + dist[j][k]. The answer is the minimum over j of dp[full][j] plus the return leg. Parent pointers rebuild the actual route.
+
+Complexity is **O(n squared times 2 to the n)** time and O(n times 2 to the n) memory. Measured in pure Python: 10 cities 0.006 s versus 1.03 s brute force, 14 cities 0.17 s, 16 cities 0.77 s. I refuse above 22 cities because the table would not fit in memory.
+
+It also handles asymmetric and one-way costs (infinity for no road), open paths, any start, and returns infinity when a city is unreachable. 60 random instances matched the brute-force oracle, and mutants such as forgetting the return leg or reversing edge direction were all caught. Beyond roughly 20 cities use heuristics (nearest neighbour with 2-opt, Christofides, OR-Tools).`,
+    tags: ['Held-Karp', 'Bitmask DP', 'TSP', 'NP-Hard'],
+  },
+  {
+    id: 'dsa-tsp-2',
+    category: 'DSA',
+    question: 'When is a greedy nearest-neighbour route good enough, and how do you know?',
+    answer: `Nearest neighbour is O(n squared), trivial to code and often a decent start, but it has no quality guarantee: it can take a very long final edge to return home. In my benchmark on random points it was worse than optimal by 5 percent at 8 cities, 15 percent at 10, 4 percent at 14 and 10 percent at 16, a single instance per row, so treat these as illustrative, not a rule.
+
+You know only by comparing with an exact answer on instances small enough to solve (that is what Held-Karp is for), or with a lower bound at scale. In production: use a heuristic plus local search (2-opt, Or-opt), measure the gap on representative cases, and keep an exact solver for small, high-value routes or for validating the heuristic. A heuristic that has never been compared with the optimum is an unmeasured guess.`,
+    tags: ['Heuristics', 'Approximation', 'Benchmarking', 'Engineering Judgment'],
+  },
 ];
 
 // ─── Category config ──────────────────────────────────────────────────────────

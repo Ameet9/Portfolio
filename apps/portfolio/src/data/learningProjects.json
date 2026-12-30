@@ -91,6 +91,12 @@
    "hasReadme": true
   },
   {
+   "id": "widget-dock",
+   "title": "WidgetDock — dynamic Angular components, safely",
+   "desc": "A dock that creates widgets at runtime from a registry using ViewContainerRef.createComponent, feeds them inputs with ComponentRef.setInput, and destroys them cleanly. Standalone components, OnPush everywhere, Angular 18.",
+   "hasReadme": true
+  },
+  {
    "id": "zoneless-lab",
    "title": "Zoneless Change Detection Lab (Angular 18)",
    "desc": "The same 20-widget dashboard built three ways, instrumented to count change-detection cycles and widget view checks, so the Zone.js versus zoneless difference is a measurement, not a claim. Each widget updates itself from its own setInterval (deliberately…",
@@ -152,6 +158,12 @@
    "id": "capacity-planner",
    "title": "Delivery Capacity Planner (Binary Search on the Answer)",
    "desc": "Binary search runs over *possible capacities*, not the input array. It works because can_ship(capacity) is monotonic: once a capacity is enough, every larger one is too.",
+   "hasReadme": true
+  },
+  {
+   "id": "circuit-scout",
+   "title": "CircuitScout — find circular dependencies (Tarjan SCC)",
+   "desc": "Scans .py (via ast, resolving absolute and relative imports, from pkg import module) and .ts/.tsx/.js/.jsx/.mjs/.vue (relative imports, re-exports, require, extensionless and index resolution), skipping node_modules, .git, dist, venvs. A JSON file {\"a\":…",
    "hasReadme": true
   },
   {
@@ -317,6 +329,12 @@
    "hasReadme": true
   },
   {
+   "id": "range-scope",
+   "title": "RangeScope: O(1) range-minimum queries with a Sparse Table",
+   "desc": "Answers \"what was the minimum in [l, r]?\" in constant time after an O(n log n) build, for data that never changes. A segment tree is included for comparison, because \"sparse table or segment tree?\" is the real interview question. Pure Python.",
+   "hasReadme": true
+  },
+  {
    "id": "rank-tree",
    "title": "RankTree: an AVL tree as a live leaderboard",
    "desc": "A from-scratch AVL tree (self-balancing BST) wrapped as a leaderboard: submit, rank, top, at_rank, remove.",
@@ -338,6 +356,12 @@
    "id": "rolling-dupes",
    "title": "Rolling Dupes: Rabin-Karp and a duplicate detector",
    "desc": "(dsa/kmp-highlighter is the deterministic single-pattern alternative.)",
+   "hasReadme": true
+  },
+  {
+   "id": "route-max",
+   "title": "RouteMax — exact shortest tour with Held-Karp",
+   "desc": "dp[mask][j] = cheapest path that starts at start, visits exactly the cities in mask, and ends at j. Transition adds one unvisited city; parent pointers rebuild the order. O(n²·2ⁿ) time, O(n·2ⁿ) memory, versus O(n!) brute force.",
    "hasReadme": true
   },
   {
@@ -407,6 +431,12 @@
    "hasReadme": true
   },
   {
+   "id": "trend-track",
+   "title": "TrendTrack: Count-Min Sketch frequency estimator",
+   "desc": "Estimates \"how many times have I seen X?\" in fixed memory, however many distinct items stream past, plus a top-K tracker for \"what's trending\". It is the frequency counterpart of a Bloom filter (which only answers \"seen it?\"). Pure Python.",
+   "hasReadme": true
+  },
+  {
    "id": "trie",
    "title": "Trie (Prefix Tree) Autocomplete",
    "desc": "This project implements a Trie data structure from scratch in Python, specifically tailored for an autocomplete engine.",
@@ -466,6 +496,12 @@
    "id": "minissg",
    "title": "MiniSSG: Markdown -> static site",
    "desc": "Posts are posts/*.md with frontmatter (title, date: 2026-11-04). templates/ holds base.html (layout), post.html, index.html.",
+   "hasReadme": true
+  },
+  {
+   "id": "py-schema",
+   "title": "PySchema: a miniature Pydantic built on descriptors",
+   "desc": "A small validation library showing what Pydantic-style models do under the hood: declare typed fields on a class and get validation, coercion, defaults, nested models built from dicts, and one combined error listing every problem with its path. Pure…",
    "hasReadme": true
   },
   {
@@ -561,6 +597,12 @@
    "hasReadme": true
   },
   {
+   "id": "tiny-store",
+   "title": "TinyStore — a Zustand-style store on useSyncExternalStore (React 18)",
+   "desc": "~100 lines: createStore, useStore(store, selector, isEqual?), shallowEqual, logger and persist middleware.",
+   "hasReadme": true
+  },
+  {
    "id": "use-form",
    "title": "useForm: a form hook built from scratch (React + TypeScript)",
    "desc": "Field values, per-field sync validation, touched / dirty tracking, and debounced async validation with stale-response protection, driving a signup form.",
@@ -608,6 +650,18 @@
    "id": "canary-deployment",
    "title": "Canary Deployment with Automated Rollback",
    "desc": "Two versions of an API behind Nginx with a 90/10 weighted split. A watcher measures the canary's (v2) error rate and either ramps it up (10 -> 25 -> 50 -> 100%) or rolls it back automatically.",
+   "hasReadme": true
+  },
+  {
+   "id": "causal-kv",
+   "title": "CausalKV: vector clocks for conflict detection",
+   "desc": "A tiny Dynamo-style key-value store. Every write carries a vector clock ({node: counter}), so a replica can tell whether one write *happened after* another or whether the two are truly concurrent. Concurrent writes are kept as siblings instead of one…",
+   "hasReadme": true
+  },
+  {
+   "id": "change-stream",
+   "title": "ChangeStream — trigger-based change data capture (Postgres → SQLite replica)",
+   "desc": "schema.sql: a products table, an append-only change_log (seq, op I/U/D, row image as jsonb, writer txid) filled by an AFTER INSERT OR UPDATE OR DELETE trigger in the same transaction as the change — rolled-back writes never appear. changestream.py: a…",
    "hasReadme": true
   },
   {
@@ -761,6 +815,12 @@
    "hasReadme": true
   },
   {
+   "id": "raft-lite",
+   "title": "RaftLite — leader election and log replication, simulated",
+   "desc": "The core of Raft in ~250 lines of Python on a deterministic simulated network (seeded latency, drops, crashes, partitions). Time is an integer you advance, so a failure found once is reproducible forever.",
+   "hasReadme": true
+  },
+  {
    "id": "rate-limiter",
    "title": "Token Bucket Rate Limiter",
    "desc": "A production-ready rate limiting service implementing the Token Bucket algorithm, backed by Redis and built with Python/Flask.",
@@ -842,6 +902,12 @@
    "id": "stream-groups",
    "title": "Stream Groups: Kafka-style partitions and consumer groups",
    "desc": "Two things live here, and only one of them has been run:",
+   "hasReadme": true
+  },
+  {
+   "id": "tenant-wall",
+   "title": "TenantWall — tenant isolation enforced by the database (Postgres RLS)",
+   "desc": "A multi-tenant API where a forgotten WHERE tenant_id = ? cannot leak another customer's data, because the database adds the filter itself.",
    "hasReadme": true
   },
   {
@@ -928,6 +994,12 @@
    "id": "pop-kit",
    "title": "PopKit: a Teleport-based modal and toast manager (Vue 3)",
    "desc": "A dependency-free overlay manager. Any component calls openModal(Component, props) or toast.success('Saved'). Stacking, focus-trapping, ESC handling and auto-dismiss are handled centrally.",
+   "hasReadme": true
+  },
+  {
+   "id": "quick-find",
+   "title": "QuickFind — a typeahead that cannot show stale results (Vue 3)",
+   "desc": "A search box built as a composable (useDebouncedSearch) plus an accessible component (TypeaheadBox). It exists to demonstrate the classic bug and the three layers that fix it.",
    "hasReadme": true
   },
   {
