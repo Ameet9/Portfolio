@@ -1949,6 +1949,218 @@ Measured: with traffic during SIGTERM the naive server dropped 36 of 69 requests
 You search for a cut, not a value, because the two arrays constrain each other through \`j\`. Searching the smaller array keeps \`j\` in range and gives log(min). It generalises to the k-th smallest of two sorted arrays. Merging is better for small inputs or arrays that get merged anyway. One practical trap I measured: validating that both inputs are sorted is itself O(m+n), which made the "fast" call slower than merging until I made validation optional.`,
     tags: ['Binary Search', 'Median', 'Partition', 'Sentinels'],
   },
+
+  // ── Nov 20-23: failover, micro framework, weighted scheduling, LSM, headless table, Prim, mirroring, cursors, matching, secrets, zoneless, Z-algorithm ──
+  {
+    id: 'sd-failover-1',
+    category: 'System Design',
+    question: 'How do you fail over between regions without causing split brain?',
+    answer: `Detection is guesswork: "unreachable" does not mean "dead". So a failover needs two parts. First, **hysteresis**: promote a standby only after N consecutive failed health checks, so one dropped probe or a flapping link does not trigger it, and pick the standby with the least replication lag. Second, **fencing**: every promotion mints a higher, monotonic token, and the shared resource rejects any write carrying an older one.
+
+Without fencing, a partitioned old primary that is still alive keeps believing it is primary. In my simulation it overwrote a newer balance of 250 with a stale 100. With fencing the store rejected the stale write and the balance stayed 250. Safety is enforced where the data lives, because you cannot rely on the old primary to stand down.`,
+    tags: ['Failover', 'Fencing Token', 'Split Brain', 'Multi-Region'],
+  },
+  {
+    id: 'sd-failover-2',
+    category: 'System Design',
+    question: 'Active-passive failover: what do you lose, and why a token instead of a timeout?',
+    answer: `With asynchronous replication, writes the old primary acknowledged but had not yet shipped are lost on promotion, a non-zero **RPO**. Synchronous replication closes that gap at the cost of write latency and availability. Failback should be a deliberate step, not automatic.
+
+Timeouts depend on clocks, and a paused process (GC, VM freeze) can wake up after its lease expired and still act. A number compared at the resource does not depend on anyone's clock. In production the orchestrator itself must be replicated, typically on a consensus store such as etcd, which can also issue the tokens.`,
+    tags: ['RPO', 'Replication', 'Leases', 'Consensus'],
+  },
+  {
+    id: 'sd-vault-1',
+    category: 'System Design',
+    question: 'How would you avoid hardcoded database credentials in microservices?',
+    answer: `Issue **dynamic secrets with leases**, as Vault does: each caller asks for a credential, the server generates a unique short-lived username and password, records a lease with a TTL, and destroys the credential when the lease ends. Callers renew before expiry or ask again. A leak then exposes one short lease, not a shared password every service uses, and you can see which lease was used.
+
+In my SecretVault, credentials come from the \`secrets\` module, the lease table never stores the password, the password is shown once at issue time, every endpoint needs a bearer token, and the TTL and a 24 h maximum lifetime are validated.`,
+    tags: ['Secrets Management', 'Vault', 'Leases', 'TTL'],
+  },
+  {
+    id: 'sd-vault-2',
+    category: 'System Design',
+    question: 'Your lease sweeper is down for 10 minutes. What is the risk, and how do you stop two renewals racing?',
+    answer: `If revocation only happens in the sweeper, leases keep working past their TTL until it catches up. Add a second check: the protected system must also verify the expiry at access time. In my tests I advanced the clock without ever running the sweeper, and login was refused even though the credential still physically existed. The sweeper then only does cleanup.
+
+For renewals, do not read, add, write. Use one conditional atomic update: set expiry to \`MIN(now + ttl, issued_at + max_lifetime)\` where the lease is not revoked and not yet expired. Each renewal computes from *now*, so two racing renewals cannot stack, and a dead lease matches no row (return 410). It is the same idea as optimistic concurrency control.`,
+    tags: ['Concurrency', 'Atomic Update', 'Defense in Depth', 'Revocation'],
+  },
+  {
+    id: 'sd-mirror-1',
+    category: 'System Design',
+    question: 'What is traffic shadowing, and how is it different from a canary?',
+    answer: `Shadowing sends a **copy** of live requests to the new version and only compares its answers with the primary's. Users never see the shadow's response, so there is no user risk, but also no real user outcome. A canary routes a **real** slice of users to the new version: real risk, real feedback.
+
+The shadow must be strictly less important than the user path: the copy is queued after the primary answers, sent with a timeout, and dropped when the queue is full. Mirror only safe methods by default, since a mirrored POST would charge twice, and strip credentials from the copy. In my demo it flagged 444 of 1,000 mirrored requests (44.4%) where a v2 truncated a price instead of rounding it, while users kept receiving v1's answers.`,
+    tags: ['Shadow Traffic', 'Canary', 'Release Safety', 'Regression Testing'],
+  },
+  {
+    id: 'sd-mirror-2',
+    category: 'System Design',
+    question: 'What can go wrong with traffic mirroring?',
+    answer: `The big three are **side effects** (a shadow that writes to the production database, or calls a rate-limited third party), **PII leaving the trust boundary**, and **non-determinism** (random ids and timestamps produce false mismatches unless you ignore those fields in the comparison).
+
+Also, unbounded buffering turns a slow shadow into an outage for the primary, so the queue must be bounded and drop under pressure; that means the comparison is a sample, not a full audit.`,
+    tags: ['Side Effects', 'Backpressure', 'PII', 'Observability'],
+  },
+  {
+    id: 'sd-lsm-1',
+    category: 'System Design',
+    question: 'How does an LSM tree work, and why are its writes fast?',
+    answer: `A write is one sequential append to a **write-ahead log** plus an insert into an in-memory table (memtable). When the memtable is full it is flushed as an immutable sorted file (SSTable) and the log is truncated. Reads check the memtable, then SSTables from newest to oldest; the first hit wins. Deletes write a **tombstone** so older copies stay shadowed. **Compaction** merges files, keeps the newest version of each key and drops tombstones.
+
+Writes are fast because disks like sequential appends and the sorting and merging is deferred to the background. The cost is read amplification (several files to check) and write amplification (data rewritten by compaction). In my toy, fsync on every write gave about 376 puts/s against about 14,100 without it. Compacting 20 files into one cut present-key lookups from 93 ms to 21 ms per 2,000.`,
+    tags: ['LSM Tree', 'WAL', 'SSTable', 'Compaction'],
+  },
+  {
+    id: 'sd-lsm-2',
+    category: 'System Design',
+    question: 'What does a bloom filter buy you in an LSM store, and when does it not help?',
+    answer: `It answers "is this key definitely absent from this file?" with no false negatives and a tunable false-positive rate, so a lookup of a missing key can skip most SSTables. In mine it cut 40,000 table lookups to 705 (about 1.8% false positives).
+
+It only pays when a skipped lookup avoids a **disk read**. My SSTables were in-memory lists, so hashing in Python cost more than a binary search and the filtered run was actually about 4x *slower* in wall-clock time. Measure the thing that is expensive in the real system, not the thing that is convenient to time.`,
+    tags: ['Bloom Filter', 'Read Amplification', 'Benchmarking', 'LSM'],
+  },
+  {
+    id: 'py-flask-1',
+    category: 'Python',
+    question: 'What is WSGI, and what does a framework like Flask do on top of it?',
+    answer: `WSGI is a contract: the server calls \`app(environ, start_response)\`, the app calls \`start_response(status, headers)\` and returns an iterable of byte chunks. It is synchronous, one call per request. ASGI extends this for async, WebSockets and long-lived connections.
+
+A framework adds a routing table (rules like \`/users/<int:id>\` compiled to regexes, with the literal parts escaped), a request object that parses the query, headers and a size-limited body, response building, hooks that run before the handler, error handlers, and a 404/405 distinction (405 carries an \`Allow\` header). My 200-line version also caps request bodies, returns a generic 500 without leaking exception text, and rejects CR/LF in header values to prevent response splitting.`,
+    tags: ['WSGI', 'Flask', 'Routing', 'Web Security'],
+  },
+  {
+    id: 'py-flask-2',
+    category: 'Python',
+    question: 'Why does Flask use a thread-local request proxy, and what is the trade-off of passing the request explicitly?',
+    answer: `Flask's \`request\` is a context-local proxy so view functions need no parameters and extensions can reach the current request anywhere. The cost is hidden global state: harder to test, and it breaks if you move work to another thread or an async task.
+
+Passing the request explicitly (as my micro framework does) is more verbose but trivial to test: build a fake environ and call the app, with no sockets. I also ran it on a real \`wsgiref\` server for a GET, a 201 POST, a 404 and a malformed-JSON 400. That server is single-threaded, so use gunicorn or waitress for real traffic.`,
+    tags: ['Context Locals', 'Testing', 'Design Trade-offs', 'WSGI'],
+  },
+  {
+    id: 'ng-zoneless-1',
+    category: 'React & Angular',
+    question: 'How does Angular know when to re-render, and what changes without Zone.js?',
+    answer: `Zone.js patches async browser APIs (\`setTimeout\`, promises, event listeners). When the zone has nothing left to run, Angular calls \`ApplicationRef.tick()\` and checks the component tree. It cannot know *what* changed, only that *something async finished*. Without Zone.js, signals tell Angular exactly which views read a changed value, and template events, \`markForCheck\` and the \`async\` pipe also schedule a tick.
+
+I built the same 20-widget dashboard three ways and counted. Zone.js with plain fields and default change detection: 44.2 ticks/s and 884 widget view checks/s (20 per update). Zone.js with signals and \`OnPush\`: still 44.3 ticks/s, but 44.3 checks/s (1 per update). Zoneless with signals: 35.6 ticks/s (the scheduler coalesces changes) and 44.1 checks/s, and about 34 kB less JavaScript.`,
+    tags: ['Angular', 'Zone.js', 'Signals', 'Change Detection'],
+  },
+  {
+    id: 'ng-zoneless-2',
+    category: 'React & Angular',
+    question: 'Is zoneless Angular faster, and what is the catch?',
+    answer: `Mostly it is the signals-plus-\`OnPush\` discipline that is faster: in my measurement that alone cut view checks 20x while Zone.js was still loaded. Removing Zone.js added fewer ticks (coalescing), a smaller bundle (the polyfill) and no global monkey-patching, but zoneless also *forces* you to adopt the discipline.
+
+The catch is the **stale UI**: a plain field mutated in an \`OnPush\` component is invisible to a zoneless app. A test shows it staying stale until \`markForCheck()\`. Anything that changes view state must be a signal, go through the \`async\` pipe, or be paired with \`markForCheck\`. Libraries that assume Zone.js may also misbehave. In Angular 18 the API was experimental (\`provideExperimentalZonelessChangeDetection\`).`,
+    tags: ['Zoneless', 'OnPush', 'Performance', 'Trade-offs'],
+  },
+  {
+    id: 'vue-headless-1',
+    category: 'Vue',
+    question: 'What is a headless component, and why build a table as a composable?',
+    answer: `A headless component ships **behaviour and accessibility without markup or styles**: the logic lives in a composable (\`useTable\`) and you render it however you like, as a table, cards or a virtual list. A component library ships opinionated markup you then fight to override. TanStack Table and Headless UI work this way.
+
+My \`useTable\` computes \`data -> filter -> sort -> page\` as chained \`computed\`s so only the stage whose input changed recomputes, and returns state plus helpers like \`headerProps\` (which supplies \`aria-sort\`, \`tabindex\` and Enter/Space handling). A renderless wrapper component exposes it through a slot.`,
+    tags: ['Vue', 'Composables', 'Headless UI', 'Accessibility'],
+  },
+  {
+    id: 'vue-headless-2',
+    category: 'Vue',
+    question: 'What are the subtle correctness details in a sortable, selectable table?',
+    answer: `**Stable sort**: ties keep original order (track the original index), or multi-column sorting reshuffles rows. **Empty values sort last in both directions**; naive code puts them first when you flip to descending. **Natural comparison** (\`file2 < file10\`). **Selection by row id, not by position**, so it survives sorting, filtering and paging, and ids that disappear from the data are dropped. Reset to page 1 when the filter changes and clamp the page when data shrinks. The select-all checkbox needs an indeterminate state.
+
+Render cell text as text, never \`v-html\`: a test confirms \`<img onerror=...>\` stays inert. A real-browser check also found my demo showing 2017-12-31 for a 2018-01-01 date, because \`toISOString()\` converts to UTC.`,
+    tags: ['Stable Sort', 'Selection', 'Edge Cases', 'XSS'],
+  },
+  {
+    id: 'dsa-prim-1',
+    category: 'DSA',
+    question: 'Prim vs Kruskal for a minimum spanning tree: how do you choose?',
+    answer: `Both rely on the **cut property**: the cheapest edge across any cut belongs to some MST. **Prim** grows one tree, always adding the cheapest edge leaving it; with a heap it is O((V+E) log V), and with an array scan O(V^2). **Kruskal** sorts edges and adds each one that joins two components (union-find), O(E log E).
+
+I measured Prim both ways: on 2,000 nodes with 6,000 edges the heap took 0.022 s against 0.81 s for the array version; with 1,900,000 edges (nearly complete) the heap took 28 s against 3.1 s for the array. So sparse favours the heap, dense favours the array, and they tie near 200k edges on this machine. A disconnected graph has no spanning tree; mine raises instead of returning a partial answer.`,
+    tags: ['MST', "Prim's", "Kruskal's", 'Graphs'],
+  },
+  {
+    id: 'dsa-prim-2',
+    category: 'DSA',
+    question: 'How is Prim different from Dijkstra, and does an MST give shortest paths?',
+    answer: `Same shape (a priority queue growing a set from a start node) with a different key: Dijkstra keys by *total distance from the source*, Prim by the *single edge cost* into the tree. An MST minimises total link cost, not the cost of the path between any two nodes, so it generally does **not** give shortest paths. Use Dijkstra or Floyd-Warshall for that. Ties can produce several different MSTs with the same cost, so tests should compare cost, not edge sets.`,
+    tags: ['Dijkstra', 'MST', 'Shortest Paths', 'Graphs'],
+  },
+  {
+    id: 'dsa-shift-1',
+    category: 'DSA',
+    question: 'Maximum-weight set of non-overlapping jobs: why does earliest-finish greedy fail, and what replaces it?',
+    answer: `Earliest-finish-first is optimal only when every job is worth the same. A cheap job that ends first can block a much more valuable one: with jobs (0-3, weight 1) and (1-5, weight 50), greedy returns 1 and the right answer is 50.
+
+Use DP over jobs sorted by end time: \`best[i] = max(best[i-1], w[i] + best[p[i]])\`, where \`p[i]\` is the number of jobs finishing at or before job i's start, found with binary search. That is O(n log n); walk the take-flags back to recover the chosen jobs. Jobs that merely touch are compatible, which is a one-character bug (\`bisect_left\` vs \`bisect_right\`) my tests caught. 400,000 jobs took about 1.8 s in pure Python, and 400 random small cases matched a brute-force check over all subsets.`,
+    tags: ['Dynamic Programming', 'Interval Scheduling', 'Binary Search', 'Greedy'],
+  },
+  {
+    id: 'dsa-shift-2',
+    category: 'DSA',
+    question: 'How does weighted interval scheduling differ from interval partitioning?',
+    answer: `Weighted interval scheduling uses **one resource** and picks the best compatible subset (a DP). Interval partitioning asks how many resources (rooms, machines) you need so that *every* job runs, and a greedy by start time with a min-heap of end times solves it; the answer equals the maximum number of simultaneously overlapping jobs. Different question, different technique: one maximises value on a single machine, the other minimises machines for all jobs.`,
+    tags: ['Interval Scheduling', 'Greedy', 'Heaps', 'Scheduling'],
+  },
+  {
+    id: 'dsa-match-1',
+    category: 'DSA',
+    question: "Explain Kuhn's algorithm for bipartite matching and why augmenting paths work.",
+    answer: `Take left vertices one at a time. If one of their options is free, take it. Otherwise ask whether the current owner of an option could move to a different one, and so on; that chain is an **augmenting path**. It starts and ends at unmatched vertices, so it has one more non-matching edge than matching edges, and flipping it grows the matching by one without un-assigning anyone. A matching is maximum exactly when no augmenting path exists (Berge's theorem). Time is O(V * E); Hopcroft-Karp improves it to O(E sqrt(V)).
+
+On random graphs greedy ("take the first free task") left 6 to 15% of the possible assignments on the table; Kuhn found them all. I search with a BFS so a 3,000-long chain cannot hit Python's recursion limit.`,
+    tags: ['Bipartite Matching', 'Augmenting Path', 'Graphs', 'Hopcroft-Karp'],
+  },
+  {
+    id: 'dsa-match-2',
+    category: 'DSA',
+    question: 'How can you prove your matching is maximum without trusting the algorithm?',
+    answer: `Konig's theorem: in a bipartite graph the size of a maximum matching equals the size of a minimum vertex cover. Build a cover (walk alternating paths from unmatched left vertices; the cover is the unreached left vertices plus the reached right ones) and check that it covers every edge and has the same size as the matching. If both hold, no larger matching can exist, because every matching edge needs its own cover vertex. My tests check this on 500 random graphs, alongside an exhaustive bitmask DP. Matching is also max-flow on a unit-capacity network.`,
+    tags: ['Konig Theorem', 'Vertex Cover', 'Max Flow', 'Verification'],
+  },
+  {
+    id: 'dsa-zen-1',
+    category: 'DSA',
+    question: 'How does the Z-algorithm run in O(n), and how do you use it to find a pattern?',
+    answer: `\`Z[i]\` is the length of the longest substring starting at i that matches a prefix of the string. Keep a **Z-box** \`[l, r)\`, the rightmost such match. For a new position inside the box, \`Z[i]\` starts at \`min(r - i, Z[i - l])\` by copying a value already computed, and characters are compared only past \`r\`, which only moves right, so total work is about 2n.
+
+To search, run Z on \`pattern + SEP + text\`. Any text position with \`Z >= len(pattern)\` is a match. The separator must not occur in either string (I used a sentinel object, not a character), otherwise Z-values can run across the boundary. Compared with KMP, both are linear; KMP preprocesses only the pattern, Z works on the combined string and is often easier to explain.`,
+    tags: ['Z-Algorithm', 'String Matching', 'KMP', 'Linear Time'],
+  },
+  {
+    id: 'dsa-zen-2',
+    category: 'DSA',
+    question: 'You benchmarked your Z-search against the built-in and it lost. What do you conclude?',
+    answer: `That asymptotics are not the whole story. On a 3.5 MB log with 20 patterns, \`str.find\` took 60 ms, a Z run per pattern 32 s (543x slower) and Aho-Corasick about 1 s (18x slower). All three scale linearly; the built-in wins because it is C and mine is interpreted Python. Hand-rolled linear algorithms matter when you need the Z-array itself, in a compiled language, or in an interview.
+
+One more lesson: the idea of putting all patterns in front of the text and running Z once does not work. Z only measures matches against the *prefix of the whole string*, i.e. the first pattern, so the others are silently missed (a test shows it). The real single-pass method is Aho-Corasick, a trie with failure links.`,
+    tags: ['Benchmarking', 'Aho-Corasick', 'Multi-Pattern Search', 'Engineering Judgment'],
+  },
+  {
+    id: 'react-cursor-1',
+    category: 'React & Angular',
+    question: 'How do you build live multiplayer cursors in React, and why throttle?',
+    answer: `A hook owns a WebSocket: connect, send your position as fractions of the stage (0 to 1) so different window sizes line up, receive other people's positions, and reconnect on drop. Mouse events fire far faster than the network or other clients need, so **throttle to about 30 per second with a trailing edge**, which guarantees the final position is always delivered. In a real-browser check 600 pointer moves became 88 sends.
+
+Reconnect with **exponential backoff and full jitter**, otherwise every client retries at the same instant (thundering herd). Treat the relay as untrusted: validate every frame (types, finite numbers, name length, colour format) and render names as React text, never HTML.`,
+    tags: ['WebSocket', 'Throttling', 'Backoff', 'React Hooks'],
+  },
+  {
+    id: 'react-cursor-2',
+    category: 'React & Angular',
+    question: 'What security and robustness issues does a WebSocket relay have?',
+    answer: `Browsers do **not** apply the same-origin policy to WebSockets, so another website's script can open a connection to your server from the user's browser (cross-site WebSocket hijacking). Check the \`Origin\` header against an allow-list. Also bound everything: a maximum frame size, a per-client rate limit (dropping excess cursor moves is safe because they are lossy), a client cap, and validated and clamped inputs. Add a heartbeat (ping/pong) so peers that vanish without closing, like a closed laptop, are removed.
+
+Two bugs I found by testing: unstable effect dependencies (an inline function option) caused a reconnect on every render, and my first version deleted a peer after 5 seconds without movement and then ignored its later moves, found only in a real two-tab browser run. The fix marks peers idle and fades them instead of deleting them.`,
+    tags: ['WebSocket Security', 'Origin Check', 'Rate Limiting', 'Heartbeat'],
+  },
 ];
 
 // ─── Category config ──────────────────────────────────────────────────────────

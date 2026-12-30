@@ -89,6 +89,12 @@
    "title": "Dynamic Widget Dashboard (Angular)",
    "desc": "Widgets (stats, to-do, weather) are created, configured and destroyed at runtime from a config array, with no widget hard-coded in the template.",
    "hasReadme": true
+  },
+  {
+   "id": "zoneless-lab",
+   "title": "Zoneless Change Detection Lab (Angular 18)",
+   "desc": "The same 20-widget dashboard built three ways, instrumented to count change-detection cycles and widget view checks, so the Zone.js versus zoneless difference is a measurement, not a claim. Each widget updates itself from its own setInterval (deliberately…",
+   "hasReadme": true
   }
  ],
  "databases": [
@@ -287,6 +293,12 @@
    "hasReadme": true
   },
   {
+   "id": "net-lay",
+   "title": "NetLay: cheapest network layout with Prim's algorithm",
+   "desc": "Connects every site (office, datacenter, switch) with the cheapest set of links, a minimum spanning tree. Two Prim's implementations (heap for sparse graphs, array for dense ones) plus Kruskal as an independent oracle. Pure Python.",
+   "hasReadme": true
+  },
+  {
    "id": "org-chart-lca",
    "title": "Org Chart Lowest Common Ancestor",
    "desc": "Finds the closest shared manager of two employees in a general (N-ary) tree, three ways, cross-validated against each other.",
@@ -335,6 +347,12 @@
    "hasReadme": true
   },
   {
+   "id": "shift-max",
+   "title": "ShiftMax: weighted job scheduling",
+   "desc": "Chooses the highest-total-weight set of non-overlapping jobs (shifts, meetings, GPU reservations) with dynamic programming over end-sorted jobs and a binary search for each job's latest compatible predecessor. O(n log n). Jobs that merely touch (one ends…",
+   "hasReadme": true
+  },
+  {
    "id": "skip-list",
    "title": "Skip List from scratch (+ a Redis-style sorted set)",
    "desc": "A skip list is a sorted linked list with random \"express lanes\": each node is promoted to the next level with probability *p*, so higher levels are sparser and a search can jump far, then drop down a level. No rotations, no rebalancing, O(log n) expected.",
@@ -365,6 +383,12 @@
    "hasReadme": true
   },
   {
+   "id": "task-matcher",
+   "title": "TaskMatcher: assigning workers to tasks with Kuhn's algorithm",
+   "desc": "Finds the largest set of worker-to-task assignments where each worker gets at most one task, each task goes to at most one worker, and a worker only takes tasks they can do. That is maximum bipartite matching, solved with Kuhn's augmenting paths. It also…",
+   "hasReadme": true
+  },
+  {
    "id": "topological-sort",
    "title": "Topological Sort / Build-Order Resolver",
    "desc": "This project implements Topological Sort, an algorithm designed to linearly order the vertices of a Directed Acyclic Graph (DAG) such that for every directed edge u -> v, vertex u comes before vertex v in the ordering.",
@@ -378,8 +402,8 @@
   },
   {
    "id": "trend-spotter",
-   "title": "trend-spotter",
-   "desc": "$\u001a��m��mo�L�D��;�%g�?w��ŷ\u0019�\u0016��ovH0��a�5��*�ؒ��l͛�S�iy\u0001�r�O7����%L]��%��\u001c�hk\u0000����>v1�HB���\u0005���d\\�(\u0013e o\u001fIx�>3�\u00016BS%���( ��f\u0012$�h�\u0017� ���eԎ���H�\u001e�\u0001�\u0015ݶ f{�\u000eFo�\u0004Y���\u0001@00uMb\u001c�z-��X\bI$\u001d&�gf���7Ӵ�u|'K.�oP\u0003…",
+   "title": "TrendSpotter: Boyer-Moore Majority Vote (n/2 and n/3)",
+   "desc": "Keep k-1 candidate/count pairs. A match increments, a free slot adopts the element, and a mismatch decrements every candidate (k distinct elements cancel together). Anything over n/k occurrences cannot be fully cancelled, so it survives.",
    "hasReadme": true
   },
   {
@@ -398,6 +422,12 @@
    "id": "union-find",
    "title": "Union-Find (Disjoint Set Union)",
    "desc": "This project provides a professional, production-ready implementation of the Union-Find (also known as Disjoint Set Union or DSU) data structure.",
+   "hasReadme": true
+  },
+  {
+   "id": "zen-match",
+   "title": "ZenMatch: multi-pattern search with the Z-algorithm",
+   "desc": "Implements the Z-function from scratch (for every position, the length of the longest substring starting there that matches a prefix of the string), uses it to find every occurrence of a pattern in a text, and then measures it honestly against str.find and…",
    "hasReadme": true
   }
  ],
@@ -439,6 +469,12 @@
    "hasReadme": true
   },
   {
+   "id": "pyflask-lite",
+   "title": "PyFlask-Lite: a WSGI micro framework from scratch",
+   "desc": "About 200 lines of stdlib Python that give you routing with typed URL parameters, a request/response model, before_request hooks, custom error handlers and a test client. Built to understand what Flask does for you, not to replace it.",
+   "hasReadme": true
+  },
+  {
    "id": "query-builder",
    "title": "Fluent query builder",
    "desc": "python -m pytest -q runs 49 tests (about 0.2 s).",
@@ -477,6 +513,12 @@
    "hasReadme": true
   },
   {
+   "id": "cursor-sync",
+   "title": "CursorSync: live multiplayer cursors over WebSockets",
+   "desc": "A React hook (useCursorSync) plus a small Node relay server. Open the page in two windows and each sees the other's cursor move in real time. Positions are sent as fractions of the stage (0 to 1), so different window sizes line up.",
+   "hasReadme": true
+  },
+  {
    "id": "hooks-demo",
    "title": "React Hooks Mini-Library",
    "desc": "This project is a demonstration of how to build and integrate custom React hooks into a robust application. It features a searchable, infinitely-scrolling GitHub repository explorer.",
@@ -509,7 +551,7 @@
   {
    "id": "snap-grid",
    "title": "snap-grid",
-   "desc": "$\u001a��m��mo�L�D��;�%g�?w��ŷ\u0019�\u0016��ovH0��a�5��*�ؒ��l͛�S�iy\u0001�r�O7����%L]��%��\u001c�hk\u0000����>v1�HB���\u0005���d\\�(\u0013e o\u001fIx�>3�\u00016BS%���( ��f\u0012$�h�\u0017� ���eԎ���H�\u001e�\u0001�\u0015ݶ f{�\u000eFo�\u0004Y���\u0001@00uMb\u001c�z-��X\bI$\u001d&�gf���7Ӵ�u|'K.�oP\u0003…",
+   "desc": "30 images in a responsive grid. Images are requested only when their card nears the viewport; until then (and while loading) a blurred colour placeholder shows, then the photo cross-fades in.",
    "hasReadme": true
   },
   {
@@ -677,6 +719,12 @@
    "hasReadme": true
   },
   {
+   "id": "mini-lsm",
+   "title": "MiniLSM: a log-structured merge tree key-value store",
+   "desc": "A small LSM store: writes go to a write-ahead log and an in-memory table, which is flushed to immutable sorted files (SSTables); reads check newest to oldest, with a bloom filter per file; deletes are tombstones; compaction merges files and drops dead…",
+   "hasReadme": true
+  },
+  {
    "id": "order-pipeline",
    "title": "RabbitMQ Order Pipeline",
    "desc": "This project demonstrates the concept of producer-consumer decoupling using RabbitMQ. An API (producer) accepts orders quickly and queues them, while a separate worker (consumer) processes them asynchronously.",
@@ -725,6 +773,12 @@
    "hasReadme": true
   },
   {
+   "id": "region-failover",
+   "title": "RegionFailover: active-passive failover with fencing tokens",
+   "desc": "A small orchestrator that health-checks the primary region, promotes the healthiest standby after N consecutive failed probes, and hands the new primary a higher fencing token. The shared store rejects any write carrying an older token, so a \"zombie\" old…",
+   "hasReadme": true
+  },
+  {
    "id": "rolling-deploy",
    "title": "Zero-downtime rolling deploys (Kubernetes)",
    "desc": "A small app, real manifests, and a model of the rollout rules. This environment has no Docker, minikube or kubectl, so nothing here was applied to a cluster. What *was* verified: the app's probe behaviour, the manifests' structure (parsed and…",
@@ -737,6 +791,12 @@
    "hasReadme": true
   },
   {
+   "id": "secret-vault",
+   "title": "SecretVault: dynamic secrets with TTL leases",
+   "desc": "A small take on how Vault-style systems hand out short-lived, unique credentials instead of one static database password. Each request gets its own username and password with a lease; a sweeper destroys the credential at expiry; leases can be renewed…",
+   "hasReadme": true
+  },
+  {
    "id": "serverless-notes",
    "title": "Serverless Notes API",
    "desc": "This project demonstrates a serverless REST API using LocalStack to simulate AWS Lambda, API Gateway, and DynamoDB locally.",
@@ -746,6 +806,12 @@
    "id": "service-registry",
    "title": "Mini Service Registry (Consul-lite)",
    "desc": "Services register once, heartbeat to prove they are alive, and a client discovers live instances and round-robins across them. Instances that stop heartbeating disappear after a TTL.",
+   "hasReadme": true
+  },
+  {
+   "id": "shadow-mirror",
+   "title": "ShadowMirror: test a new version on live traffic without risking users",
+   "desc": "A mirroring layer that serves every request from the primary and sends a copy to a shadow (the new version) afterwards. The user always gets the primary's answer; the shadow's answer is only compared and counted. It finds behavioural regressions with real…",
    "hasReadme": true
   },
   {
@@ -820,6 +886,12 @@
    "id": "grid-flow",
    "title": "grid-flow",
    "desc": "A tiny react-grid-layout: drag a widget by its header, resize it by the bottom-right corner, layout persisted to localStorage.",
+   "hasReadme": true
+  },
+  {
+   "id": "headless-table",
+   "title": "HeadlessTable: sorting, filtering, paging and selection with no markup",
+   "desc": "A Vue 3 headless table: the useTable composable owns all the behaviour (multi-column stable sort, global and per-column filters, pagination, selection that survives paging and filtering) and renders nothing. A tiny renderless <HeadlessTable> component…",
    "hasReadme": true
   },
   {
