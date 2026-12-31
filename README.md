@@ -44,6 +44,8 @@ Each has its own README stating how to run it, what was **measured**, and what w
 Interview Q&A for these projects is on the site's Interview page and mirrored as Markdown in [`docs/interview/`](docs/interview/) (`qa-*.md`).
 Both the index and the Q&A files are generated (`apps/portfolio/scripts/gen-docs.mjs`) so they stay in sync with the source.
 
+The site also has a [System Design Interview course](docs/book/implementation-status.md) at `/system-design/book`, with lessons, diagrams and quizzes based on Alex Xu's book.
+
 ## Repository Structure
 
 ```text

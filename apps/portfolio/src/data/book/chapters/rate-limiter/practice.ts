@@ -1,0 +1,60 @@
+import type { Practice } from '../../types';
+
+const practice: Practice = {
+  quiz: [
+    { t: 'mcq', lesson: 'why-rate-limit', q: 'Which is not a normal goal of rate limiting?', o: ['Prevent DoS', 'Reduce cost', 'Encrypt user data', 'Avoid server overload'], a: 2, why: 'Encryption is a separate concern.' },
+    { t: 'mcq', lesson: 'where-to-put-it', q: 'Which status code should a throttled client receive?', o: ['301', '404', '429', '500'], a: 2, why: '429 means too many requests.' },
+    { t: 'match', lesson: 'bucket-algorithms', q: 'Match each algorithm with its main trait.', pairs: [['Token bucket', 'Allows short bursts'], ['Leaking bucket', 'Constant outflow'], ['Fixed window', 'Weak at window edges'], ['Sliding window log', 'Exact but uses more memory']], why: 'Each algorithm trades memory, accuracy and burst behaviour differently.' },
+    { t: 'tf', lesson: 'bucket-algorithms', q: 'In a leaking bucket, requests are processed at a fixed rate.', a: true, why: 'Requests wait in a FIFO queue and leave at regular intervals.' },
+    { t: 'mcq', lesson: 'fixed-window', q: 'With a fixed window limit of 5 per minute, how many requests can fit in some rolling minute?', o: ['5', '6', '10', '15'], a: 2, why: 'Five at the end of one window and five at the start of the next.' },
+    { t: 'blank', lesson: 'sliding-windows', q: 'Previous window 10, current window 4, 40% into the current window. The estimated rolling count is ___.', a: ['10'], why: '4 + 10 × 60% = 10.' },
+    { t: 'mcq', lesson: 'limiter-architecture', q: 'Which Redis command removes counters automatically?', o: ['INCR', 'EXPIRE', 'GET', 'ZADD'], a: 1, why: 'EXPIRE sets a timeout, after which the key is deleted.' },
+    { t: 'scenario', lesson: 'distributed-limiter', q: 'Two threads both read 3 and both write 4. What is the best fix?', o: ['A bigger server', 'An atomic Lua script', 'A longer window', 'Sticky sessions'], a: 1, why: 'The script makes read, check and increment one atomic step, without slow locks.' },
+    { t: 'scenario', lesson: 'limiter-operations', q: 'A flash sale causes many valid requests to be dropped. What is the best change?', o: ['Return 500 instead', 'Use an algorithm that supports bursts, such as token bucket', 'Remove monitoring', 'Move limits to the client'], a: 1, why: 'Token bucket allows short bursts while still limiting the average rate.' },
+  ],
+  flashcards: [
+    ['Token bucket', 'Tokens refill at a set rate up to a capacity. Each request spends one.'],
+    ['Leaking bucket', 'A FIFO queue drained at a constant rate.'],
+    ['Fixed window counter', 'One counter per fixed time window.'],
+    ['Sliding window log', 'Stores the timestamp of each request and counts those in the rolling window.'],
+    ['Sliding window counter', 'Current count + previous count × overlap.'],
+    ['HTTP 429', 'Too Many Requests.'],
+    ['X-Ratelimit-Retry-After', 'Seconds to wait before trying again.'],
+    ['API gateway', 'Managed entry point that handles rate limiting, authentication, SSL termination and more.'],
+    ['Race condition', 'The result depends on the timing of concurrent operations.'],
+    ['Hard vs soft limit', 'Hard never exceeds the threshold. Soft may exceed it briefly.'],
+  ],
+  revision: [
+    'Limit on the server, in middleware or in the gateway, never only on the client.',
+    'Token bucket for bursts, leaking bucket for steady output, sliding counter for scale and accuracy.',
+    'Fixed window can allow twice the limit at an edge.',
+    'Keep counters in Redis and update them atomically.',
+    'Rules live in configuration and are cached.',
+    'Return 429 with remaining, limit and retry-after headers.',
+    'Monitor blocked requests and tune the rules.',
+  ],
+  assignments: [
+    { title: 'Build a distributed limiter', task: 'Write a token bucket in a Redis Lua script and use it from two API instances. Prove with a load test that the total stays at the limit.', hint: 'This site’s learning/system-design/redis-rate-limiter project is a good starting point.' },
+    { title: 'Choose the algorithm', task: 'Pick an algorithm for: password reset emails, a public search API, a legacy payment system, and a monthly free plan. Justify each.', hint: 'Think about bursts, accuracy, memory and what is being protected.' },
+  ],
+  references: [
+    ['Rate-limiting strategies and techniques', 'https://cloud.google.com/solutions/rate-limiting-strategies-techniques'],
+    ['Twitter rate limits', 'https://developer.twitter.com/en/docs/basics/rate-limits'],
+    ['Google Docs usage limits', 'https://developers.google.com/docs/api/limits'],
+    ['IBM microservices', 'https://www.ibm.com/cloud/learn/microservices'],
+    ['Throttle API requests for better throughput', 'https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html'],
+    ['Stripe rate limiters', 'https://stripe.com/blog/rate-limiters'],
+    ['Shopify REST Admin API rate limits', 'https://help.shopify.com/en/api/reference/rest-admin-api-rate-limits'],
+    ['Better Rate Limiting With Redis Sorted Sets', 'https://engineering.classdojo.com/blog/2015/02/06/rolling-rate-limiter/'],
+    ['System Design: Rate limiter and Data modelling', 'https://medium.com/@saisandeepmopuri/system-design-rate-limiter-and-data-modelling-9304b0d18250'],
+    ['How we built rate limiting capable of scaling to millions of domains', 'https://blog.cloudflare.com/counting-things-a-lot-of-different-things/'],
+    ['Redis', 'https://redis.io/'],
+    ['Lyft rate limiting', 'https://github.com/lyft/ratelimit'],
+    ['Scaling your API with rate limiters', 'https://gist.github.com/ptarjan/e38f45f2dfe601419ca3af937fff574d#request-rate-limiter'],
+    ['What is edge computing', 'https://www.cloudflare.com/learning/serverless/glossary/what-is-edge-computing/'],
+    ['Rate Limit Requests with Iptables', 'https://blog.programster.org/rate-limit-requests-with-iptables'],
+    ['OSI model', 'https://en.wikipedia.org/wiki/OSI_model#Layer_architecture'],
+  ],
+};
+
+export default practice;

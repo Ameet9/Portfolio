@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { course } from '../data/book/course';
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -499,13 +500,21 @@ export default function SystemDesign() {
     <div className="space-y-16">
 
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold mb-2">System Design</h1>
-        <p className="text-gray-600 dark:text-gray-400 max-w-3xl">
-          {caseStudies.length} hands-on system design builds — each demonstrates a core architectural pattern
-          with working code, not just diagrams. Click any case study for the source, or drill the interview
-          questions below.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold mb-2">System Design</h1>
+          <p className="text-gray-600 dark:text-gray-400 max-w-3xl">
+            {caseStudies.length} hands-on system design builds — each demonstrates a core architectural pattern
+            with working code, not just diagrams. Click any case study for the source, or drill the interview
+            questions below.
+          </p>
+        </div>
+        <Link
+          to={course.basePath}
+          className="shrink-0 self-start px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700"
+        >
+          Open the book course
+        </Link>
       </div>
 
       {/* Case Studies */}

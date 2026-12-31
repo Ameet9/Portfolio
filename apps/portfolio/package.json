@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "verify:book": "node scripts/verify-book.mjs",
     "lint": "eslint .",
     "gen:learning": "node scripts/gen-learning.mjs",
     "preview": "vite preview"
