@@ -1039,9 +1039,21 @@
    "hasReadme": true
   },
   {
+   "id": "hedge-runner",
+   "title": "HedgeRunner — tail-latency reduction by request hedging",
+   "desc": "hedged_call(backends, delay) starts the first replica; if nothing has answered after delay it starts the next one (up to max_attempts), the first success wins and every loser is cancelled and awaited. A failed attempt launches the next one immediately…",
+   "hasReadme": true
+  },
+  {
    "id": "idempotency-keys",
    "title": "Distributed Idempotency Keys for Payment APIs",
    "desc": "A production-grade, distributed idempotency implementation for financial APIs using FastAPI, Redis, and the Idempotency-Key header pattern.",
+   "hasReadme": true
+  },
+  {
+   "id": "jitter-lab",
+   "title": "JitterLab — retry backoff strategies and the thundering herd",
+   "desc": "Five strategies as pure functions (attempt, previous_delay, rng) → delay: fixed, exponential, Full, Equal and Decorrelated jitter (the AWS Architecture Blog definitions), plus a deterministic virtual-time simulator: N clients all fail at t=0, the server…",
    "hasReadme": true
   },
   {
@@ -1225,6 +1237,12 @@
    "hasReadme": true
   },
   {
+   "id": "slo-burn",
+   "title": "SLO burn — multi-window burn-rate alerter",
+   "desc": "slo.py turns a request log into an error-budget burn rate (error_rate / (1 - slo)) over any window and evaluates three rules: fast burn (1 h and 5 min both above 14.4x -> page), slow burn (6 h and 30 min above 6x -> page), leak (72 h and 6 h above 1x ->…",
+   "hasReadme": true
+  },
+  {
    "id": "snow-id",
    "title": "SnowID — a Snowflake-style distributed id generator",
    "desc": "id = (ms_since_epoch << 22) | (worker << 12) | sequence. Time-ordered (B-tree friendly, unlike random UUIDv4), unique across workers with no coordination at generation time.",
@@ -1276,6 +1294,12 @@
    "id": "webhook-dispatcher",
    "title": "Webhook Dispatcher",
    "desc": "At-least-once webhook delivery: retries with exponential backoff + jitter, a dead-letter queue, HMAC-signed requests, and a receiver that dedupes by event id.",
+   "hasReadme": true
+  },
+  {
+   "id": "window-guard",
+   "title": "WindowGuard — sliding-window-counter rate limiter on Redis",
+   "desc": "Two limiters over a tiny Store interface (MemoryStore, RedisStore): FixedWindowLimiter (INCR a per-window key) and SlidingWindowCounter, which estimates the rolling count as prev * (1 - elapsed_fraction) + cur. A request is admitted by INCR-ing first and…",
    "hasReadme": true
   },
   {

@@ -2,7 +2,7 @@
 # Learning projects
 
 Every project here has its own README with how to run it, what was measured, and what was **not** verified.
-224 projects with READMEs across 9 areas.
+228 projects with READMEs across 9 areas.
 
 ## angular
 
@@ -214,7 +214,9 @@ Every project here has its own README with how to run it, what was measured, and
 | [glass-box](system-design/glass-box/README.md) | **Glass Box: Prometheus + Grafana for a FastAPI service** — Pytest checks counter increments per template, 404 labelling, bounded label cardinality, cumulative histogram buckets with +Inf == count, /metrics not self-counted, in-flight gauge returns to 0. |
 | [graceful-shutdown](system-design/graceful-shutdown/README.md) | **GracefulShutdown: zero-downtime pod termination for a FastAPI service** — On SIGTERM the service flips readiness to 503 immediately, keeps serving while routers catch up, waits (bounded) for in-flight requests, and only then closes its listener and exits. |
 | [grpc-microservices](system-design/grpc-microservices/README.md) | **gRPC Microservices Implementation** — This project demonstrates a basic gRPC implementation in Python, featuring a microservice for inventory management. |
+| [hedge-runner](system-design/hedge-runner/README.md) | **HedgeRunner — tail-latency reduction by request hedging** — hedged_call(backends, delay) starts the first replica; if nothing has answered after delay it starts the next one (up to max_attempts), the first success wins and every loser is cancelled and awaited. A failed attempt… |
 | [idempotency-keys](system-design/idempotency-keys/README.md) | **Distributed Idempotency Keys for Payment APIs** — A production-grade, distributed idempotency implementation for financial APIs using FastAPI, Redis, and the Idempotency-Key header pattern. |
+| [jitter-lab](system-design/jitter-lab/README.md) | **JitterLab — retry backoff strategies and the thundering herd** — Five strategies as pure functions (attempt, previous_delay, rng) → delay: fixed, exponential, Full, Equal and Decorrelated jitter (the AWS Architecture Blog definitions), plus a deterministic virtual-time simulator: N… |
 | [k8s-hpa](system-design/k8s-hpa/README.md) | **Kubernetes HPA Simulator** — This project demonstrates how Kubernetes Horizontal Pod Autoscaling (HPA) works. It includes a Python web application that exposes a CPU-intensive endpoint, along with the necessary Kubernetes manifests to deploy the… |
 | [k8s-self-healing](system-design/k8s-self-healing/README.md) | **Kubernetes Self-Healing Pods** — Kubernetes uses a declarative model where you define the desired state (e.g., "I want 3 replicas of my app"), and the Kubernetes control plane continuously runs a reconciliation loop to ensure the actual state matches… |
 | [ledger-replay](system-design/ledger-replay/README.md) | **LedgerReplay: an event-sourced account ledger** — No stored balance. Accounts are streams of immutable Deposited / Withdrawn events; the balance is a fold over them (state' = apply(state, event)). |
@@ -245,6 +247,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [shadow-mirror](system-design/shadow-mirror/README.md) | **ShadowMirror: test a new version on live traffic without risking users** — A mirroring layer that serves every request from the primary and sends a copy to a shadow (the new version) afterwards. The user always gets the primary's answer; the shadow's answer is only compared and counted. It f… |
 | [sharding-router](system-design/sharding-router/README.md) | **Database Sharding Router** — An application-layer router that picks one of N SQLite files (shards) per user_id. |
 | [shed-guard](system-design/shed-guard/README.md) | **ShedGuard: a backpressure gateway that sheds load instead of queueing forever** — A FastAPI gateway in front of slow work (simulated at 0.5 to 2 s). It admits a bounded backlog, serves it by priority, and rejects the rest immediately with 503 and Retry-After. |
+| [slo-burn](system-design/slo-burn/README.md) | **SLO burn — multi-window burn-rate alerter** — slo.py turns a request log into an error-budget burn rate (error_rate / (1 - slo)) over any window and evaluates three rules: fast burn (1 h and 5 min both above 14.4x -> page), slow burn (6 h and 30 min above 6x -> p… |
 | [snow-id](system-design/snow-id/README.md) | **SnowID — a Snowflake-style distributed id generator** — id = (ms_since_epoch << 22) / (worker << 12) / sequence. Time-ordered (B-tree friendly, unlike random UUIDv4), unique across workers with no coordination at generation time. |
 | [speed-showdown](system-design/speed-showdown/README.md) | **Speed Showdown: REST/JSON vs gRPC/protobuf** — The same "order lookup" (10 hard-coded orders, shared data.py) served two ways, then benchmarked with both servers running as real processes on loopback. |
 | [strangler-fig](system-design/strangler-fig/README.md) | **Strangler Fig migration simulator** — A legacy monolith (/users, /orders, /products) is replaced one slice at a time. A facade proxy sits in front, and a JSON file decides, per resource, who serves each request. Nothing is rewritten in one go, and every s… |
@@ -254,6 +257,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [two-phase-commit](system-design/two-phase-commit/README.md) | **Two-Phase Commit Coordinator** — A simulated 2PC protocol: a coordinator gets Participant services to commit or abort a transaction atomically, with failure scenarios built in. |
 | [twophase-tx](system-design/twophase-tx/README.md) | **TwoPhaseTx: a Two-Phase Commit coordinator with bank-account participants** — A coordinator and three accounts (alice, bob, fees) must all agree before a transfer takes effect. Crashes can be injected on either side, and both sides recover from their logs. |
 | [webhook-dispatcher](system-design/webhook-dispatcher/README.md) | **Webhook Dispatcher** — At-least-once webhook delivery: retries with exponential backoff + jitter, a dead-letter queue, HMAC-signed requests, and a receiver that dedupes by event id. |
+| [window-guard](system-design/window-guard/README.md) | **WindowGuard — sliding-window-counter rate limiter on Redis** — Two limiters over a tiny Store interface (MemoryStore, RedisStore): FixedWindowLimiter (INCR a per-window key) and SlidingWindowCounter, which estimates the rolling count as prev * (1 - elapsed_fraction) + cur. A requ… |
 | [zero-downtime](system-design/zero-downtime/README.md) | **ZeroDowntime — expand → migrate → contract, rehearsed against live traffic** — Rename users.name → users.full_name with a fleet of 3 app instances sharing one SQLite DB, while worker threads keep writing a unique value and reading it back (through possibly different instances). |
 
 ## vue

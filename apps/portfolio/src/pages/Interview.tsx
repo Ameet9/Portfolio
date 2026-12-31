@@ -3535,6 +3535,62 @@ Measured on 1.5 million characters: 0.12 to 0.21 character comparisons per text 
     answer: `If the mismatching text character occurs in the pattern to the **right** of the mismatch position, j - last[c] is zero or negative, which would make you shift backwards or loop forever. Take max(1, j - last[c]). A test of mine uses the pattern "aba" over text containing b where this happens, and a mutation that removed the max was caught.`,
     tags: ['Edge Cases', 'Off-by-one'],
   },
+  {
+    id: 'sd-hedge-1',
+    category: 'System Design',
+    question: 'How do you choose the delay for a hedged request, and what goes wrong if you pick it badly?',
+    answer: `Set it above the typical latency but well below the tail. In my simulation (5% of calls take 250 ms instead of 10 ms) hedging at the baseline p75 cut p99 from 261 ms to 48 ms while only 8% of requests were hedged. Hedging at the p95 never fired at all, because p95 sat on the slow latency itself, so p99 did not move. Too short a delay floods the backend with duplicate work; too long and you gain nothing.`,
+    tags: ['Tail Latency', 'Hedging'],
+  },
+  {
+    id: 'sd-hedge-2',
+    category: 'System Design',
+    question: 'When is request hedging unsafe or useless?',
+    answer: `Unsafe for non-idempotent requests, since two copies may both run. Useless when slowness is correlated, for example both replicas share a saturated dependency, because the second copy is equally slow. It also adds load, so you want a cap on the hedge rate. My implementation counts extra calls and cancels and awaits every loser so abandoned attempts do not leak, but it has no budget cap, which I list as not verified.`,
+    tags: ['Idempotency', 'Load'],
+  },
+  {
+    id: 'sd-jitter-1',
+    category: 'System Design',
+    question: 'Why does retry jitter matter after an outage?',
+    answer: `Without it, clients that failed together retry together. In my simulation a fixed-delay policy produced 2750 requests in 9.0 s and exponential backoff without jitter 2750 requests over 102 s, both still arriving in synchronized waves. Full jitter finished with 1660 requests in 2.1 s and decorrelated jitter with 1215 requests in 2.3 s. Randomizing spreads the retry load so the recovering server is not hit by the same spike repeatedly.`,
+    tags: ['Retries', 'Thundering Herd'],
+  },
+  {
+    id: 'sd-jitter-2',
+    category: 'System Design',
+    question: 'How did you measure the retry spike fairly in your jitter lab?',
+    answer: `My first metric, the peak requests per time bucket, was misleading because every policy has the same initial burst at t=0. I added a retry_peak metric that excludes the first attempt, which is what shows the difference between policies. The lesson is to check that a metric can distinguish the things you compare before trusting it.`,
+    tags: ['Measurement', 'Simulation'],
+  },
+  {
+    id: 'sd-slo-1',
+    category: 'System Design',
+    question: 'Why do burn-rate alerts use two windows instead of one?',
+    answer: `The long window proves the burn is sustained, the short window proves it is still happening. Requiring both means a brief blip does not page and the alert resets quickly once the problem stops. In my tests a 3-minute total outage pages (burn about 50x against a 14.4x threshold) while a 30 second blip at about 8x does not. Burn rate is error rate divided by the error budget (1 - SLO).`,
+    tags: ['SLO', 'Alerting'],
+  },
+  {
+    id: 'sd-slo-2',
+    category: 'System Design',
+    question: 'What is the difference between a page and a ticket in burn-rate alerting?',
+    answer: `It follows how fast the budget is being consumed. Fast burn (1 h and 5 min windows above 14.4x) and slow burn (6 h and 30 min above 6x) need a human now, so they page. A slow leak (72 h and 6 h above 1x) will eventually exhaust the budget but not tonight, so it opens a ticket. I used the commonly published thresholds for a 30-day SLO and did not tune them on real traffic.`,
+    tags: ['Error Budget', 'On-call'],
+  },
+  {
+    id: 'sd-windowguard-1',
+    category: 'System Design',
+    question: 'What is wrong with a fixed-window rate limiter and how does the sliding window counter fix it?',
+    answer: `A fixed window resets at the boundary, so a client can send the full limit just before and just after it. In my test the fixed limiter admitted 100 then 100 across the boundary, while the sliding counter admitted fewer than 10 in the second burst. The counter estimates the rolling count as previous * (1 - elapsed fraction) + current, using only two keys per client. It is an approximation that assumes the previous window was evenly spread.`,
+    tags: ['Rate Limiting', 'Redis'],
+  },
+  {
+    id: 'sd-windowguard-2',
+    category: 'System Design',
+    question: 'How do you make a Redis rate limiter safe under concurrency without Lua?',
+    answer: `INCR first, then compare, and DECR if the request is rejected, so the read-modify-write is a single atomic step per request instead of get-then-set. The trade-off is that a rejected request is briefly counted, so a concurrent request can be falsely rejected but the limit is never exceeded. I checked this with 8 threads against my MiniRedis server, not real Redis, so that is not verified against production Redis.`,
+    tags: ['Concurrency', 'Atomicity'],
+  },
 ];
 
 // ─── Category config ──────────────────────────────────────────────────────────
