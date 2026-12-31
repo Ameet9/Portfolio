@@ -1,0 +1,15 @@
+# EdgeCache — a mini CDN: origin → edge nodes (TTL cache-aside) → hash router
+
+* **Origin** (`app.create_origin`): `GET /content/{id}` sleeps 0.3 s; `PUT` bumps a version so you can see staleness.
+* **Edge** (`edgecache.EdgeNode`, wrapped by `app.create_edge`): in-memory `{key: (data, expires_at)}`, cache-aside. `HIT` / `MISS` / `STALE` / `COALESCED`, `DELETE /content/{id}` purges (needs `X-Admin-Token` when configured), `/stats` reports hit ratio + average latency.
+* **Router**: `md5(user_id) % n_edges` (not built-in `hash()`: it is salted per process, so two processes would route the same user differently). `Router.purge` broadcasts to every edge (stand-in for pub/sub invalidation).
+* **Stretch, done**: stale-while-revalidate (`swr=` seconds; serve the old copy instantly, refresh in the background, many stale hits → one refresh), request coalescing (N concurrent misses → 1 origin fetch), optional LRU bound `max_entries`.
+
+## Measured (real processes on 127.0.0.1, `python run_demo.py`, Windows, Python 3.14)
+Sequential probe: cold `MISS` ≈ 320 ms, then `HIT` ≈ 3.5–4.6 ms. 1000 requests over 3 edges / 5 contents / 20 users: origin served 17 requests; overall hit ratio **89.9%**. That is *below* the plan's "95%+" and honestly so: the first of 10 rounds is cold and the 100 concurrent cold requests are counted as COALESCED, not HIT (a coalesced request waited ~one origin latency). Count coalesced as hits and it is ~99%; more rounds would raise the plain ratio. Under the 100-way concurrent burst the *client-side* median for HIT was ~300 ms (my single-process load generator and Windows connection setup queue, not the edge — the edge-side average was ~18 ms), so treat per-request numbers from the burst as unreliable and use the sequential probe.
+
+## Verification
+* 27 pytest tests: fake-clock TTL boundaries (exclusive at `t == expires_at`), purge, LRU, stats maths, coalescing (50 concurrent → 1 fetch), origin failure reaches all waiters and isn't cached, cancelled waiter doesn't kill the shared fetch, SWR (instant stale response, one refresh, window expiry, failed refresh keeps serving stale), routing stability/spread, purge broadcast, HTTP layer in-process via ASGI (403 on missing/wrong token, bad ids → 4xx without touching origin, origin down → 502, 30 concurrent HTTP requests → 1 origin request).
+* Bug the tests caught: SWR refresh guard checked `_inflight`, which is only set once the background task *starts*, so a burst of stale hits spawned one refresh per request. Fixed with a `_refreshing` set.
+* Mutation checks: 16 mutants, 15 caught (1 caught only after adding the stale-hit-ratio test). 1 survivor: swallowing exceptions in the background refresh — without it the only symptom is an asyncio "Task exception was never retrieved" log line, which no test asserts.
+* **Not verified**: real CDN behaviours (anycast/geo routing, `Cache-Control`/`Vary`, partial content, TLS), multi-process purge propagation (purge broadcast is in-process only), memory limits beyond entry-count LRU, negative caching.
