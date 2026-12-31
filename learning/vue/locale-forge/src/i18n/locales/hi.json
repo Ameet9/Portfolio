@@ -1,0 +1,5 @@
+{
+  "greeting": { "hello": "नमस्ते, {name}!", "bye": "अलविदा" },
+  "cart": { "item_one": "{count} वस्तु", "item_other": "{count} वस्तुएँ", "title": "आपकी टोकरी" },
+  "actions": { "checkout": "चेकआउट करें" }
+}

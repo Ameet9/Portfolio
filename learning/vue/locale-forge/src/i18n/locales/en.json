@@ -1,0 +1,6 @@
+{
+  "greeting": { "hello": "Hello, {name}!", "bye": "Goodbye" },
+  "cart": { "item_one": "{count} item", "item_other": "{count} items", "title": "Your cart" },
+  "actions": { "checkout": "Check out" },
+  "only_en": "Only in English"
+}
