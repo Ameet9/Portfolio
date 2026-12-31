@@ -67,6 +67,12 @@
    "hasReadme": true
   },
   {
+   "id": "rate-star",
+   "title": "RateStar — a star rating that is a real Angular form control",
+   "desc": "<app-rate-star formControlName=\"rating\" [max]=\"5\" required clearable /> — works with reactive forms and ngModel.",
+   "hasReadme": true
+  },
+  {
    "id": "rbac-demo",
    "title": "Angular RBAC Route Guards + Lazy-Loaded Admin",
    "desc": "Three tiers: public home, user dashboard (any logged-in user), admin panel (admins only). The admin component is lazy-loaded, so its code is only downloaded after the guard allows navigation.",
@@ -155,6 +161,18 @@
  ],
  "dsa": [
   {
+   "id": "alien-script",
+   "title": "AlienScript — alien dictionary (topological sort)",
+   "desc": "Derives the letter order from a sorted word list: compare adjacent words only, take the first differing letter pair as an edge x → y (counted once even if derived repeatedly), reject \"abc\" before \"ab\" as an invalid prefix (not a cycle), then Kahn's…",
+   "hasReadme": true
+  },
+  {
+   "id": "arbitrage-hunter",
+   "title": "ArbitrageHunter — currency arbitrage via Bellman-Ford",
+   "desc": "Arbitrage is a cycle whose rate product exceeds 1, i.e. a negative cycle under weight -log(rate). Bellman-Ford starts every node at distance 0 (a virtual source, so cycles in any component are found); a relaxation in the n-th pass proves a negative cycle,…",
+   "hasReadme": true
+  },
+  {
    "id": "astar-router",
    "title": "A* Router: Dijkstra vs A* on a grid",
    "desc": "Shortest delivery path on a grid (0 open, 1 wall, 4-directional moves, unit cost), solved by Dijkstra and A*, with an expansion count and ASCII picture of what each explored.",
@@ -179,6 +197,18 @@
    "hasReadme": true
   },
   {
+   "id": "chain-optimizer",
+   "title": "ChainOptimizer — matrix chain multiplication (interval DP)",
+   "desc": "dims has n+1 numbers; matrix i is dims[i] × dims[i+1]; p×q · q×r costs p·q·r.",
+   "hasReadme": true
+  },
+  {
+   "id": "change-maker",
+   "title": "ChangeMaker — Coin Change, two questions on one input",
+   "desc": "Brute force on amount 12 makes 899 calls and recomputes minCoins(5) 26 times.",
+   "hasReadme": true
+  },
+  {
    "id": "change-master",
    "title": "ChangeMaster — Coin Change, brute force → memo → table, plus counting ways",
    "desc": "Greedy fails: min_coins(6, [1,3,4]) is 3+3 (2 coins); largest-first gives 4+1+1 (3).",
@@ -197,9 +227,27 @@
    "hasReadme": true
   },
   {
+   "id": "closest-pair",
+   "title": "ClosestPair — closest pair of points, divide & conquer",
+   "desc": "closest_pair_brute (all pairs, O(n²)) and closest_pair (sort by x once, split at the median, recurse, then scan a y-sorted strip of width d around the dividing line). Distances are compared squared (exact for integer coordinates); duplicates give distance 0.",
+   "hasReadme": true
+  },
+  {
    "id": "compass",
    "title": "Compass: BFS vs Dijkstra vs A* on a grid",
    "desc": "One engine, three algorithms. dijkstra is literally astar with h = 0, which is the \"A* generalises Dijkstra\" answer made concrete. bfs is the independent baseline.",
+   "hasReadme": true
+  },
+  {
+   "id": "conflict-map",
+   "title": "ConflictMap — bipartite check (BFS, DFS, Union-Find)",
+   "desc": "Can conflicting items (exams, people…) be split into two groups? Three independent checks must agree: BFS colouring, iterative DFS colouring, and Union-Find with 'opposite' shadow nodes (union(u, opp(v)); a node ending up in the same set as its own…",
+   "hasReadme": true
+  },
+  {
+   "id": "critical-path",
+   "title": "CriticalPath — project scheduling by longest path in a DAG",
+   "desc": "Kahn's algorithm gives a topological order (or a CycleError naming the stuck tasks); a forward pass computes earliest start/finish, a backward pass latest start/finish, and slack = latest_start − earliest_start. Zero-slack tasks form the critical path.…",
    "hasReadme": true
   },
   {
@@ -227,6 +275,12 @@
    "hasReadme": true
   },
   {
+   "id": "flight-path",
+   "title": "FlightPath — itinerary reconstruction (Hierholzer)",
+   "desc": "Tickets are directed edges; an itinerary using each once is an Eulerian path. Each airport keeps a min-heap of destinations. Hierholzer's DFS consumes the smallest unused edge and appends an airport on the way *back* (post-order), then reverses — dead ends…",
+   "hasReadme": true
+  },
+  {
    "id": "flow-max",
    "title": "FlowMax: network bandwidth allocator (max-flow)",
    "desc": "Input is one from to capacity per line. Output is the max flow, the saturated links (your real bottlenecks) and the min cut.",
@@ -239,9 +293,27 @@
    "hasReadme": true
   },
   {
+   "id": "glob-match",
+   "title": "GlobMatch — wildcard matching (*, ?) by recursion → memo → table → rolling row",
+   "desc": "Four implementations of LeetCode-44-style matching, plus list_matches(directory, pattern) / a CLI (python globmatch.py <dir> <pattern>) that uses the table version instead of fnmatch. Hidden files need an explicit leading . in the pattern, as in a shell.…",
+   "hasReadme": true
+  },
+  {
+   "id": "grid-sum",
+   "title": "GridSum — 2D Fenwick tree",
+   "desc": "Point update and inclusive rectangle-sum queries in O(log R · log C), with O(R·C) build from a grid. rect_sum is inclusion–exclusion over four prefix sums. A naive-scan oracle is in the same module.",
+   "hasReadme": true
+  },
+  {
    "id": "grid-traversal",
    "title": "Number of Islands",
    "desc": "The Number of Islands problem is a classic algorithmic challenge in grid traversal. Given an m x n 2D binary grid representing a map of '1's (land) and '0's (water), the task is to return the number of islands. An island is surrounded by water and is…",
+   "hasReadme": true
+  },
+  {
+   "id": "guess-count",
+   "title": "GuessCount — HyperLogLog distinct counter",
+   "desc": "Estimates the number of distinct items with 2^p small registers (p=12 → 4096) regardless of stream size. Hash to 64 bits, first p bits pick a register, store the rank of the first 1-bit in the rest; the harmonic mean of 2^register gives the estimate; small…",
    "hasReadme": true
   },
   {
@@ -257,6 +329,12 @@
    "hasReadme": true
   },
   {
+   "id": "hull-finder",
+   "title": "HullFinder — convex hull (Graham scan / monotone chain)",
+   "desc": "Sort points once, build the lower and upper hulls with a cross-product turn test, popping non-left turns (<= 0, so collinear points on edges are dropped). Output is counter-clockwise from the lowest-leftmost point; duplicates are ignored; ≤2 distinct…",
+   "hasReadme": true
+  },
+  {
    "id": "index-craft",
    "title": "IndexCraft",
    "desc": "An in-memory B-Tree (the structure behind most database indexes), minimum degree t: every non-root node holds t-1 .. 2t-1 sorted keys, an internal node with k keys has k+1 children, all leaves are at the same depth.",
@@ -266,6 +344,12 @@
    "id": "inversion-count",
    "title": "InversionCount",
    "desc": "An inversion is a pair i < j with a[i] > a[j]. The count says how far an array is from sorted (0 = sorted, n(n−1)/2 = reversed), and it equals the minimum number of adjacent swaps needed to sort it.",
+   "hasReadme": true
+  },
+  {
+   "id": "ip-weaver",
+   "title": "IPWeaver — Restore IP Addresses (backtracking + pruning)",
+   "desc": "restore_ips(\"25525511135\") → 255.255.11.135, 255.255.111.35. Choose a 1–3 digit octet → explore the rest → un-choose (path.pop()); an octet is validated *before* recursing (≤ 3 ASCII digits, ≤ 255, no leading zero except \"0\" itself). Early pruning: stop…",
    "hasReadme": true
   },
   {
@@ -335,6 +419,12 @@
    "hasReadme": true
   },
   {
+   "id": "mo-queries",
+   "title": "MoQueries — Mo's algorithm for offline range-mode queries",
+   "desc": "Sort queries by (l // B, r) with r alternating direction per block, then slide one window [cur_l, cur_r] one step at a time with O(1) add/remove. Remove needs the maximum frequency to be able to drop, so the window keeps a frequency-of-frequencies table. B…",
+   "hasReadme": true
+  },
+  {
    "id": "monotonic-stack",
    "title": "Stock Span Analyzer (Monotonic Stack)",
    "desc": "This project implements the \"Online Stock Span\" problem using a Monotonic Stack to achieve amortized O(1) time complexity per next() operation (overall O(n) for n elements). It also includes the related \"Next Greater Element\" problem which utilizes the…",
@@ -368,6 +458,12 @@
    "id": "org-chart-lca",
    "title": "Org Chart Lowest Common Ancestor",
    "desc": "Finds the closest shared manager of two employees in a general (N-ary) tree, three ways, cross-validated against each other.",
+   "hasReadme": true
+  },
+  {
+   "id": "org-depth",
+   "title": "OrgDepth — tree diameter and maximum path sum (N-ary)",
+   "desc": "One iterative post-order pass each. Every node keeps only its height (or best downward gain) and a pointer to the best child, and the second-best child joins at the node that closes the path; the path is rebuilt once at the end, so the whole thing is O(n)…",
    "hasReadme": true
   },
   {
@@ -419,9 +515,27 @@
    "hasReadme": true
   },
   {
+   "id": "rooftop-catch",
+   "title": "RooftopCatch — Trapping Rain Water II (2D)",
+   "desc": "Push all border cells into a min-heap and pop the lowest. Each unseen neighbour holds max(0, level − height) water and is pushed with max(level, height) — the effective water level can never fall below the wall you came over, and processing low-to-high…",
+   "hasReadme": true
+  },
+  {
+   "id": "rotate-find",
+   "title": "RotateFind — search in a rotated sorted array + circular log finder",
+   "desc": "find_min, search (unique values, O(log n)), contains / find_min_with_duplicates (the a[lo]==a[mid]==a[hi] case can't tell which half is sorted, so it shrinks by one and degrades to O(n)). CircularLogFinder is a fixed-size ring buffer of timestamped lines:…",
+   "hasReadme": true
+  },
+  {
    "id": "route-max",
    "title": "RouteMax — exact shortest tour with Held-Karp",
    "desc": "dp[mask][j] = cheapest path that starts at start, visits exactly the cities in mask, and ends at j. Transition adds one unvisited city; parent pointers rebuild the order. O(n²·2ⁿ) time, O(n·2ⁿ) memory, versus O(n!) brute force.",
+   "hasReadme": true
+  },
+  {
+   "id": "seat-solver",
+   "title": "SeatSolver — N-Queens: backtracking, then bitmasks",
+   "desc": "Bitmask ≈ 3× faster than the set version at N=12; symmetry about halves the counting time again (not boards: this version only counts). Growth is ~×5 per +1 in N, i.e. clearly super-exponential-looking in this range; I did not fit a curve.",
    "hasReadme": true
   },
   {
@@ -455,6 +569,12 @@
    "hasReadme": true
   },
   {
+   "id": "stack-max",
+   "title": "StackMax — unbounded knapsack (and rod cutting)",
+   "desc": "Pick any number of each instance type (cost, capacity) to maximise capacity within a budget. Four implementations: exponential recursion (taking an item stays on the same index — the whole difference from 0/1 knapsack), memoised, a 1-D table with the…",
+   "hasReadme": true
+  },
+  {
    "id": "substring-sliding-window",
    "title": "Substring Sliding Window Toolkit",
    "desc": "A production-grade algorithmic toolkit and visual laboratory implementing the three classic variable-size sliding window substring algorithms in Python:",
@@ -473,6 +593,12 @@
    "hasReadme": true
   },
   {
+   "id": "text-scan",
+   "title": "TextScan — Boyer-Moore (bad-character rule) vs naive search",
+   "desc": "Right-to-left comparison with a last-occurrence table; on a mismatch the pattern shifts so the offending text character lines up with its last occurrence (at least 1, never backwards; the whole pattern when the character is absent). After a match it shifts…",
+   "hasReadme": true
+  },
+  {
    "id": "topological-sort",
    "title": "Topological Sort / Build-Order Resolver",
    "desc": "This project implements Topological Sort, an algorithm designed to linearly order the vertices of a Directed Acyclic Graph (DAG) such that for every directed edge u -> v, vertex u comes before vertex v in the ordering.",
@@ -482,6 +608,12 @@
    "id": "trapping-rain-water",
    "title": "Trapping Rain Water",
    "desc": "This project visualizes and solves the classic \"Trapping Rain Water\" algorithmic problem. Given n non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.",
+   "hasReadme": true
+  },
+  {
+   "id": "tree-jump",
+   "title": "TreeJump — binary lifting for k-th ancestor and LCA",
+   "desc": "up[k][v] is the 2^k-th ancestor of v, built from up[k-1] in O(N log N). kth_ancestor walks the set bits of k; lca first equalises depths, then jumps both nodes by decreasing powers of two while their ancestors differ. Also distance and is_ancestor. The…",
    "hasReadme": true
   },
   {
@@ -521,6 +653,12 @@
    "hasReadme": true
   },
   {
+   "id": "word-weave",
+   "title": "WordWeave — Word Break, brute force → memo → DP → Trie, plus Word Break II",
+   "desc": "Can \"ilovecodinginpython\" be split into dictionary words? In how many ways? Which ways?",
+   "hasReadme": true
+  },
+  {
    "id": "zen-match",
    "title": "ZenMatch: multi-pattern search with the Z-algorithm",
    "desc": "Implements the Z-function from scratch (for every position, the length of the longest substring starting there that matches a prefix of the string), uses it to find every occurrence of a pattern in a text, and then measures it honestly against str.find and…",
@@ -546,6 +684,12 @@
    "id": "backpressure-lab",
    "title": "BackpressureLab",
    "desc": "One fast producer, one slow consumer, three policies on the same instrumented queue.Queue:",
+   "hasReadme": true
+  },
+  {
+   "id": "config-forge",
+   "title": "ConfigForge — layered, typed configuration (12-factor style)",
+   "desc": "defaults < YAML file < APP_* environment < CLI flags — later layers win. python configforge.py --config config.yaml --db-host cli-host --show-sources prints the merged result and which layer supplied each value.",
    "hasReadme": true
   },
   {
@@ -582,6 +726,12 @@
    "id": "minissg",
    "title": "MiniSSG: Markdown -> static site",
    "desc": "Posts are posts/*.md with frontmatter (title, date: 2026-11-04). templates/ holds base.html (layout), post.html, index.html.",
+   "hasReadme": true
+  },
+  {
+   "id": "py-event-bus",
+   "title": "PyEventBus — decorator-based pub/sub in one file",
+   "desc": "In-process, no persistence, no replay, no ordering guarantee across handlers that are async, no delivery to handlers that subscribe later, no back-pressure. Kafka/RabbitMQ add durability, consumer groups and acks; this is the Observer pattern with topic…",
    "hasReadme": true
   },
   {
@@ -683,6 +833,12 @@
    "hasReadme": true
   },
   {
+   "id": "sortable-kit",
+   "title": "SortableKit — drag-and-drop sortable list, no library",
+   "desc": "Pointer drag (grab the handle) and full keyboard operation (Space lifts, ArrowUp/Down moves, Space drops, Escape cancels) with a polite live region announcing each step. The list shows a live preview while dragging and only calls onChange on drop.",
+   "hasReadme": true
+  },
+  {
    "id": "timetravel-notes",
    "title": "React TimeTravel Notes",
    "desc": "A simple notes application demonstrating how to build an undo/redo \"time travel\" feature using React's useReducer and the Memento pattern.",
@@ -692,6 +848,12 @@
    "id": "tiny-store",
    "title": "TinyStore — a Zustand-style store on useSyncExternalStore (React 18)",
    "desc": "~100 lines: createStore, useStore(store, selector, isEqual?), shallowEqual, logger and persist middleware.",
+   "hasReadme": true
+  },
+  {
+   "id": "tree-view",
+   "title": "TreeView — virtualised nested file explorer (React 18, no virtualisation library)",
+   "desc": "Recursive tree → flat visible-row list → hand-rolled windowing (spacer of rows × rowHeight, only the rows in view are mounted, each positioned with translateY(index × rowHeight)).",
    "hasReadme": true
   },
   {
@@ -745,6 +907,12 @@
    "hasReadme": true
   },
   {
+   "id": "cache-wave",
+   "title": "CacheWave — multi-instance local caches kept coherent with Redis Pub/Sub",
+   "desc": "Each app instance keeps a local in-memory cache (zero network hop) and uses Pub/Sub on channel cache-invalidate to tell the others when a product changes. GET /product/{id}: local dict → HIT, else slow DB read (MISS) → fill. PUT /product/{id}: write DB…",
+   "hasReadme": true
+  },
+  {
    "id": "canary-deployment",
    "title": "Canary Deployment with Automated Rollback",
    "desc": "Two versions of an API behind Nginx with a 90/10 weighted split. A watcher measures the canary's (v2) error rate and either ramps it up (10 -> 25 -> 50 -> 100%) or rolls it back automatically.",
@@ -760,6 +928,12 @@
    "id": "change-stream",
    "title": "ChangeStream — trigger-based change data capture (Postgres → SQLite replica)",
    "desc": "schema.sql: a products table, an append-only change_log (seq, op I/U/D, row image as jsonb, writer txid) filled by an AFTER INSERT OR UPDATE OR DELETE trigger in the same transaction as the change — rolled-back writes never appear. changestream.py: a…",
+   "hasReadme": true
+  },
+  {
+   "id": "chat-scale",
+   "title": "ChatScale — WebSocket chat scaled across instances with Redis Pub/Sub",
+   "desc": "Several chat servers, each holding only its own WebSocket connections. A message sent on server A reaches users on server B because every server publishes to a per-room Redis channel (chat:room:<room>) and subscribes to the rooms that have local members.",
    "hasReadme": true
   },
   {
@@ -811,15 +985,33 @@
    "hasReadme": true
   },
   {
+   "id": "drip-shape",
+   "title": "DripShape — leaky-bucket traffic shaper (FastAPI)",
+   "desc": "A shaper queues requests and releases them at a constant rate; it only rejects (HTTP 429 + Retry-After) when the queue is full. Contrast with a token bucket, which permits bursts and rejects the excess immediately.",
+   "hasReadme": true
+  },
+  {
    "id": "durable-kv",
    "title": "DurableKV: a write-ahead log and crash-recovery simulator",
    "desc": "A tiny key-value store where every write goes to an append-only log and is fsynced before memory changes. Reopening the store rebuilds state from a snapshot plus the log.",
    "hasReadme": true
   },
   {
+   "id": "edge-cache",
+   "title": "EdgeCache — a mini CDN: origin → edge nodes (TTL cache-aside) → hash router",
+   "desc": "Sequential probe: cold MISS ≈ 320 ms, then HIT ≈ 3.5–4.6 ms. 1000 requests over 3 edges / 5 contents / 20 users: origin served 17 requests; overall hit ratio 89.9%. That is *below* the plan's \"95%+\" and honestly so: the first of 10 rounds is cold and the…",
+   "hasReadme": true
+  },
+  {
    "id": "edge-stampede",
    "title": "Edge Stampede: Nginx cache, a thundering herd, and the fix",
    "desc": "A deliberately slow origin (2 s per product) behind an Nginx edge cache. experiment.py warms one key, waits for the TTL to expire, then fires 50 concurrent requests at it and asks the origin directly how many actually arrived.",
+   "hasReadme": true
+  },
+  {
+   "id": "fan-out-hub",
+   "title": "FanOutHub — Backend-for-Frontend aggregator (fan-out / fan-in)",
+   "desc": "GET /dashboard/{user_id} calls three downstream services (users 100 ms, orders 300 ms, recommendations 100 ms — 3 s for \"slow\" users) concurrently, merges the answers, and degrades gracefully.",
    "hasReadme": true
   },
   {
@@ -883,6 +1075,12 @@
    "hasReadme": true
   },
   {
+   "id": "merkle-sync",
+   "title": "MerkleSync — anti-entropy replica reconciliation with a Merkle tree",
+   "desc": "Two replicas (2 000 keys) drift: 10 values changed, 5 keys deleted, 5 extra keys. Instead of comparing every key, build a Merkle tree over hash buckets and descend only into subtrees whose hashes differ.",
+   "hasReadme": true
+  },
+  {
    "id": "mesh-lite",
    "title": "MeshLite: a mini service-mesh sidecar",
    "desc": "A separate FastAPI proxy that sits in front of backends and handles cross-cutting concerns so the backends don't have to. Service A just calls its local sidecar; Service B (v1/v2) is a trivial JSON app.",
@@ -910,6 +1108,12 @@
    "id": "outbox-pattern",
    "title": "Transactional Outbox Pattern",
    "desc": "An order service writes the order and an OrderCreated event in one database transaction; a separate poller publishes pending events to a (fake) broker and marks them PUBLISHED.",
+   "hasReadme": true
+  },
+  {
+   "id": "page-runner",
+   "title": "PageRunner — cursor (keyset) pagination vs OFFSET, FastAPI + SQLite",
+   "desc": "GET /items?limit=&cursor= returns newest-first pages ordered by (created_at DESC, id DESC). The cursor encodes the last row's (created_at, id) and the next page is WHERE (created_at, id) < (?, ?), which uses the composite index directly, so deep pages cost…",
    "hasReadme": true
   },
   {
@@ -1073,6 +1277,12 @@
    "title": "Webhook Dispatcher",
    "desc": "At-least-once webhook delivery: retries with exponential backoff + jitter, a dead-letter queue, HMAC-signed requests, and a receiver that dedupes by event id.",
    "hasReadme": true
+  },
+  {
+   "id": "zero-downtime",
+   "title": "ZeroDowntime — expand → migrate → contract, rehearsed against live traffic",
+   "desc": "Rename users.name → users.full_name with a fleet of 3 app instances sharing one SQLite DB, while worker threads keep writing a unique value and reading it back (through possibly different instances).",
+   "hasReadme": true
   }
  ],
  "vue": [
@@ -1131,6 +1341,12 @@
    "hasReadme": true
   },
   {
+   "id": "locale-forge",
+   "title": "LocaleForge — a mini i18n library for Vue 3",
+   "desc": "Hand-rolled instead of vue-i18n: nested JSON locale files, {param} interpolation, plural categories, fallback chain, lazy-loaded locales, a reactive useI18n().",
+   "hasReadme": true
+  },
+  {
    "id": "market-ticker",
    "title": "Live Market Ticker Dashboard",
    "desc": "A real-time market ticker dashboard built using Vue 3 Composition API and Vite.",
@@ -1140,6 +1356,12 @@
    "id": "onboarding-wizard",
    "title": "Vue Onboarding Wizard (provide/inject + resume on refresh)",
    "desc": "Three steps (Personal info -> Preferences -> Review & submit) sharing state through provide/inject, per-step validation gating, and a draft that survives refresh.",
+   "hasReadme": true
+  },
+  {
+   "id": "pixel-grid",
+   "title": "PixelGrid — 2D virtualized grid (500 × 100 = 50 000 cells)",
+   "desc": "Only cells intersecting the viewport (+ overscan) are in the DOM. Scrolling is throttled to one state update per animation frame; row/column headers sit outside the scrolled box and are shifted by the scroll offset so they stay aligned. Cells are…",
    "hasReadme": true
   },
   {

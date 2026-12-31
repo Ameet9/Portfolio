@@ -2923,6 +2923,618 @@ I tested against brute force on all 120 permutations of 5 and on random arrays w
 For two rankings of the same items, relabel the items by their position in the second ranking and count inversions of the first: that is the **Kendall tau distance**, the number of pairs the rankings disagree on. The correlation is 1 - 2d / (n(n-1)/2), which is +1 for identical and -1 for reversed rankings. Counts can exceed 32 bits (about 5 x 10^11 for a million items), a classic overflow bug in languages with fixed-size ints.`,
     tags: ['Kendall Tau', 'Ranking', 'Inversions'],
   },
+  {
+    id: 'sd-edgecache-1',
+    category: 'System Design',
+    question: 'How does stale-while-revalidate keep a CDN edge fast without serving data forever?',
+    answer: `The edge keeps each entry with two clocks: a **TTL** (fresh) and a longer **stale window**. Inside the TTL it answers from cache. Inside the stale window it still answers instantly from cache but starts **one** background refresh. Past the stale window it behaves like a miss.
+
+A bug I hit: a burst of stale hits each started its own refresh, so the origin saw a stampede right when the entry expired. The fix was a per-key "refreshing" set so only the first stale hit refreshes. With request coalescing for plain misses as well (50 concurrent requests produced one origin fetch in a test), a 1 000-request run over three edge processes reached an 89.9% hit ratio.
+
+**Not verified:** this is my own cache process, not a real CDN, so there is no geographic distribution or purge propagation.`,
+    tags: ['CDN', 'Cache', 'Stale-While-Revalidate', 'Request Coalescing'],
+  },
+  {
+    id: 'sd-edgecache-2',
+    category: 'System Design',
+    question: 'What is a cache stampede and how do you stop it?',
+    answer: `A stampede is many requests missing the same key at once and all going to the origin. The origin sees a spike exactly when it is least able to take it (the hot key just expired).
+
+Defences, cheapest first: **coalesce** concurrent misses so one request fetches and the others wait for its result; serve **stale** while one refresh runs; add **jitter** to TTLs so keys do not expire together. I tested coalescing by firing 50 concurrent requests at an empty cache and counting origin calls (one); if the origin fails, every waiter gets the error and it is not cached.`,
+    tags: ['Stampede', 'Coalescing', 'TTL Jitter'],
+  },
+  {
+    id: 'py-eventbus-1',
+    category: 'Python',
+    question: 'How do you let one event bus call both sync and async handlers safely?',
+    answer: `Decide per handler at registration time with inspect.iscoroutinefunction, not at publish time. Sync handlers are called directly; coroutine handlers are awaited (or gathered) when publishing from async code.
+
+Decisions that mattered in my version: a raising handler is logged and recorded in bus.errors while the rest still run (but CancelledError is never swallowed), handlers run by priority and then registration order, and coroutine handlers run concurrently (two 50 ms handlers finished in under 90 ms). 20 tests and 13 hand-made mutants.
+
+**Limit:** a sync publish from inside a running loop can only schedule coroutine handlers, not wait for them; and callable objects whose __call__ is async are not detected.`,
+    tags: ['Pub/Sub', 'asyncio', 'Decorators'],
+  },
+  {
+    id: 'py-eventbus-2',
+    category: 'Python',
+    question: 'Why use a decorator to register event handlers, and what are its pitfalls?',
+    answer: `A decorator keeps the subscription next to the function it belongs to, so reading the handler tells you what triggers it. The decorator must return the original function unchanged (or wrap it with functools.wraps) so tests can still call it directly.
+
+In my bus the decorator returns the original function, so handlers stay directly callable in tests. Pitfalls: registration happens at import time, so a handler in a module nobody imports never subscribes; a global bus makes tests leak into each other (give each test its own); and decorating a method registers the unbound function, not a bound instance.`,
+    tags: ['Decorators', 'Import Time', 'Testing'],
+  },
+  {
+    id: 'dsa-wordweave-1',
+    category: 'DSA',
+    question: 'Word Break: how do you go from brute force to an efficient solution?',
+    answer: `Brute force tries every prefix that is a word and recurses on the rest, which is exponential because the same suffix is solved many times. Memoise on the **start index** (O(n) states), or run a bottom-up table where dp[i] means the first i characters can be segmented.
+
+A bug that hung my tests: the inner loop sliced to the end of the string for every index. Bounding the inner loop by the **longest word length** fixed it. A Trie lets you stop extending a prefix as soon as it matches no word. Word Break II (all segmentations) needs the memo to store lists, and the output itself can be exponential. 81 tests, and 10 of 10 mutants were caught.`,
+    tags: ['Dynamic Programming', 'Trie', 'Memoization'],
+  },
+  {
+    id: 'dsa-wordweave-2',
+    category: 'DSA',
+    question: 'When is a Trie better than a hash set for the Word Break dictionary?',
+    answer: `A hash set answers "is this exact string a word" in O(length) after hashing, but you must test every prefix separately. A Trie walks one character at a time and **stops the moment no word has that prefix**, so scanning a start position costs at most the longest word. With a hash set you get the same bound only if you also cap by the longest word length.
+
+The Trie costs more memory per word and more code. I kept both and benchmarked: for a small dictionary the set plus a length cap was as fast and simpler.`,
+    tags: ['Trie', 'Hash Set', 'Trade-offs'],
+  },
+  {
+    id: 'sd-merkle-1',
+    category: 'System Design',
+    question: 'How does a Merkle tree make replica anti-entropy cheap?',
+    answer: `Each replica hashes its keys into buckets, then builds a tree of hashes over the buckets. Two replicas compare **root hashes**: equal means in sync, done. If different, compare children and descend only into the subtrees whose hashes differ, until they reach the differing buckets and exchange just those keys.
+
+My demo with 64 buckets did 588 hash comparisons to find the differences against 4 000 for comparing every key, and the gap grows with the data size. A mutation check (14 mutants) found one real gap: my test for ambiguous key concatenation used strings that JSON quotes already disambiguated, so I replaced it with {"a2":1} versus {"a":21}.`,
+    tags: ['Merkle Tree', 'Anti-Entropy', 'Replication'],
+  },
+  {
+    id: 'sd-merkle-2',
+    category: 'System Design',
+    question: 'Why length-prefix or canonicalise values before hashing them for sync?',
+    answer: `If you hash by simply concatenating key and value, different pairs can produce the same bytes (key "a2" with value 1 versus key "a" with value 21), so two replicas that really differ look identical and never repair. Canonical encoding (sorted keys, fixed separators, length prefixes) removes the ambiguity.
+
+I found this by mutation: deleting the length prefix survived my first test, which used pairs JSON happened to separate. After switching to the colliding pair the mutant died.`,
+    tags: ['Hashing', 'Canonicalisation', 'Testing'],
+  },
+  {
+    id: 'vue-localeforge-1',
+    category: 'Vue',
+    question: 'How do you implement pluralisation and lazy-loaded locales in a Vue i18n layer?',
+    answer: `Use Intl.PluralRules for the category (English has one and other; Hindi and many others differ) and store message variants per category rather than "if count is 1". Load each locale as a separate dynamic import so a user downloads only the language they use.
+
+I verified the lazy part with a real vite build: en and hi came out as separate chunks. 27 vitest tests and 16 mutants (all caught) cover fallback to the default locale, missing keys and plural rules.
+
+**Not verified:** only English and Hindi were tested, so languages with more than two plural categories (such as Arabic) are covered by the Intl API, not by my tests.`,
+    tags: ['i18n', 'Intl.PluralRules', 'Code Splitting'],
+  },
+  {
+    id: 'vue-localeforge-2',
+    category: 'Vue',
+    question: 'What should happen when a translation key is missing?',
+    answer: `Fall back through a chain (requested locale, then its base language, then the default), and as a last resort return the key itself so the gap is visible instead of blank. In development log each miss once so it is noticed.
+
+One bug class I tested for: using an object's constructor.name or prototype keys as message keys, so a key like "constructor" returned a function. Lookups must use own properties only.`,
+    tags: ['i18n', 'Fallback', 'Security'],
+  },
+  {
+    id: 'dsa-closestpair-1',
+    category: 'DSA',
+    question: 'How does divide and conquer find the closest pair of points in O(n log n)?',
+    answer: `Sort by x, split at the median, solve each half, and let d be the smaller of the two answers. Only points within d of the dividing line can form a closer cross pair. Sort that strip by y and compare each point with the next few (a point has at most a constant number of neighbours within d in the strip), so the merge is linear.
+
+My honest note: re-sorting the strip at every level makes my version O(n log² n); carrying a y-sorted list through the recursion gives true O(n log n). Measured: brute force took 27 s at n = 10 000 against 68 ms. 76 tests, 12 mutants caught.`,
+    tags: ['Divide and Conquer', 'Computational Geometry'],
+  },
+  {
+    id: 'dsa-closestpair-2',
+    category: 'DSA',
+    question: 'Which edge cases break a closest-pair implementation?',
+    answer: `Duplicate points (distance 0, which must be returned immediately), many points sharing an x coordinate (the median split must still make progress), all points collinear, exactly two or three points (use brute force as the base case), and the strip check using < versus <= on the distance. I compared against brute force on random and degenerate sets, and survivors in mutation testing pushed me to add duplicate-point and lookahead tests.`,
+    tags: ['Edge Cases', 'Testing'],
+  },
+  {
+    id: 'sd-zerodowntime-1',
+    category: 'System Design',
+    question: 'How do you change a database column with zero downtime?',
+    answer: `Use **expand, migrate, contract**. Expand: add the new column or table (nullable, no locks that block writes) and deploy code that writes both old and new. Migrate: backfill old rows in small batches. Contract: switch reads to the new column, then remove the old one in a later release.
+
+At every step old and new application versions must both work. I simulated it with three app instances sharing one SQLite database while worker threads kept writing and reading back through different versions: 0 failures across every phase (about 650 operations, a backfill of 19 962 rows in batches of 1 000), plus negative controls that do the unsafe single-step change and show it breaks. 19 tests, 13 mutants all detected.
+
+**Not verified:** Postgres or MySQL (lock modes, ALTER cost, replication lag), and any production-sized table.`,
+    tags: ['Migrations', 'Expand/Contract', 'Zero Downtime'],
+  },
+  {
+    id: 'sd-zerodowntime-2',
+    category: 'System Design',
+    question: 'Why backfill in batches with pauses instead of one UPDATE?',
+    answer: `One huge UPDATE holds locks and bloats the write-ahead log, so it blocks live traffic and can lag replicas. Small batches by primary-key range keep each transaction short, can be resumed after a crash, and can sleep between batches to protect latency.
+
+In my backfill the UPDATE is guarded by "full_name IS NULL" so it is idempotent and never overwrites a newer value; removing that guard makes the loop run forever, which my mutation runner reported as a hang. A weak test of mine ("it did not pause") also passed with the pause removed, so I replaced it with one that records the sleep calls.`,
+    tags: ['Backfill', 'Batching', 'Replication Lag'],
+  },
+  {
+    id: 'react-treeview-1',
+    category: 'React & Angular',
+    question: 'How do you render a 5 000-node tree in React without freezing?',
+    answer: `Flatten the visible nodes (respecting which folders are expanded) into one list and **virtualise** it: render only the rows in the scroll window plus a small overscan, inside a spacer that has the full height.
+
+Checked in real Chrome with puppeteer: 5 000 nodes produced 23 DOM rows, there were no gaps while scrolling, and clicking a folder did not move the list. 36 tests and 22 mutants (all caught).`,
+    tags: ['Virtualization', 'Performance', 'React'],
+  },
+  {
+    id: 'react-treeview-2',
+    category: 'React & Angular',
+    question: 'How should expand/collapse state be stored in a virtualised tree?',
+    answer: `Keep a set of expanded **ids**, not booleans on node objects, and derive the flat visible list from the tree plus that set. Then data changes do not lose expansion state, and the render function stays a pure function of props and state. A mutation that let a file id enter the expanded set was missed by my first tests, so I added a test for it.`,
+    tags: ['State', 'Derived Data'],
+  },
+  {
+    id: 'dsa-seatsolver-1',
+    category: 'DSA',
+    question: 'How does the bitmask N-Queens solver work and why is it fast?',
+    answer: `Three integers record the occupied columns and the two diagonals. For each row, the free squares are the bits not set in (cols | diag1 | diag2). Take the lowest set bit, place a queen, shift the diagonal masks by one, and recurse. No arrays are scanned, so each placement is a handful of integer operations.
+
+The counts match the known sequence (for example 92 for n = 8) in my tests, and 15 mutants were caught.`,
+    tags: ['Backtracking', 'Bitmask', 'N-Queens'],
+  },
+  {
+    id: 'dsa-seatsolver-2',
+    category: 'DSA',
+    question: 'How do you use symmetry to halve the N-Queens search?',
+    answer: `A solution and its mirror image across the vertical axis are both solutions, so you only place the first-row queen in the left half and double the result, handling the middle column separately when n is odd. Verify it by comparing against the unrestricted count.`,
+    tags: ['Symmetry', 'Pruning'],
+  },
+  {
+    id: 'sd-fanout-1',
+    category: 'System Design',
+    question: 'How does a BFF call several services without one slow service ruining the page?',
+    answer: `Call them **concurrently**, give each call its own **timeout**, and cap concurrency per downstream with a **bulkhead** (a semaphore), so one slow service cannot use every worker. Return partial results with a marker for the pieces that failed.
+
+Measured on my demo: concurrent median 315 ms against 533 ms sequential. 18 tests, 12 mutants all caught. I replaced a hack that read a semaphore's private value with a locked() check.`,
+    tags: ['BFF', 'Timeouts', 'Bulkhead', 'Fan-out'],
+  },
+  {
+    id: 'sd-fanout-2',
+    category: 'System Design',
+    question: 'Why set a timeout per downstream call rather than one for the whole request?',
+    answer: `One overall timeout cannot tell which dependency is slow and wastes the budget on whichever is first in line. Per-call timeouts let the fast calls succeed and the slow call degrade on its own, and they should add up to less than the caller's own deadline.`,
+    tags: ['Timeouts', 'Resilience'],
+  },
+  {
+    id: 'ang-ratestar-1',
+    category: 'React & Angular',
+    question: 'How do you build a form control in Angular with ControlValueAccessor?',
+    answer: `Provide the component as NG_VALUE_ACCESSOR and implement writeValue (model to view), registerOnChange and registerOnTouched (view to model), and setDisabledState. Also implement Validator when the control has its own rules (a rating of 0 may be invalid when required).
+
+I ran 24 Karma tests in real Chrome 158 and 21 mutants; the one survivor (clamping the displayed star count) was equivalent. A real gap the mutation run found: hovering while disabled must not change the preview.`,
+    tags: ['Angular', 'ControlValueAccessor', 'Forms'],
+  },
+  {
+    id: 'ang-ratestar-2',
+    category: 'React & Angular',
+    question: 'What accessibility does a star-rating control need?',
+    answer: `Expose it as a radio group (role radiogroup with radio children) or a slider, make it keyboard operable (arrow keys change the value, Home and End jump), show focus, give each option a label such as "3 of 5 stars", and do not rely on colour alone. Disabled and read-only states must be conveyed to assistive tech.`,
+    tags: ['Accessibility', 'ARIA'],
+  },
+  {
+    id: 'dsa-chainoptimizer-1',
+    category: 'DSA',
+    question: 'How does the matrix-chain DP find the cheapest multiplication order?',
+    answer: `Let cost[i][j] be the cheapest way to multiply matrices i through j. Try every split point k between them: cost[i][k] + cost[k+1][j] + (rows of i) × (shared dimension at k) × (columns of j), and take the minimum. Fill the table by increasing chain length. It is O(n³) time and O(n²) space, and recording the best k per cell lets you print the parenthesisation.
+
+I found the plan's example answer of 10,500 does not match its own dimensions; my checked value is 27,000. Knuth's optimisation does not apply to this problem (the quadrangle inequality does not hold), which I showed with a counterexample. 94 tests, 14 of 15 mutants caught, the other equivalent.`,
+    tags: ['Dynamic Programming', 'Interval DP', 'Matrix Chain'],
+  },
+  {
+    id: 'dsa-chainoptimizer-2',
+    category: 'DSA',
+    question: 'Why does the order of matrix multiplication matter if the result is the same?',
+    answer: `Multiplication is associative, so the result is identical, but the number of scalar multiplications differs hugely. For dimensions 10×100, 100×5 and 5×50, doing the first pair first costs 5 000 + 2 500 = 7 500 scalar multiplications, the other order costs 25 000 + 50 000 = 75 000. The DP finds the minimum without trying every parenthesisation (which grows as Catalan numbers).`,
+    tags: ['Matrix Chain', 'Cost Model'],
+  },
+  {
+    id: 'sd-cachewave-1',
+    category: 'System Design',
+    question: 'How do you invalidate local caches across instances with Redis Pub/Sub?',
+    answer: `On a write, update the source of truth, then PUBLISH an invalidation message (key plus a version stamp). Every instance subscribes and drops or updates its local entry, and ignores messages whose version is older than what it holds.
+
+Pub/Sub is at-most-once with no replay, so an instance that was disconnected misses messages. redis-py reconnects and resubscribes silently, so I detected it with register_connect_callback (a bound method, because it is held weakly) and cleared the local cache on reconnect. 25 tests, 18 mutants (1 equivalent survivor). Tested against my own MiniRedis, **not** real Redis.`,
+    tags: ['Redis', 'Pub/Sub', 'Cache Invalidation'],
+  },
+  {
+    id: 'sd-cachewave-2',
+    category: 'System Design',
+    question: 'Why add a TTL even when you have pub/sub invalidation?',
+    answer: `Pub/Sub can lose messages (a disconnect, a slow subscriber dropped, a bug). A TTL bounds how long any entry can stay wrong, so invalidation messages are an optimisation for freshness and the TTL is the safety net.`,
+    tags: ['TTL', 'Eventual Consistency'],
+  },
+  {
+    id: 'py-configforge-1',
+    category: 'Python',
+    question: 'How should layered configuration (defaults, file, env, CLI) be merged?',
+    answer: `Fix an explicit precedence (defaults, then file, then environment, then CLI) and let one merge function alone decide it; keep the sources dumb (they only read). Coerce types in one place, and validate the final result with errors that name the key, the layer and the value. In my version a secret such as the database password is **refused if it comes from the YAML file** (files get committed) and is hidden from repr. 61 tests and 17 mutants, all caught.
+
+**Not verified:** nested or list settings, and Windows environment-variable case rules.`,
+    tags: ['Configuration', 'Validation', '12-Factor'],
+  },
+  {
+    id: 'py-configforge-2',
+    category: 'Python',
+    question: 'Why validate configuration at startup instead of when a value is first used?',
+    answer: `A typo discovered an hour into a run, or only on a rarely used code path, is a production incident. Validating everything at startup fails fast with a full list of problems and keeps the rest of the code free of defensive parsing.`,
+    tags: ['Fail Fast', 'Validation'],
+  },
+  {
+    id: 'dsa-ipweaver-1',
+    category: 'DSA',
+    question: 'How do you generate all valid IPv4 addresses from a digit string?',
+    answer: `Backtrack: choose 1 to 3 digits for each of four parts, rejecting a part if it has a leading zero (unless it is exactly "0") or is greater than 255, and prune when the remaining digits cannot fill the remaining parts (between one and three per part). The search space is tiny (at most 3⁴ splits). 126 tests (boundary tables for 255/256, leading zeros, unicode digits, signs and spaces, random strings and an exhaustive check) and 16 mutants (3 equivalent survivors).`,
+    tags: ['Backtracking', 'Strings', 'Pruning'],
+  },
+  {
+    id: 'dsa-ipweaver-2',
+    category: 'DSA',
+    question: 'Why is IP validation full of off-by-one traps?',
+    answer: `Leading zeros ("01" is invalid but "0" is fine), values of exactly 255 versus 256, parts that are empty, strings with total length outside 4 to 12, and non-digit characters. Test each boundary on both sides rather than only a few happy paths.`,
+    tags: ['Edge Cases', 'Boundaries'],
+  },
+  {
+    id: 'sd-chatscale-1',
+    category: 'System Design',
+    question: 'How do you scale WebSocket chat across several servers?',
+    answer: `Each server keeps only its own sockets. When a message arrives it is delivered to local members of the room and published to a per-room channel (chat:room:name) on a shared bus; every server subscribed to that room delivers to its local members and skips messages tagged with its own origin id, so nothing is delivered twice.
+
+My version also has a per-connection token bucket, a connection cap, a send timeout that drops slow consumers, a bus timeout so a dead bus cannot stall senders, and bus-message validation. 19 tests with live uvicorn servers, 19 mutants (1 equivalent survivor). The bus was my MiniRedis, **not** real Redis, and I ran no Nginx or Compose.`,
+    tags: ['WebSocket', 'Redis Pub/Sub', 'Scaling'],
+  },
+  {
+    id: 'sd-chatscale-2',
+    category: 'System Design',
+    question: 'What guarantees does Pub/Sub give a chat system, and what does it not?',
+    answer: `At-most-once delivery, ordering only per publisher, no history and no replay. A client that reconnects, or a server that briefly loses the bus, misses messages in the gap. For durable history or guaranteed delivery you need a log (Redis Streams, Kafka) plus per-client offsets, and clients must be able to ask "what did I miss".`,
+    tags: ['Delivery Guarantees', 'Pub/Sub', 'Streams'],
+  },
+  {
+    id: 'vue-pixelgrid-1',
+    category: 'Vue',
+    question: 'How do you virtualise a grid in both directions in Vue?',
+    answer: `Keep a full-size spacer so the scrollbars are right, compute the visible row range and column range from scrollTop, scrollLeft and the cell size (plus overscan), and render only that rectangle with each cell positioned by transform. Throttle scroll handling to one state update per animation frame. Sticky headers sit outside the scrolled box and are shifted by the scroll offset.
+
+28 jsdom tests. **Not verified:** real-browser scroll smoothness; I did not measure frame rate and ran no mutation check for this project.`,
+    tags: ['Virtualization', 'requestAnimationFrame', 'Vue'],
+  },
+  {
+    id: 'vue-pixelgrid-2',
+    category: 'Vue',
+    question: 'Why use transform instead of top/left to position virtualised cells?',
+    answer: `Transforms are applied by the compositor and do not trigger layout, so moving many cells during scroll is cheaper than changing top and left, which force layout. It also keeps positioning independent of the container's layout.`,
+    tags: ['Performance', 'CSS'],
+  },
+  {
+    id: 'dsa-changemaker-1',
+    category: 'DSA',
+    question: 'What is the difference between coin change for minimum coins, combinations and permutations?',
+    answer: `Minimum coins: dp[a] = 1 + min(dp[a - c]). Number of **combinations** (order does not matter): loop coins on the outside and amounts on the inside, so each multiset is counted once. Number of **permutations** (order matters): loop amounts on the outside and coins on the inside. Swapping the two loops turns one problem into the other.
+
+103 tests and 16 mutants (15 caught, 1 equivalent). A plain recursion took 64 s at amount 35 with coins {1,2,5} while memoised and tabulated versions were instant.`,
+    tags: ['Dynamic Programming', 'Coin Change'],
+  },
+  {
+    id: 'dsa-changemaker-2',
+    category: 'DSA',
+    question: 'Why does greedy coin change fail for some coin systems?',
+    answer: `Greedy (always take the largest coin) is only optimal for canonical systems. With coins {1, 3, 4} and amount 6, greedy takes 4 + 1 + 1 (three coins) but 3 + 3 (two coins) is better. DP considers every coin at every amount, so it is correct for any system.`,
+    tags: ['Greedy', 'Counterexample'],
+  },
+  {
+    id: 'sd-dripshape-1',
+    category: 'System Design',
+    question: 'What is the difference between a leaky-bucket shaper and a token-bucket limiter?',
+    answer: `A token bucket allows bursts (up to the bucket size) and **rejects** the excess. A leaky-bucket shaper **queues** requests and releases them at a constant rate, so the output is smooth; it only rejects when the queue is full.
+
+My shaper uses virtual scheduling: each admitted request gets the next free time slot, so there is no background task and admission is O(1). In a test, a burst of 8 requests at 20 per second with a queue of 5 gave five 200 responses spread over at least 150 ms and three 429s with Retry-After. 13 tests and 11 mutants, all caught.
+
+**Not verified:** multiple workers (each would shape on its own) and clients whose timeout is shorter than the queue delay.`,
+    tags: ['Leaky Bucket', 'Traffic Shaping', 'Rate Limiting'],
+  },
+  {
+    id: 'sd-dripshape-2',
+    category: 'System Design',
+    question: 'Does an idle period let a leaky bucket send a bigger burst afterwards?',
+    answer: `No. That is the point of shaping: the next free slot is max(now, next_slot), so idle time banks no credit and a burst after silence is still spaced out. A token bucket is the opposite: idle time refills tokens and allows a burst. I tested this with a long idle gap followed by three requests, which came out 0, 0.1 and 0.2 seconds apart at 10 per second.`,
+    tags: ['Burst', 'Idle Credit'],
+  },
+  {
+    id: 'react-sortablekit-1',
+    category: 'React & Angular',
+    question: 'How do you make a drag-and-drop list accessible without a library?',
+    answer: `Offer a keyboard path that does everything the pointer does: Space lifts the focused item, ArrowUp and ArrowDown move it, Space drops it, Escape cancels, and a polite live region announces "Picked up B, position 2 of 4" and the new position at each step. Show a live preview but call onChange only on drop, so Escape really cancels.
+
+I modelled the drag as a small reducer (idle or dragging with from and over) and pure helpers for move and drop index, then tested pointer and keyboard flows. 37 tests; 22 mutants with 21 caught (the survivor is equivalent). jsdom has no layout, so pointer tests fake the row rectangles; I did **not** test on a real browser or touch device.`,
+    tags: ['Drag and Drop', 'Accessibility', 'React'],
+  },
+  {
+    id: 'react-sortablekit-2',
+    category: 'React & Angular',
+    question: 'How do you decide where a dragged item lands?',
+    answer: `Compare the pointer Y with the vertical midpoints of the **other** rows (excluding the dragged one) and count how many midpoints the pointer is below; that count is the target index. Including the dragged row's own midpoint makes the item jump when you hover over its old position, which one of my tests now catches.`,
+    tags: ['Algorithms', 'UI'],
+  },
+  {
+    id: 'dsa-guesscount-1',
+    category: 'DSA',
+    question: 'How does HyperLogLog count distinct items in a few kilobytes?',
+    answer: `Hash each item to 64 bits. The first p bits choose one of m = 2^p registers; in the remaining bits, record the position of the first 1-bit. A register that has seen a rank of r suggests about 2^r items landed in it, and the harmonic mean over registers (with a bias constant) gives the estimate. Small counts use linear counting instead. Standard error is about 1.04 divided by the square root of m.
+
+Measured with p = 12 (4 096 registers): 1 000 000 distinct ids estimated within 1.08%, against about 85 MB for an exact Python set. 27 tests, 19 mutants with 18 caught (the survivor is equivalent in practice). I used the basic algorithm, not HyperLogLog++ with bias tables.`,
+    tags: ['HyperLogLog', 'Probabilistic Data Structures', 'Cardinality'],
+  },
+  {
+    id: 'dsa-guesscount-2',
+    category: 'DSA',
+    question: 'Why can HyperLogLog sketches be merged, and why does that matter?',
+    answer: `Because each register stores a maximum, the union of two streams is the per-register max of their sketches. So you can count per shard or per day and combine the results without re-reading the data, and merging is commutative, idempotent and loses no accuracy compared with sketching the union directly. My tests assert that merging equals the sketch of the union exactly.`,
+    tags: ['Mergeable Sketches', 'Distributed Counting'],
+  },
+  {
+    id: 'sd-pagerunner-1',
+    category: 'System Design',
+    question: 'Why is keyset (cursor) pagination faster and more correct than OFFSET?',
+    answer: `OFFSET makes the database walk and discard all the skipped rows, so deep pages get slower, and rows inserted while paging shift everything so items repeat or vanish. Keyset pagination remembers the last row's sort key and asks for rows after it with WHERE (created_at, id) < (?, ?), which an index answers directly.
+
+On 500 000 SQLite rows, the page at offset 499 000 took 22 ms with OFFSET and 0.18 ms with the keyset query, and the page at offset 0 was the same for both. The sort key must be unique, so I use (created_at, id) with id as the tie-breaker. 23 tests, 17 mutants (1 equivalent survivor). SQLite only; I did not test Postgres plans.`,
+    tags: ['Pagination', 'Keyset', 'SQL Indexes'],
+  },
+  {
+    id: 'sd-pagerunner-2',
+    category: 'System Design',
+    question: 'How do you keep an opaque pagination cursor safe?',
+    answer: `Treat it as untrusted input: decode, check that it is exactly two integers (rejecting bools and strings), return 400 on anything else, and only ever pass the values as bound parameters, never into the SQL text. Clamp the page size. A cursor is not signed in my version, so a client can forge a position; that is fine for a public list but not for per-user data, where you would sign it.`,
+    tags: ['Security', 'Input Validation', 'Cursor'],
+  },
+  {
+    id: 'dsa-gridsum-1',
+    category: 'DSA',
+    question: 'How does a 2D Fenwick tree support point updates and rectangle sums?',
+    answer: `A 1D Fenwick tree stores partial sums over ranges whose size is the lowest set bit of the index; a 2D one nests that in both dimensions. Update adds a delta at (r, c) and walks both indices upward with i += i & -i; the prefix query walks downward with i -= i & -i. A rectangle sum is inclusion-exclusion over four prefix sums. Both operations are O(log R · log C).
+
+Measured on 500×500 with 2 000 mixed operations: 33 ms against about 3 s for a naive scan (roughly 91×), with identical answers. 25 tests against a naive oracle; I ran no mutation check on this one.`,
+    tags: ['Fenwick Tree', 'Binary Indexed Tree', '2D Queries'],
+  },
+  {
+    id: 'dsa-gridsum-2',
+    category: 'DSA',
+    question: 'When would you choose a 2D prefix-sum table over a Fenwick tree?',
+    answer: `If the grid never changes: a prefix table answers any rectangle in O(1) after an O(R·C) build. If cells change, every update would force rebuilding a quarter of the table on average, so a Fenwick tree (logarithmic update and query) wins. I did not benchmark the prefix table; this is the complexity argument only.`,
+    tags: ['Prefix Sums', 'Trade-offs'],
+  },
+  {
+    id: 'dsa-arbitrage-1',
+    category: 'DSA',
+    question: 'How do you detect currency arbitrage with Bellman-Ford?',
+    answer: `A cycle of exchange rates is profitable when the product of rates is greater than 1. Take weights of -log(rate): the product becomes a sum, and "greater than 1" becomes "negative total", so arbitrage is a **negative cycle**. Start every node at distance 0 (a virtual source) so cycles in any component are found; if a relaxation still happens in the n-th pass, a negative cycle exists, and walking predecessors n steps lands inside it so you can extract it and check its profit.
+
+Tests compared against an exhaustive cycle search on 60 random graphs, and the tests found a real bug (an empty rate table crashed). An epsilon of 1e-12 stops float noise on break-even loops counting as profit. This finds paper arbitrage only; fees and spreads are ignored.`,
+    tags: ['Bellman-Ford', 'Negative Cycle', 'Graphs'],
+  },
+  {
+    id: 'dsa-arbitrage-2',
+    category: 'DSA',
+    question: 'Why take logarithms of the exchange rates?',
+    answer: `Shortest-path algorithms add edge weights but exchange rates multiply. Since log(a·b) = log a + log b, using -log(rate) turns a product into a sum and flips the direction, so a profitable loop (product above 1) has a negative sum. Rates must be positive and finite, otherwise the logarithm is undefined, which my code rejects with a clear error.`,
+    tags: ['Logarithms', 'Graph Weights'],
+  },
+  {
+    id: 'dsa-hullfinder-1',
+    category: 'DSA',
+    question: 'How does Graham scan (monotone chain) build a convex hull?',
+    answer: `Sort the points, then sweep once left to right building the lower hull and once right to left building the upper hull. For each new point, while the last two hull points and the new point do not make a strict left turn (cross product <= 0), pop the last point. Concatenate both halves. Sorting dominates, so it is O(n log n).
+
+Using <= 0 drops collinear points on edges. 95 tests, including 80 random point sets on a small grid (lots of duplicates and collinear points) against an O(n³) brute force, and a 52 000-point run. 12 mutants; the 3 survivors are equivalent. **Not verified:** near-collinear floating-point input, where the cross product can round the wrong way.`,
+    tags: ['Convex Hull', 'Graham Scan', 'Cross Product'],
+  },
+  {
+    id: 'dsa-hullfinder-2',
+    category: 'DSA',
+    question: 'What does the sign of the cross product tell you?',
+    answer: `For points o, a, b, cross(o, a, b) = (a-o) × (b-o). Positive means b is to the left of the directed line o→a (a counter-clockwise turn), negative means right (clockwise), zero means collinear. The hull algorithm only needs this sign, which also avoids angles, square roots and division.`,
+    tags: ['Geometry', 'Orientation Test'],
+  },
+  {
+    id: 'dsa-flightpath-1',
+    category: 'DSA',
+    question: 'Why does plain greedy DFS fail on Reconstruct Itinerary, and how does Hierholzer fix it?',
+    answer: `The problem is an Eulerian path: use every edge exactly once. Greedy "always take the smallest destination" can walk into a dead end while other tickets are unused (JFK→KUL, JFK→NRT, NRT→JFK: greedy goes to KUL and strands the rest). Hierholzer's algorithm consumes edges as it goes and appends a node to the result only **when it has no edges left, on the way back**. After reversing, dead ends land at the end of the route.
+
+My version is iterative (a 20 000-leg chain works), uses a min-heap per airport for lexicographic order, and checks the degree conditions plus the final length. 131 tests including 120 random ticket sets against an exhaustive backtracking oracle.`,
+    tags: ['Hierholzer', 'Eulerian Path', 'Graphs'],
+  },
+  {
+    id: 'dsa-flightpath-2',
+    category: 'DSA',
+    question: 'How do you check that an Eulerian path exists before searching?',
+    answer: `For a directed graph: either every node has in-degree equal to out-degree (a circuit exists), or exactly one node has out-degree one more than in-degree (the start) and exactly one has in-degree one more (the end). The edges must also all be reachable from the start, which degrees alone do not prove, so I verify the final route length equals tickets plus one.`,
+    tags: ['Degree Conditions', 'Connectivity'],
+  },
+  {
+    id: 'dsa-rooftop-1',
+    category: 'DSA',
+    question: 'How do you solve Trapping Rain Water II on a 2D grid?',
+    answer: `Water at a cell is limited by the lowest wall on the best escape path to the border, so work **inward from the border**. Put all border cells in a min-heap by height. Repeatedly pop the lowest; for each unvisited neighbour, trapped water is max(0, popped height - neighbour height), and push the neighbour with height max(popped, neighbour). Processing lowest first guarantees a cell's level is final when it is assigned. O(R·C·log(R·C)).
+
+I checked it against an independent fixpoint relaxation on 150 random grids plus the known examples (4 and 10). 164 tests; 9 mutants with 8 caught, the survivor equivalent.`,
+    tags: ['Heap', 'Grid', 'Trapping Rain Water'],
+  },
+  {
+    id: 'dsa-rooftop-2',
+    category: 'DSA',
+    question: 'Why does the 1D two-pointer trick not extend to 2D?',
+    answer: `In 1D water can only leak left or right, so the smaller of the two side maxima decides the level. In 2D it can leak through any path to the border, and the limiting height is the lowest point on the best such path, which is not captured by looking in two directions. Expanding from the border with a heap computes exactly that bottleneck.`,
+    tags: ['Two Pointers', 'Generalisation'],
+  },
+  {
+    id: 'dsa-stackmax-1',
+    category: 'DSA',
+    question: 'What is the difference between 0/1 and unbounded knapsack in code?',
+    answer: `In the recursion, taking an item **stays on the same index** for unbounded (reusable) and moves to the next index for 0/1. In the 1D table, unbounded iterates the budget **ascending** so dp[b - cost] may already include the same item, and 0/1 iterates **descending** so it cannot. My tests show the same items giving 15 versus 3 for a reusable versus single item, and a mutation that flipped the loop direction was caught.
+
+Benchmark with 14 instance types: budget 50 took 157 ms brute force, 0.3 ms memoised and 0.1 ms tabulated. With only a few item types the brute force is not very slow, so the benchmark needed many types. 136 tests, 15 mutants (2 equivalent survivors).`,
+    tags: ['Knapsack', 'Dynamic Programming', 'Loop Order'],
+  },
+  {
+    id: 'dsa-stackmax-2',
+    category: 'DSA',
+    question: 'How do you recover which items were chosen, not just the maximum?',
+    answer: `Store alongside dp[b] the item that was added last to reach it (or -1 for "no better than dp[b-1]"). Walk backwards from the budget: add one of the stored item, subtract its cost, and repeat. I assert that the reconstructed counts cost at most the budget and add up to exactly the reported best.`,
+    tags: ['Reconstruction', 'Backtracking Pointers'],
+  },
+  {
+    id: 'dsa-globmatch-1',
+    category: 'DSA',
+    question: 'Walk through the DP for wildcard matching.',
+    answer: `dp[i][j] means the first i characters of the string match the first j characters of the pattern. dp[0][0] is true; dp[0][j] is true only if the pattern prefix is all stars (a star can match nothing). For a star, dp[i][j] = dp[i][j-1] (star matches nothing) or dp[i-1][j] (star swallows one more character and stays). Otherwise dp[i][j] = dp[i-1][j-1] and the characters match (or the pattern has ?).
+
+I wrote four versions (recursive, memoised, table, rolling row for O(pattern) space) and compared all of them with fnmatch on 200 random inputs. At n = 22 on a never-matching input the plain recursion took 2.4 s against 0.17 ms for the table. 315 tests, 17 mutants all caught. No character classes or escaping.`,
+    tags: ['Dynamic Programming', 'Wildcard Matching', 'Memoization'],
+  },
+  {
+    id: 'dsa-globmatch-2',
+    category: 'DSA',
+    question: 'How is wildcard matching different from regex matching with *?',
+    answer: `In wildcard (glob) matching a star matches **any sequence** on its own. In regular expressions a star means "zero or more of the preceding element", so it is tied to what comes before it, and the recurrence has to look at the previous pattern character. The table has the same shape but the transitions differ.`,
+    tags: ['Regex', 'Glob'],
+  },
+  {
+    id: 'dsa-alienscript-1',
+    category: 'DSA',
+    question: 'How do you derive letter order from a sorted list of alien words?',
+    answer: `Compare only **adjacent** words (sortedness is transitive), and for each pair take the **first differing letter** x before y as an edge x→y. Nothing after the first difference carries information. Then run a topological sort (Kahn's algorithm). If the output has fewer letters than exist, there is a cycle and no valid alphabet.
+
+Two traps: "abc" appearing before "ab" is impossible and is not a cycle in the graph, so it needs its own check; and letters that appear in no constraint must still be output. 193 tests, including 120 random hidden alphabets and 60 random lists checked against exhaustive permutation search. 13 mutants, all caught.`,
+    tags: ['Topological Sort', 'Kahn', 'Graph Construction'],
+  },
+  {
+    id: 'dsa-alienscript-2',
+    category: 'DSA',
+    question: 'What happens when several valid alphabets exist?',
+    answer: `Any topological order is valid, so the algorithm returns one of them. I break ties alphabetically among letters that become ready at the same time so the answer is deterministic and testable; a test where one letter frees two others checks it. Enumerating all valid orders needs backtracking over the ready set.`,
+    tags: ['Determinism', 'Topological Order'],
+  },
+  {
+    id: 'dsa-conflictmap-1',
+    category: 'DSA',
+    question: 'How do you check whether a graph is bipartite?',
+    answer: `Two-colour it: colour a start node 0, give every neighbour the opposite colour using BFS or DFS, and fail the moment a neighbour already has the **same** colour as the current node (that proves an odd cycle). Repeat from every unvisited node, otherwise a bad component after a good one is missed. A self-loop is never bipartite.
+
+I implemented BFS, iterative DFS and a Union-Find version where union(u, opposite(v)) records "u and v differ" and a node ending up in the same set as its own opposite is a contradiction. All three agree with exhaustive 2-colouring on 150 random graphs; a 50 000-node path works without recursion. 161 tests, 15 mutants (3 equivalent survivors).`,
+    tags: ['Bipartite', 'Graph Coloring', 'Union-Find'],
+  },
+  {
+    id: 'dsa-conflictmap-2',
+    category: 'DSA',
+    question: 'What is the relationship between bipartite graphs and odd cycles?',
+    answer: `A graph is bipartite if and only if it contains no odd-length cycle. Colouring fails exactly when it forces two adjacent nodes onto the same colour, which happens around an odd cycle. A triangle fails, a square does not.`,
+    tags: ['Odd Cycle', 'Graph Theory'],
+  },
+  {
+    id: 'dsa-rotatefind-1',
+    category: 'DSA',
+    question: 'How do you binary-search a rotated sorted array?',
+    answer: `At each step at least one half is sorted. If a[lo] <= a[mid], the left half is sorted: if the target lies in [a[lo], a[mid]) go left, otherwise right. Otherwise the right half is sorted, and the same check applies on (a[mid], a[hi]]. That keeps O(log n) for unique values (a read counter showed fewer than 100 reads for 100 000 elements).
+
+With duplicates, a[lo] == a[mid] == a[hi] hides which half is sorted, so you can only shrink both ends by one, and the worst case degrades to O(n); my test made that visible with more than 5 000 reads on an array that is all 1s with a single 0. 379 tests; 17 mutants with 14 caught, the rest equivalent.`,
+    tags: ['Binary Search', 'Rotated Array', 'Duplicates'],
+  },
+  {
+    id: 'dsa-rotatefind-2',
+    category: 'DSA',
+    question: 'Where does a rotated sorted array show up in real systems?',
+    answer: `In a fixed-size circular buffer (a wrapped log file or ring buffer) once it has overwritten its oldest entries: the storage order is the write order, which is a rotated sorted array by timestamp. I built a small ring-buffer finder that binary-searches it in place without copying, and a test that checks the non-decreasing guard uses the newest entry, not the last slot.`,
+    tags: ['Ring Buffer', 'Logs'],
+  },
+  {
+    id: 'dsa-criticalpath-1',
+    category: 'DSA',
+    question: 'How does the Critical Path Method find which tasks cannot slip?',
+    answer: `Topologically sort the tasks. **Forward pass**: earliest start = latest earliest-finish among dependencies; earliest finish = start + duration; the project length is the largest earliest finish. **Backward pass** in reverse order: latest finish = smallest latest-start among dependents (or the project length), latest start = finish - duration. Slack = latest start - earliest start, and zero-slack tasks form the critical path. It is longest path in a DAG, O(V+E).
+
+In a diamond A→(B 5, C 1)→D, B is critical and C has 4 units of slack. 164 tests including 150 random DAGs checked against an exhaustive longest-path oracle; 20 mutants, 19 caught. A cycle is reported with the names of the tasks stuck.`,
+    tags: ['CPM', 'Longest Path', 'Topological Sort'],
+  },
+  {
+    id: 'dsa-criticalpath-2',
+    category: 'DSA',
+    question: 'Why does Dijkstra not solve longest path in a DAG, and what does?',
+    answer: `Dijkstra greedily finalises the nearest node and relies on non-negative weights; maximising breaks that argument (negating weights creates negative edges). In a DAG there is no cycle to worry about, so dynamic programming in topological order is correct and linear: each node's best value is computed after all its predecessors.`,
+    tags: ['DAG', 'Dynamic Programming'],
+  },
+  {
+    id: 'dsa-treejump-1',
+    category: 'DSA',
+    question: 'How does binary lifting answer k-th ancestor and LCA queries?',
+    answer: `Precompute up[j][v], the 2^j-th ancestor of v, using up[j][v] = up[j-1][up[j-1][v]] (O(N log N)). The k-th ancestor is found by jumping once for each set bit of k. For the LCA, first lift the deeper node to the other's depth, then for j from high to low jump both nodes whenever their 2^j-th ancestors differ; the answer is the parent of where they end.
+
+73 tests including an exhaustive all-pairs check and 60 random trees against naive walks; on a 100 000-node chain, 2 000 LCA queries were faster per query than the naive walk. 18 mutants, 17 caught. The constructor rejects zero or several roots and cycles.`,
+    tags: ['Binary Lifting', 'LCA', 'Trees'],
+  },
+  {
+    id: 'dsa-treejump-2',
+    category: 'DSA',
+    question: 'When would you use Euler tour plus RMQ instead of binary lifting for LCA?',
+    answer: `When you need O(1) per query after O(N log N) preprocessing and can afford the extra structure. Binary lifting is O(log N) per query but is simpler and gives k-th ancestor and distance almost for free. I only implemented binary lifting, so this is the standard trade-off, not something I measured.`,
+    tags: ['Euler Tour', 'RMQ', 'Trade-offs'],
+  },
+  {
+    id: 'dsa-orgdepth-1',
+    category: 'DSA',
+    question: 'How do tree diameter and maximum path sum share one DFS pattern?',
+    answer: `Both are post-order: each node **returns one thing to its parent** (its height, or its best downward gain) and **updates a separate global answer** using its two best children (height1 + height2 + 1 for diameter; score + best1 + best2 for path sum, where a branch with non-positive gain is dropped). The path need not pass through the root.
+
+A mistake I made and fixed: storing a path list at every node made the first version O(n²) on a 50 000-node chain and the test timed out. Keeping only a height and a best-child pointer and rebuilding the path once at the end is O(n). 161 tests including 150 random trees against O(n²) brute-force oracles; 15 mutants, 14 caught.`,
+    tags: ['Tree DP', 'Post-order DFS', 'Max Path Sum'],
+  },
+  {
+    id: 'dsa-orgdepth-2',
+    category: 'DSA',
+    question: 'Why use max(0, child gain) in Binary Tree Maximum Path Sum?',
+    answer: `A branch whose best downward path is negative can only reduce the total, so you simply do not extend into it. The node itself can still be negative and bridge two branches, but a path is a single non-empty chain, so if every value is negative the answer is the largest single node, which my tests check.`,
+    tags: ['Greedy Choice', 'Negative Values'],
+  },
+  {
+    id: 'dsa-mo-1',
+    category: 'DSA',
+    question: 'How does Mo\'s algorithm answer many range queries quickly?',
+    answer: `All queries are known in advance (offline). Sort them by (l divided by the block size, r), with r alternating ascending and descending between blocks, and move a single sliding window one step at a time, with O(1) add and remove that keep the answer up to date. Left moves are bounded per block and right moves sweep each block once.
+
+For "most frequent value" the maximum frequency must be able to **drop** when an element is removed, so I keep counts of counts. On 20 000 elements and 5 000 queries, pointer moves were under a tenth of the naive scan steps, and the odd/even trick reduced them further. 136 tests with 120 random cases against brute force; 19 mutants, 17 caught. Note the final mode lookup scans the distinct values per query.`,
+    tags: ["Mo's Algorithm", 'Sqrt Decomposition', 'Offline Queries'],
+  },
+  {
+    id: 'dsa-mo-2',
+    category: 'DSA',
+    question: 'When would you not use Mo\'s algorithm?',
+    answer: `When queries arrive one at a time and must be answered immediately, when the array changes between queries (a harder variant with updates exists), or when a segment tree or Fenwick tree already answers the query in O(log n). Mo's helps with aggregates that are easy to add and remove one element at a time but hard to merge across tree nodes, such as the mode.`,
+    tags: ['Offline vs Online', 'Segment Tree'],
+  },
+  {
+    id: 'dsa-textscan-1',
+    category: 'DSA',
+    question: 'How does Boyer-Moore skip text instead of checking every position?',
+    answer: `Compare the pattern against the text **right to left**. On a mismatch, look up the offending text character's last occurrence in the pattern (precomputed table) and shift so they line up; if that character is not in the pattern, shift by the whole pattern length; always shift at least 1. That is the bad-character rule.
+
+Measured on 1.5 million characters: 0.12 to 0.21 character comparisons per text character, and 70 to 114 ms against about 180 ms for a naive scan. With only the bad-character rule the worst case is still O(n·m) (my test shows it on a near-repetitive input); the good-suffix rule is not implemented. 215 tests including 200 random inputs against naive search; 16 mutants, 15 caught.`,
+    tags: ['Boyer-Moore', 'String Search', 'Bad Character Rule'],
+  },
+  {
+    id: 'dsa-textscan-2',
+    category: 'DSA',
+    question: 'What bug do people hit in the Boyer-Moore shift calculation?',
+    answer: `If the mismatching text character occurs in the pattern to the **right** of the mismatch position, j - last[c] is zero or negative, which would make you shift backwards or loop forever. Take max(1, j - last[c]). A test of mine uses the pattern "aba" over text containing b where this happens, and a mutation that removed the max was caught.`,
+    tags: ['Edge Cases', 'Off-by-one'],
+  },
 ];
 
 // ─── Category config ──────────────────────────────────────────────────────────
