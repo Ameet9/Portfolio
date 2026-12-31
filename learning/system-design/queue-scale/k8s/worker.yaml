@@ -1,0 +1,41 @@
+# UNVERIFIED: not applied to any cluster (no Minikube/kubectl available when this was written).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: worker, labels: { app: worker } }
+spec:
+  replicas: 1                                  # the autoscaler owns this field after the first scale
+  selector: { matchLabels: { app: worker } }
+  template:
+    metadata: { labels: { app: worker } }
+    spec:
+      terminationGracePeriodSeconds: 30        # worker.py finishes its current job on SIGTERM
+      containers:
+        - name: worker
+          image: queuescale-worker:0.1.0       # build from a Dockerfile of your own; never :latest in production
+          env:
+            - { name: REDIS_URL, value: "redis://redis:6379/0" }
+            - { name: WORK_SECONDS, value: "0.5" }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+---
+# The controller needs permission to scale ONLY this deployment, nothing else (least privilege).
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: queuescale }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: queuescale-scaler }
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    resourceNames: ["worker"]
+    verbs: ["get", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: queuescale-scaler }
+subjects: [{ kind: ServiceAccount, name: queuescale }]
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: queuescale-scaler }
