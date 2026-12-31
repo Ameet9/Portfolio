@@ -2,7 +2,7 @@
 
 A small Redis-compatible server speaking **RESP2** over TCP, on asyncio. Real Redis clients (`redis-py`) can talk to it.
 
-Commands: `PING ECHO GET SET(EX|PX|NX|XX) DEL EXISTS EXPIRE PEXPIRE TTL PTTL PERSIST INCR DECR INCRBY KEYS DBSIZE FLUSHALL QUIT`.
+Commands: `PING ECHO GET SET(EX|PX|NX|XX) DEL EXISTS EXPIRE PEXPIRE TTL PTTL PERSIST INCR DECR INCRBY DECRBY KEYS DBSIZE FLUSHALL QUIT`.
 `SET key value NX EX 8` works, so this is enough to run the CronLock-style distributed-lock pattern against it.
 **Pub/Sub** (added for CacheWave and ChatScale): `SUBSCRIBE`, `UNSUBSCRIBE`, `PUBLISH` (no `PSUBSCRIBE`/patterns). RESP2 semantics: a subscribed connection may only run (UN)SUBSCRIBE/PING/QUIT; delivery is fire-and-forget (no replay), like Redis; a subscriber whose unsent backlog exceeds `MAX_SUBSCRIBER_BACKLOG` (1 MB) is disconnected (`dropped_subscribers` counter) instead of buffering forever.
 

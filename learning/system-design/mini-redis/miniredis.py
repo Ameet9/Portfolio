@@ -272,6 +272,7 @@ class Store:
     def cmd_incr(self, a): self._need(a, 1, 1); return self._incr(a[0], 1)
     def cmd_decr(self, a): self._need(a, 1, 1); return self._incr(a[0], -1)
     def cmd_incrby(self, a): self._need(a, 2, 2); return self._incr(a[0], self._int(a[1]))
+    def cmd_decrby(self, a): self._need(a, 2, 2); return self._incr(a[0], -self._int(a[1]))  # redis-py's decr() sends DECRBY key 1
 
     # NOT a Lua interpreter. Real Redis lock libraries release with ONE script (compare the stored token, delete only if it
     # matches, atomically). That exact script is recognised by its text and executed natively; anything else is refused.

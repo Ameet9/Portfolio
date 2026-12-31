@@ -563,3 +563,14 @@ def test_official_client_pubsub_roundtrip():
         p.unsubscribe("room:1"); p.close()
         assert r.publish("room:1", "gone") == 0
         r.close()
+
+
+def test_decrby_subtracts_validates_and_creates_missing_keys():
+    s, _ = mk()
+    assert run(s, b"DECRBY", b"n", b"5") == b":-5\r\n"  # missing key starts from 0
+    assert run(s, b"DECRBY", b"n", b"-7") == b":2\r\n"                          # a negative decrement adds
+    assert run(s, b"INCRBY", b"n", b"10") == b":12\r\n"
+    assert run(s, b"DECRBY", b"n", b"x").startswith(b"-ERR value is not an integer")
+    assert run(s, b"DECRBY", b"n").startswith(b"-ERR wrong number of arguments")
+    run(s, b"SET", b"big", str(-(2 ** 63)).encode())
+    assert run(s, b"DECRBY", b"big", b"1").startswith(b"-ERR increment or decrement would overflow")
