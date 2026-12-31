@@ -1,0 +1,6 @@
+body { font-family: system-ui, sans-serif; margin: 1.5rem }
+.row { white-space: nowrap; cursor: pointer; line-height: 24px; box-sizing: border-box; user-select: none }
+.row:hover { background: #eef }
+.row.active { background: #cde }
+[role='tree'] { border: 1px solid #aaa; width: 28rem; margin-top: .5rem }
+.plain { height: 400px; overflow: auto; border: 1px solid #aaa; width: 28rem; margin-top: .5rem }
