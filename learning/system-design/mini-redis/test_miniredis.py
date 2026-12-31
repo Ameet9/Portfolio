@@ -441,3 +441,125 @@ def test_official_client_distributed_lock_pattern_works():
         assert r.set("cronlock:report", "replica-2", nx=True, ex=8) is None
         assert r.get("cronlock:report") == b"replica-1"
         r.close()
+
+
+# ------------------------------------------------------------------ pub/sub
+def _conn(srv):
+    return socket.create_connection(("127.0.0.1", srv.port))
+
+
+def _sub_ack(ch, n):
+    return b"*3\r\n$9\r\nsubscribe\r\n$%d\r\n%s\r\n:%d\r\n" % (len(ch), ch, n)
+
+
+def _msg(ch, payload):
+    return b"*3\r\n$7\r\nmessage\r\n$%d\r\n%s\r\n$%d\r\n%s\r\n" % (len(ch), ch, len(payload), payload)
+
+
+def test_pubsub_subscribe_ack_publish_count_and_delivery():
+    with Running() as srv:
+        sub, pub = _conn(srv), _conn(srv)
+        sub.sendall(cmd(b"SUBSCRIBE", b"news"))
+        assert recv_until(sub, len(_sub_ack(b"news", 1))) == _sub_ack(b"news", 1)
+        pub.sendall(cmd(b"PUBLISH", b"news", b"hello"))
+        assert recv_until(pub, 4) == b":1\r\n"
+        assert recv_until(sub, len(_msg(b"news", b"hello"))) == _msg(b"news", b"hello")
+        pub.sendall(cmd(b"PUBLISH", b"other", b"x")); assert recv_until(pub, 4) == b":0\r\n"     # nobody listening
+        sub.close(); pub.close()
+
+
+def test_pubsub_fanout_to_many_subscribers_and_binary_safe_payload():
+    with Running() as srv:
+        subs = [_conn(srv) for _ in range(5)]
+        for s in subs:
+            s.sendall(cmd(b"SUBSCRIBE", b"c")); recv_until(s, len(_sub_ack(b"c", 1)))
+        pub = _conn(srv); payload = b"a\r\nb\x00\xff"
+        pub.sendall(cmd(b"PUBLISH", b"c", payload)); assert recv_until(pub, 4) == b":5\r\n"
+        for s in subs:
+            assert recv_until(s, len(_msg(b"c", payload))) == _msg(b"c", payload)
+        for s in subs + [pub]: s.close()
+
+
+def test_pubsub_messages_arrive_in_publish_order():
+    with Running() as srv:
+        sub, pub = _conn(srv), _conn(srv)
+        sub.sendall(cmd(b"SUBSCRIBE", b"c")); recv_until(sub, len(_sub_ack(b"c", 1)))
+        pub.sendall(b"".join(cmd(b"PUBLISH", b"c", b"m%d" % i) for i in range(50)))
+        want = b"".join(_msg(b"c", b"m%d" % i) for i in range(50))
+        assert recv_until(sub, len(want)) == want
+        sub.close(); pub.close()
+
+
+def test_pubsub_multi_channel_subscribe_counts_and_unsubscribe():
+    with Running() as srv:
+        sub, pub = _conn(srv), _conn(srv)
+        sub.sendall(cmd(b"SUBSCRIBE", b"a", b"b"))
+        assert recv_until(sub, len(_sub_ack(b"a", 1) + _sub_ack(b"b", 2))) == _sub_ack(b"a", 1) + _sub_ack(b"b", 2)
+        sub.sendall(cmd(b"UNSUBSCRIBE", b"a"))
+        un = b"*3\r\n$11\r\nunsubscribe\r\n$1\r\na\r\n:1\r\n"
+        assert recv_until(sub, len(un)) == un                  # count drops to 1 (still on b)
+        pub.sendall(cmd(b"PUBLISH", b"a", b"x")); assert recv_until(pub, 4) == b":0\r\n"
+        pub.sendall(cmd(b"PUBLISH", b"b", b"y")); assert recv_until(pub, 4) == b":1\r\n"
+        assert recv_until(sub, len(_msg(b"b", b"y"))) == _msg(b"b", b"y")
+        sub.close(); pub.close()
+
+
+def test_pubsub_subscribed_connection_is_restricted_like_resp2():
+    with Running() as srv:
+        s = _conn(srv)
+        s.sendall(cmd(b"SUBSCRIBE", b"c")); recv_until(s, len(_sub_ack(b"c", 1)))
+        s.sendall(cmd(b"GET", b"k")); r = recv_until(s, 20)
+        assert r.startswith(b"-ERR Can't execute 'get'")
+        s.sendall(cmd(b"PUBLISH", b"c", b"x")); assert recv_until(s, 20).startswith(b"-ERR Can't execute 'publish'")
+        s.sendall(cmd(b"PING")); assert recv_until(s, len(b"*2\r\n$4\r\npong\r\n$0\r\n\r\n")) == b"*2\r\n$4\r\npong\r\n$0\r\n\r\n"
+        s.close()
+
+
+def test_pubsub_disconnect_cleans_registry_and_publish_counts_only_live_subscribers():
+    with Running() as srv:
+        s, pub = _conn(srv), _conn(srv)
+        s.sendall(cmd(b"SUBSCRIBE", b"c")); recv_until(s, len(_sub_ack(b"c", 1)))
+        assert b"c" in srv.channels
+        s.close(); time.sleep(0.2)
+        assert b"c" not in srv.channels
+        pub.sendall(cmd(b"PUBLISH", b"c", b"x")); assert recv_until(pub, 4) == b":0\r\n"
+        pub.close()
+
+
+def test_pubsub_publish_arity_and_subscribe_arity_errors():
+    with Running() as srv:
+        s = _conn(srv)
+        s.sendall(cmd(b"PUBLISH", b"onlychannel")); assert recv_until(s, 10).startswith(b"-ERR wrong number")
+        s.sendall(cmd(b"SUBSCRIBE")); assert recv_until(s, 10).startswith(b"-ERR wrong number")
+        s.close()
+
+
+def test_pubsub_slow_subscriber_is_dropped_instead_of_buffering_forever(monkeypatch):
+    import miniredis
+    monkeypatch.setattr(miniredis, "MAX_SUBSCRIBER_BACKLOG", 100_000)
+    with Running() as srv:
+        slow = _conn(srv); slow.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+        slow.sendall(cmd(b"SUBSCRIBE", b"c")); recv_until(slow, len(_sub_ack(b"c", 1)))
+        pub = _conn(srv); big = b"x" * 50_000
+        for _ in range(400):                                  # the slow client never reads
+            pub.sendall(cmd(b"PUBLISH", b"c", big)); recv_until(pub, 4)
+            if srv.dropped_subscribers: break
+        assert srv.dropped_subscribers == 1 and b"c" not in srv.channels      # registry entry removed with its last subscriber
+        pub.sendall(cmd(b"PING")); assert recv_until(pub, 7) == b"+PONG\r\n"      # the server and the publisher are fine
+        slow.close(); pub.close()
+
+
+def test_official_client_pubsub_roundtrip():
+    with Running() as srv:
+        r = redis.Redis(port=srv.port, socket_timeout=3)
+        p = r.pubsub(ignore_subscribe_messages=True)
+        p.subscribe("room:1")
+        assert r.publish("room:1", "hi") == 1
+        m = None
+        for _ in range(20):
+            m = p.get_message(timeout=0.2)
+            if m: break
+        assert m and m["type"] == "message" and m["channel"] == b"room:1" and m["data"] == b"hi"
+        p.unsubscribe("room:1"); p.close()
+        assert r.publish("room:1", "gone") == 0
+        r.close()

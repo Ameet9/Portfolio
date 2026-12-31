@@ -1,0 +1,5 @@
+redis>=5
+fastapi
+uvicorn
+httpx
+pytest

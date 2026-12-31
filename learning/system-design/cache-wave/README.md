@@ -1,0 +1,18 @@
+# CacheWave — multi-instance local caches kept coherent with Redis Pub/Sub
+
+Each app instance keeps a **local** in-memory cache (zero network hop) and uses Pub/Sub on channel `cache-invalidate` to tell the others when a product changes. `GET /product/{id}`: local dict → HIT, else slow DB read (MISS) → fill. `PUT /product/{id}`: write DB (`version += 1`) → drop own entry → `PUBLISH {"product_id","version","origin"}`. Each instance runs a subscriber thread that drops the entry when a message from *another* instance arrives.
+
+The plan's design has holes; this one closes them (all tested):
+1. **Lost messages** (Pub/Sub is fire-and-forget): every local entry has a **TTL** backstop (tested with a fake clock), and after the connection drops and comes back the **whole local cache is flushed** — messages published in the gap are gone and we can't know what we missed. redis-py reconnects *silently* inside `get_message()`, so I found this the hard way: my first version never noticed the outage; the fix is `connection.register_connect_callback` (bound method; redis-py holds only a weak reference).
+2. **Stale-fill race**: B reads the old row, A commits and publishes, B handles the invalidation (nothing cached yet), then B stores the old row → stale until TTL. Invalidations carry the new **version**; a fill with an older version than the highest one seen is refused (`stale_fills_refused`). A negative-control test shows the naive design really does keep the stale row.
+3. **Echo**: `origin` lets the writer ignore its own message (it already dropped its entry synchronously).
+4. **Untrusted bus input**: malformed/mistyped messages (bad JSON, missing keys, `true` as an id, negative numbers) are counted in `bad_messages` and ignored; the subscriber keeps running (tested over the real wire).
+5. Writes require `X-Admin-Token` when configured; price validated (`0 < p < 1 000 000`); ids are ints (SQL is parameterised; `1 OR 1=1` → 422).
+
+## Run
+Needs a Redis on 6379 (not provided here). Two instances: `CW_NAME=A CW_PORT=8001 python app.py` and `CW_NAME=B CW_PORT=8002 python app.py` (shared SQLite file `CW_DB`, DB read delayed 0.5 s). Docker Compose from the plan is **not** included: no Docker was available to test it, and I don't ship untested infrastructure files.
+
+## Verification
+25 pytest tests (two consecutive full runs green, ~16 s). Integration tests run **two real CacheNodes with real redis-py clients against my MiniRedis server's new Pub/Sub** (not real Redis): the plan's exact scenario (A/B MISS → HIT → PUT on A → B's entry disappears → fresh MISS on both), per-product invalidation, garbage on the channel, an outage (server stopped and restarted on the same port) → resubscribe + flush + bus works again, thread shutdown. Negative controls: a node that never subscribes serves stale data; the version-less race keeps a stale row. HTTP layer via `TestClient` (404/422/403, rejected writes publish nothing).
+Mutation checks: 18 mutants, 17 caught (one — `>=` vs `>` on the version boundary — only after I added an assertion that the refetched row is cached). Survivor: ignoring the Pub/Sub message `type` (equivalent here: with `ignore_subscribe_messages` only data messages reach the loop).
+**Not verified:** against a real Redis server (MiniRedis only; its Pub/Sub semantic is my reading of the protocol, though redis-py's `pubsub()` works with it), the small window between reconnect and resubscribe (documented, covered only by TTL), more than 2 instances / fan-out cost at 100 instances, the `app.py` `__main__` wiring (never launched), multi-process behaviour (both nodes live in one test process).

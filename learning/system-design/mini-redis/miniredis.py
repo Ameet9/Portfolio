@@ -2,6 +2,9 @@
 
 Commands: PING ECHO GET SET(EX|PX|NX|XX) DEL EXISTS EXPIRE PEXPIRE TTL PTTL PERSIST INCR DECR INCRBY KEYS DBSIZE FLUSHALL QUIT
 plus EVAL for exactly one recognised script (compare-and-delete lock release), not general Lua
+Pub/Sub (server layer): SUBSCRIBE UNSUBSCRIBE PUBLISH (no PSUBSCRIBE / patterns). RESP2 semantics: a subscribed connection may only
+issue SUBSCRIBE/UNSUBSCRIBE/PING/QUIT. Delivery is fire-and-forget (no replay, no persistence) exactly like Redis Pub/Sub; a subscriber
+whose socket write buffer exceeds MAX_SUBSCRIBER_BACKLOG bytes is disconnected instead of letting memory grow without bound.
 Expiry: LAZY (a key is checked when touched) + ACTIVE (a background cycle samples keys that have a TTL, like real Redis).
 Binds to 127.0.0.1 only and has NO authentication: a learning toy, not something to expose to a network.
 """
@@ -18,6 +21,7 @@ MAX_BULK = 1_000_000          # bytes in one argument (real Redis: 512 MB); boun
 MAX_ARGS = 1024               # elements in one command array
 MAX_LINE = 65_536             # longest header / inline line
 MAX_BUFFER = 2_000_000        # unparsed bytes we are willing to hold per connection
+MAX_SUBSCRIBER_BACKLOG = 1_000_000   # unsent pub/sub bytes allowed per subscriber before it is dropped
 
 
 class ProtocolError(Exception):
@@ -312,6 +316,8 @@ class MiniRedisServer:
         self._sweeper: Optional[asyncio.Task] = None
         self.connections = 0
         self._writers: set[asyncio.StreamWriter] = set()
+        self.channels: dict[bytes, set[asyncio.StreamWriter]] = {}
+        self.dropped_subscribers = 0
 
     async def start(self) -> "MiniRedisServer":
         self._server = await asyncio.start_server(self._handle, self.host, self.port)
@@ -337,6 +343,7 @@ class MiniRedisServer:
         self.connections += 1
         self._writers.add(writer)
         buf = bytearray()
+        subs: set[bytes] = set()                              # channels this connection is subscribed to
         try:
             while True:
                 chunk = await reader.read(65_536)
@@ -354,7 +361,7 @@ class MiniRedisServer:
                             writer.write(bytes(out) + simple("OK"))
                             await writer.drain()
                             return
-                        out += self.store.execute(args)
+                        out += self._dispatch(args, writer, subs)
                 except ProtocolError as e:
                     writer.write(bytes(out) + error(f"ERR Protocol error: {e}"))
                     await writer.drain()
@@ -371,7 +378,78 @@ class MiniRedisServer:
         finally:
             self.connections -= 1
             self._writers.discard(writer)
+            self._drop_subscriber(writer, subs)
             writer.close()
+
+    # ---------------------------------------------------------------- pub/sub
+    def _dispatch(self, args: list[bytes], writer: asyncio.StreamWriter, subs: set[bytes]) -> bytes:
+        if not args:
+            return b""
+        name = args[0].upper()
+        if name == b"SUBSCRIBE":
+            if len(args) < 2:
+                return error("ERR wrong number of arguments for 'subscribe' command")
+            out = b""
+            for ch in args[1:]:
+                subs.add(ch)
+                self.channels.setdefault(ch, set()).add(writer)
+                out += array([bulk(b"subscribe"), bulk(ch), integer(len(subs))])
+            return out
+        if name == b"UNSUBSCRIBE":
+            targets = args[1:] or sorted(subs)
+            if not targets:
+                return array([bulk(b"unsubscribe"), bulk(None), integer(0)])
+            out = b""
+            for ch in targets:
+                subs.discard(ch)
+                members = self.channels.get(ch)
+                if members is not None:
+                    members.discard(writer)
+                    if not members:
+                        del self.channels[ch]
+                out += array([bulk(b"unsubscribe"), bulk(ch), integer(len(subs))])
+            return out
+        if name == b"PUBLISH":
+            if len(args) != 3:
+                return error("ERR wrong number of arguments for 'publish' command")
+            if subs:
+                return error("ERR Can't execute 'publish': only (P)SUBSCRIBE / (P)UNSUBSCRIBE / PING / QUIT are allowed in this context")
+            return integer(self._publish(args[1], args[2]))
+        if subs:                                              # RESP2 subscribed mode
+            if name == b"PING":
+                return array([bulk(b"pong"), bulk(args[1] if len(args) > 1 else b"")])
+            return error(f"ERR Can't execute '{name.decode(errors='replace').lower()}': only (P)SUBSCRIBE / (P)UNSUBSCRIBE / PING / QUIT are allowed in this context")
+        return self.store.execute(args)
+
+    def _publish(self, channel: bytes, payload: bytes) -> int:
+        members = self.channels.get(channel)
+        if not members:
+            return 0
+        frame = array([bulk(b"message"), bulk(channel), bulk(payload)])
+        delivered = 0
+        for w in list(members):
+            if w.transport.is_closing():
+                members.discard(w)
+                continue
+            if w.transport.get_write_buffer_size() > MAX_SUBSCRIBER_BACKLOG:
+                self.dropped_subscribers += 1                 # slow consumer: drop it rather than buffer forever
+                w.close()
+                members.discard(w)
+                continue
+            w.write(frame)
+            delivered += 1
+        if not members:
+            del self.channels[channel]
+        return delivered
+
+    def _drop_subscriber(self, writer: asyncio.StreamWriter, subs: set[bytes]) -> None:
+        for ch in list(subs):
+            members = self.channels.get(ch)
+            if members is not None:
+                members.discard(writer)
+                if not members:
+                    del self.channels[ch]
+        subs.clear()
 
 
 if __name__ == "__main__":
