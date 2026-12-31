@@ -1,6 +1,12 @@
 {
  "angular": [
   {
+   "id": ".ffo",
+   "title": ".ffo",
+   "desc": "",
+   "hasReadme": false
+  },
+  {
    "id": "auth-interceptor",
    "title": "Angular Auto-Refreshing Auth Interceptor",
    "desc": "This project demonstrates a production-ready HTTP Interceptor for Angular that automatically refreshes an expired access token using a refresh token, and robustly handles concurrent requests using an RxJS lock (BehaviorSubject).",
@@ -22,6 +28,12 @@
    "id": "dynamic-form",
    "title": "Angular Dynamic Form Builder",
    "desc": "This project is a dynamic form builder built with Angular 18 using standalone components and the Reactive Forms module. It takes a JSON schema and generates a form dynamically, applying standard and custom validations.",
+   "hasReadme": true
+  },
+  {
+   "id": "form-flow",
+   "title": "FormFlow",
+   "desc": "A 3-step job-application wizard (Personal → Experience → Review & submit) for Angular 18, with one signal-based service as the shared store (no NgRx).",
    "hasReadme": true
   },
   {
@@ -82,6 +94,12 @@
    "id": "task-board",
    "title": "Task Board: Angular CDK virtual scroll + drag and drop",
    "desc": "5,000 tasks in a <cdk-virtual-scroll-viewport>, reorderable by drag, filterable by status, order persisted to localStorage.",
+   "hasReadme": true
+  },
+  {
+   "id": "theme-forge",
+   "title": "ThemeForge",
+   "desc": "Light / dark / system theme switching for Angular, built on CSS variables.",
    "hasReadme": true
   },
   {
@@ -161,9 +179,21 @@
    "hasReadme": true
   },
   {
+   "id": "change-master",
+   "title": "ChangeMaster — Coin Change, brute force → memo → table, plus counting ways",
+   "desc": "Greedy fails: min_coins(6, [1,3,4]) is 3+3 (2 coins); largest-first gives 4+1+1 (3).",
+   "hasReadme": true
+  },
+  {
    "id": "circuit-scout",
    "title": "CircuitScout — find circular dependencies (Tarjan SCC)",
    "desc": "Scans .py (via ast, resolving absolute and relative imports, from pkg import module) and .ts/.tsx/.js/.jsx/.mjs/.vue (relative imports, re-exports, require, extensionless and index resolution), skipping node_modules, .git, dist, venvs. A JSON file {\"a\":…",
+   "hasReadme": true
+  },
+  {
+   "id": "city-scape",
+   "title": "CityScape — Trapping Rain Water, three ways",
+   "desc": "water[i] = max(0, min(maxLeft[i], maxRight[i]) - height[i]) (the left/right maxima include the building itself, so the bound is never below it). (Earlier, related projects: rain-catcher, trapping-rain-water.)",
    "hasReadme": true
   },
   {
@@ -182,6 +212,12 @@
    "id": "dijkstra",
    "title": "Dijkstra's Flight Route Optimizer",
    "desc": "This project implements Dijkstra's Algorithm to find the shortest (cheapest) paths between nodes in a graph. In our scenario, the graph represents a flight network where nodes are cities and edges are flights with a dollar cost.",
+   "hasReadme": true
+  },
+  {
+   "id": "discount-zone",
+   "title": "DiscountZone",
+   "desc": "Segment tree with lazy propagation: range_add(l, r, delta) (\"discount items l..r\") and range_sum(l, r) (\"total value of l..r\"), both O(log n). Indices are 0-based, inclusive.",
    "hasReadme": true
   },
   {
@@ -218,6 +254,18 @@
    "id": "huffman",
    "title": "ShrinkIt: a Huffman-coding file compressor",
    "desc": "Counts byte frequencies, builds an optimal prefix code with a min-heap, packs the encoded bits into real bytes, and restores the original exactly. Works on any file (it codes bytes, not characters).",
+   "hasReadme": true
+  },
+  {
+   "id": "index-craft",
+   "title": "IndexCraft",
+   "desc": "An in-memory B-Tree (the structure behind most database indexes), minimum degree t: every non-root node holds t-1 .. 2t-1 sorted keys, an internal node with k keys has k+1 children, all leaves are at the same depth.",
+   "hasReadme": true
+  },
+  {
+   "id": "inversion-count",
+   "title": "InversionCount",
+   "desc": "An inversion is a pair i < j with a[i] > a[j]. The count says how far an array is from sorted (0 = sorted, n(n−1)/2 = reversed), and it equals the minimum number of adjacent swaps needed to sort it.",
    "hasReadme": true
   },
   {
@@ -299,6 +347,12 @@
    "hasReadme": true
   },
   {
+   "id": "near-me",
+   "title": "NearMe",
+   "desc": "k-nearest-neighbour search with a KD-tree, plus a geographic wrapper (\"places near me\").",
+   "hasReadme": true
+  },
+  {
    "id": "net-guard",
    "title": "NetGuard: critical connections (bridges) and critical servers (articulation points)",
    "desc": "Finds every single point of failure in a network with Tarjan's low-link DFS, in one pass, O(V+E).",
@@ -314,6 +368,12 @@
    "id": "org-chart-lca",
    "title": "Org Chart Lowest Common Ancestor",
    "desc": "Finds the closest shared manager of two employees in a general (N-ary) tree, three ways, cross-validated against each other.",
+   "hasReadme": true
+  },
+  {
+   "id": "overlap-hawk",
+   "title": "OverlapHawk",
+   "desc": "Interval tree: a treap (balanced BST) ordered by (start, end), where every node stores the max end in its subtree. That one extra number lets a search skip whole subtrees.",
    "hasReadme": true
   },
   {
@@ -455,9 +515,23 @@
    "hasReadme": true
   },
   {
+   "id": "word-guard",
+   "title": "WordGuard — multi-pattern scanner (Aho-Corasick)",
+   "desc": "Feed it banned words or alert phrases; one pass over the text reports every occurrence (overlapping ones too) with position and pattern. (../zen-match is an earlier, different use of the same family of ideas.)",
+   "hasReadme": true
+  },
+  {
    "id": "zen-match",
    "title": "ZenMatch: multi-pattern search with the Z-algorithm",
    "desc": "Implements the Z-function from scratch (for every position, the length of the longest substring starting there that matches a prefix of the string), uses it to find every occurrence of a pattern in a text, and then measures it honestly against str.find and…",
+   "hasReadme": true
+  }
+ ],
+ "fastapi": [
+  {
+   "id": "pulse-feed",
+   "title": "PulseFeed",
+   "desc": "Server-Sent Events (SSE) with FastAPI: one-way server → browser push over plain HTTP, with reconnect and replay.",
    "hasReadme": true
   }
  ],
@@ -466,6 +540,12 @@
    "id": "async-task-queue",
    "title": "Async Task Queue",
    "desc": "A high-performance asynchronous task queue implemented in Python using asyncio and FastAPI. This project demonstrates the Producer-Consumer pattern, concurrency in Python, and robust error handling mechanisms like exponential backoff.",
+   "hasReadme": true
+  },
+  {
+   "id": "backpressure-lab",
+   "title": "BackpressureLab",
+   "desc": "One fast producer, one slow consumer, three policies on the same instrumented queue.Queue:",
    "hasReadme": true
   },
   {
@@ -479,6 +559,12 @@
    "title": "flagforge",
    "desc": "",
    "hasReadme": false
+  },
+  {
+   "id": "injecto-py",
+   "title": "InjectoPy — a mini dependency-injection container",
+   "desc": "before_after.py shows the pain (a class that builds its own SmtpEmailClient cannot be tested without sending mail) and the manual fix (constructor injection). injectopy.py automates the wiring.",
+   "hasReadme": true
   },
   {
    "id": "middleware-pipeline",
@@ -555,6 +641,12 @@
    "hasReadme": true
   },
   {
+   "id": "flow-gate",
+   "title": "FlowGate",
+   "desc": "A tiny useStateMachine hook on top of useReducer. The machine is data ({ state: { on: { EVENT: 'next' } } }), the transition is a pure function, and events that are not allowed in the current state are silently ignored (that is the guard).",
+   "hasReadme": true
+  },
+  {
    "id": "hooks-demo",
    "title": "React Hooks Mini-Library",
    "desc": "This project is a demonstration of how to build and integrate custom React hooks into a robust application. It features a searchable, infinitely-scrolling GitHub repository explorer.",
@@ -612,6 +704,12 @@
    "id": "websocket-ticker",
    "title": "React Auto-Reconnecting WebSocket Ticker",
    "desc": "This project demonstrates a React frontend connected to a Python WebSocket server that broadcasts live ticker prices. It showcases handling persistent real-time connections, graceful error recovery using exponential backoff with jitter, and handling React…",
+   "hasReadme": true
+  },
+  {
+   "id": "window-pane",
+   "title": "WindowPane — list virtualization from scratch (React 18)",
+   "desc": "Rendering 50,000 rows creates 100,000 DOM nodes. Virtualization renders only what is on screen:",
    "hasReadme": true
   }
  ],
@@ -689,6 +787,12 @@
    "hasReadme": true
   },
   {
+   "id": "cron-lock",
+   "title": "CronLock",
+   "desc": "A scheduled job (\"send the daily report\") that runs on every replica fires N times instead of once. CronLock makes it run once per cycle with a Redis lock, and the tests show where that guarantee breaks.",
+   "hasReadme": true
+  },
+  {
    "id": "distributed-locking",
    "title": "Distributed Locking Project",
    "desc": "This project demonstrates the need for and implementation of a distributed lock using Redis.",
@@ -698,6 +802,12 @@
    "id": "distributed-tracing",
    "title": "Distributed Tracing with OpenTelemetry + Jaeger",
    "desc": "This project demonstrates distributed tracing across multiple microservices using OpenTelemetry for instrumentation and Jaeger for trace storage and visualization.",
+   "hasReadme": true
+  },
+  {
+   "id": "drip-gate",
+   "title": "DripGate — leaky-bucket traffic shaper (with a token bucket for comparison)",
+   "desc": "Leaky bucket = a bounded FIFO plus one worker that releases one request every 1/rate seconds. Input may arrive in any burst; the bucket holds up to capacity; overflow is rejected (HTTP 429 + Retry-After). The *output* is smooth, which protects a fragile…",
    "hasReadme": true
   },
   {
@@ -761,6 +871,12 @@
    "hasReadme": true
   },
   {
+   "id": "ledger-stream",
+   "title": "LedgerStream — event sourcing with optimistic concurrency and snapshots",
+   "desc": "The balance is never stored: it is derived by replaying an append-only event log (SQLite). Snapshots every 10 events keep reads cheap. (A related earlier project is ledger-replay; this one adds DB-enforced immutability, a database-level concurrency…",
+   "hasReadme": true
+  },
+  {
    "id": "load-balancer",
    "title": "Load Balancing with Nginx",
    "desc": "This project is a hands-on system design demonstration of horizontal scaling, where Nginx routes traffic to multiple identical Flask application instances. It illustrates how a load balancer can distribute incoming network traffic across a group of backend…",
@@ -779,6 +895,12 @@
    "hasReadme": true
   },
   {
+   "id": "mini-redis",
+   "title": "MiniRedis",
+   "desc": "A small Redis-compatible server speaking RESP2 over TCP, on asyncio. Real Redis clients (redis-py) can talk to it.",
+   "hasReadme": true
+  },
+  {
    "id": "order-pipeline",
    "title": "RabbitMQ Order Pipeline",
    "desc": "This project demonstrates the concept of producer-consumer decoupling using RabbitMQ. An API (producer) accepts orders quickly and queues them, while a separate worker (consumer) processes them asynchronously.",
@@ -791,6 +913,12 @@
    "hasReadme": true
   },
   {
+   "id": "pn-counter",
+   "title": "PN-Counter — a conflict-free distributed counter (CRDT)",
+   "desc": "Replicas increment/decrement independently (even while partitioned) and still converge, with no coordinator and no conflict-resolution code.",
+   "hasReadme": true
+  },
+  {
    "id": "pool-guard",
    "title": "PoolGuard: Connection Pool Exhaustion Lab",
    "desc": "A FastAPI service that reaches Postgres two ways, load-tested with 50 concurrent requests: /naive opens a connection per request, /pooled borrows from a bounded pool.",
@@ -800,6 +928,12 @@
    "id": "postgres-read-replica",
    "title": "PostgreSQL Primary-Replica Streaming Replication & Query Router",
    "desc": "A production-grade simulation and architectural blueprint demonstrating PostgreSQL 16 Physical Streaming Replication, horizontal read scaling, replication lag measurement, and intelligent query routing with Read-Your-Own-Writes (RYOW) causal consistency.",
+   "hasReadme": true
+  },
+  {
+   "id": "queue-scale",
+   "title": "QueueScale",
+   "desc": "An HPA-style autoscaler driven by queue depth: more backlog → more workers, drained → fewer, without flapping.",
    "hasReadme": true
   },
   {
@@ -887,6 +1021,12 @@
    "hasReadme": true
   },
   {
+   "id": "snow-id",
+   "title": "SnowID — a Snowflake-style distributed id generator",
+   "desc": "id = (ms_since_epoch << 22) | (worker << 12) | sequence. Time-ordered (B-tree friendly, unlike random UUIDv4), unique across workers with no coordination at generation time.",
+   "hasReadme": true
+  },
+  {
    "id": "speed-showdown",
    "title": "Speed Showdown: REST/JSON vs gRPC/protobuf",
    "desc": "The same \"order lookup\" (10 hard-coded orders, shared data.py) served two ways, then benchmarked with both servers running as real processes on loopback.",
@@ -937,6 +1077,12 @@
  ],
  "vue": [
   {
+   "id": ".dko",
+   "title": ".dko",
+   "desc": "",
+   "hasReadme": false
+  },
+  {
    "id": "command-palette",
    "title": "Vue 3 Command Palette",
    "desc": "An elegant, accessible, and fast command palette for Vue 3 applications, modeled after tools like macOS Spotlight or Raycast.",
@@ -946,6 +1092,12 @@
    "id": "csv-worker",
    "title": "CSV on a Web Worker (Vue 3 + Vite + TypeScript)",
    "desc": "Aggregates a large CSV (date,category,amount) twice, on the main thread (deliberately naive) and in a Web Worker, with a click counter and a \"longest UI stall\" meter so the difference is visible.",
+   "hasReadme": true
+  },
+  {
+   "id": "directive-kit",
+   "title": "DirectiveKit",
+   "desc": "Three small Vue 3 custom directives, each with the edge cases that usually bite. Install all with app.use(DirectiveKit) or import them individually.",
    "hasReadme": true
   },
   {
@@ -1000,6 +1152,12 @@
    "id": "quick-find",
    "title": "QuickFind — a typeahead that cannot show stale results (Vue 3)",
    "desc": "A search box built as a composable (useDebouncedSearch) plus an accessible component (TypeaheadBox). It exists to demonstrate the classic bug and the three layers that fix it.",
+   "hasReadme": true
+  },
+  {
+   "id": "route-craft",
+   "title": "RouteCraft — a mini Vue router built from the History API",
+   "desc": "src/router/ is about 150 lines: a path matcher, a router with guards, and RouterView / RouterLink components.",
    "hasReadme": true
   },
   {

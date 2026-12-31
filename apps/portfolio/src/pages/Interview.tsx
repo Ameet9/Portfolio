@@ -2439,6 +2439,490 @@ It also handles asymmetric and one-way costs (infinity for no road), open paths,
 You know only by comparing with an exact answer on instances small enough to solve (that is what Held-Karp is for), or with a lower bound at scale. In production: use a heuristic plus local search (2-opt, Or-opt), measure the gap on representative cases, and keep an exact solver for small, high-value routes or for validating the heuristic. A heuristic that has never been compared with the optimum is an unmeasured guess.`,
     tags: ['Heuristics', 'Approximation', 'Benchmarking', 'Engineering Judgment'],
   },
+  {
+    id: 'sd-ledger-1',
+    category: 'System Design',
+    question: 'How does an event-sourced ledger stay correct when two requests update the same account at once?',
+    answer: `Every account has a **version**, and an append states the version it expects (**optimistic concurrency**). The table has UNIQUE(account_id, version), so if two writers both read version 7 and both try to write version 8, the database lets exactly one win and the other gets a ConcurrencyError and must re-read and retry. No lock is held while the caller thinks.
+
+Business rules (no overdraft) are checked against the state rebuilt from events at that version, so a retry re-validates against fresh data. Immutability is enforced in the database with BEFORE UPDATE/DELETE triggers, not just by convention.
+
+I tested it with 20 tests and 7 deliberately broken variants of the code, and all of them were caught. Balances come from replaying events; snapshots every 10 events are only a cache and can be rebuilt.`,
+    tags: ['Event Sourcing', 'Optimistic Concurrency', 'SQLite', 'Ledger'],
+  },
+  {
+    id: 'sd-ledger-2',
+    category: 'System Design',
+    question: 'Why snapshot an event-sourced aggregate, and what do you do when the snapshot is wrong?',
+    answer: `Replaying every event makes reads O(events). A **snapshot** stores the folded state at version N, so a read loads the snapshot and replays only events after N (here, every 10 events).
+
+A snapshot is a **derived cache**, never the source of truth. If a bug produced bad snapshots, you delete them and rebuild from the immutable log (rebuild_snapshots), which is only possible because the events themselves can never be updated. Point-in-time questions ("what was the balance last Tuesday?") are answered by replaying events up to that time, not from the snapshot.
+
+Trade-off: more storage and one more thing to keep consistent, in exchange for bounded read cost.`,
+    tags: ['Snapshots', 'Event Sourcing', 'CQRS'],
+  },
+  {
+    id: 'py-injecto-1',
+    category: 'Python',
+    question: 'How does a dependency-injection container resolve constructor arguments, and how do you detect cycles?',
+    answer: `The container reads each constructor's type hints (typing.get_type_hints), recursively resolves each hinted type from its registrations, and calls the constructor with the results. That is "auto-wiring".
+
+**Cycle detection:** keep the current resolution path; if a type is requested while it is already on the path, raise an error that prints the chain (A -> B -> A) instead of recursing until a RecursionError. The path has to be **thread-local**: with a shared stack, two threads resolving different services at the same time would see each other's entries and report false cycles. I had a mutant with a shared stack and a test redesign was needed before the suite caught it.
+
+**Lifetimes:** transient (new each time), singleton (one per container, created under a lock so two threads cannot build two). The "no lock" mutant only died after I put a short sleep in the constructor to widen the race window.`,
+    tags: ['Dependency Injection', 'Type Hints', 'Thread Safety'],
+  },
+  {
+    id: 'py-injecto-2',
+    category: 'Python',
+    question: 'What are the common dependency-injection lifetime mistakes?',
+    answer: `The classic one is the **captive dependency**: a long-lived (singleton) object holds a reference to a short-lived (per-request) one, so the short-lived object lives far longer than intended and may carry stale or per-user state. A singleton should only depend on singletons.
+
+Others: forgetting that a singleton is shared across threads (it must be thread-safe), creating singletons lazily without a lock (two instances under a race), and hiding dependencies with a global service locator instead of constructor parameters, which makes code harder to test.
+
+Why use DI at all: the dependencies are visible in the constructor, and tests can pass fakes without monkey-patching.`,
+    tags: ['Dependency Injection', 'Lifetimes', 'Testing'],
+  },
+  {
+    id: 'dsa-wordguard-1',
+    category: 'DSA',
+    question: 'How does Aho-Corasick find many patterns in one pass, and when is it NOT worth using?',
+    answer: `Build a **trie** of all patterns, then add **failure links** with a BFS: for each node, the longest proper suffix that is also a trie prefix. When a character has no child, follow failure links instead of restarting, so the text is scanned once, O(text + matches), independent of the number of patterns. A **dictionary-suffix link** jumps straight to the next node that ends a pattern, so reporting matches is output-sensitive.
+
+My honest measurement (1.12 MB of text, pure Python): Aho-Corasick took about 0.7 to 1.2 s whether there were 10 or 10,000 patterns, but a simple loop of str.find (C speed) was about **3x faster than Aho-Corasick at 500 patterns and only lost beyond roughly 1,500 to 2,000 patterns** (5.5x slower at 10,000). The "40x faster at 500 patterns" claim in the plan was not reproduced. In pure Python the constant factor matters; in a compiled language the crossover is much earlier.
+
+Correctness detail: case-insensitive matching needs per-character casefold with a map back to original offsets, because casefold can change string length.`,
+    tags: ['Aho-Corasick', 'Trie', 'String Matching', 'Benchmarking'],
+  },
+  {
+    id: 'dsa-wordguard-2',
+    category: 'DSA',
+    question: 'How do you make a profanity filter that does not flag "class" because it contains "ass"?',
+    answer: `This is the **Scunthorpe problem**. Plain substring matching cannot know word boundaries. The fix is a **whole-word mode**: after the automaton reports a match at [start, end), accept it only if the characters just before start and just after end are not letters or digits.
+
+The automaton still finds every candidate in one pass; the boundary check is O(1) per match. I tested it against a brute-force oracle (136 tests). Remaining limits: leetspeak ("a$$"), Unicode confusables and languages without spaces need normalisation or different tokenisation, so a filter like this is a first line of defence, not a guarantee.`,
+    tags: ['Word Boundaries', 'Text Filtering', 'Edge Cases'],
+  },
+  {
+    id: 'sd-pncounter-1',
+    category: 'System Design',
+    question: 'How can a counter be incremented and decremented on several replicas during a partition and still converge?',
+    answer: `Use a **PN-Counter CRDT**: two grow-only counters per replica, P (increments) and N (decrements), stored as maps replica_id -> count. The value is sum(P) - sum(N). A replica only ever increases its own slots, and **merge is the element-wise max** of each slot.
+
+That merge is **commutative, associative and idempotent**, so replicas can exchange state in any order, any number of times, and duplicated or reordered messages are harmless. In my simulation three replicas were partitioned and counted [69, 65, 61]; after merging they all showed 195 = the true total.
+
+A plain number replicated with "last write wins" would lose updates. Limits: a CRDT counter cannot enforce a bound (for example "never below zero" or "stock never oversold"); that needs coordination.`,
+    tags: ['CRDT', 'PN-Counter', 'Eventual Consistency', 'Partition Tolerance'],
+  },
+  {
+    id: 'sd-pncounter-2',
+    category: 'System Design',
+    question: 'Why did property tests on your CRDT find a bug that example tests missed?',
+    answer: `CRDT correctness is a set of **laws** (merge is commutative, associative, idempotent; value never decreases through merge), and laws are best tested by generating many random operation histories and checking them, not by hand-picked examples.
+
+The law tests exposed a real bug: increment(0) created a slot {replica: 0}, so two states that were semantically equal compared as different (one had an explicit zero slot, the other had no slot). Convergence is defined by state equality, so that broke the guarantee. The fix was a **canonical state**: never store zero slots.
+
+Lesson: when equality is part of your correctness argument, define the canonical form explicitly.`,
+    tags: ['Property Testing', 'CRDT', 'Canonical Form'],
+  },
+  {
+    id: 'vue-routecraft-1',
+    category: 'Vue',
+    question: 'How does a client-side router work without a library, and what is the security trap with redirects?',
+    answer: `A router maps a URL to a route using a matcher (path patterns like /users/:id compiled to regular expressions), pushes entries with the **History API** (pushState), and listens to **popstate** so the back and forward buttons work. Navigation guards run before the change and can allow, cancel or redirect.
+
+**Open-redirect protection:** login flows often use ?redirect=/some/page. If you navigate to whatever that value says, an attacker can craft a link that sends the user to another site. Only accept values that are same-origin relative paths (start with a single "/", not "//" or a scheme).
+
+Also limit redirect chains: a guard that redirects to a route whose guard redirects back is an infinite loop. In my tests, the "no redirect limit" mutant was only detected by a hang/timeout. 25 tests passed.`,
+    tags: ['Vue Router', 'History API', 'Open Redirect', 'Navigation Guards'],
+  },
+  {
+    id: 'vue-routecraft-2',
+    category: 'Vue',
+    question: 'Why are route guards not a security boundary?',
+    answer: `Guards run in the browser, which the user controls. They improve **UX** (send an unauthenticated user to login) but anyone can change JavaScript state, call the API directly, or read any code you ship in the bundle.
+
+Real protection is on the **server**: every API endpoint checks authentication and authorisation itself. Treat guards as hints about which screen to show, and assume every request can be forged.`,
+    tags: ['Security', 'Authorization', 'Client-side Guards'],
+  },
+  {
+    id: 'dsa-cityscape-1',
+    category: 'DSA',
+    question: 'Trapping rain water: compare the brute-force, DP and two-pointer solutions.',
+    answer: `Water above bar i is min(maxLeft(i), maxRight(i)) - height[i].
+
+- **Brute force:** scan left and right for each bar, O(n^2) time, O(1) space.
+- **DP:** precompute prefix-max and suffix-max arrays, O(n) time, O(n) space.
+- **Two pointers:** move the pointer with the smaller current max; the water at that side is already determined by that smaller max, so O(n) time and O(1) space.
+
+Measured in Python at n = 1,000,000: DP 0.81 s, two pointers 0.49 s; brute force took 2.5 s at only n = 10,000. All three were checked against each other on 354 tests, including empty, flat, monotonic and valley inputs. Edge detail: the loop condition l < r vs l <= r gives the same result, one of my mutants was equivalent.`,
+    tags: ['Two Pointers', 'Dynamic Programming', 'Arrays', 'Trapping Rain Water'],
+  },
+  {
+    id: 'dsa-cityscape-2',
+    category: 'DSA',
+    question: 'How do you prove the two-pointer rain-water algorithm is correct?',
+    answer: `Invariant: left_max is the max of everything left of l and right_max the max of everything right of r. If left_max < right_max, then the water above bar l is decided by left_max alone, because some bar at least as tall as left_max exists on the right side (right_max is larger), so the limiting wall is on the left. Add left_max - height[l] and advance l. The symmetric argument handles the other side.
+
+So each step finalises one bar with certainty, and every bar is finalised once. That is also the template for other "the smaller side decides" two-pointer problems (container with most water).`,
+    tags: ['Invariants', 'Proofs', 'Two Pointers'],
+  },
+  {
+    id: 'sd-dripgate-1',
+    category: 'System Design',
+    question: 'Leaky bucket versus token bucket: what is the difference in behaviour?',
+    answer: `**Token bucket:** tokens refill at a steady rate up to a capacity; each request spends one. It **allows bursts** up to the capacity, then limits to the average rate. Good for APIs where short bursts are fine.
+
+**Leaky bucket (as a queue):** requests enter a bounded queue and are released at a **fixed rate**, so the output is smooth. Over capacity they are rejected. Good for protecting a downstream that cannot take bursts.
+
+Implementation notes from my build: the leaky bucket's smoothness test caught a "catch-up burst" bug, where a late wake-up released several items back to back to make up for lost time. I fixed it with a minimum spacing floor. On Windows the OS timer granularity (about 15.6 ms) turned a configured 20 ms drip into about 30 ms, so timing assertions must be platform-aware.`,
+    tags: ['Rate Limiting', 'Token Bucket', 'Leaky Bucket'],
+  },
+  {
+    id: 'sd-dripgate-2',
+    category: 'System Design',
+    question: 'What goes wrong with rate limiters when you run several app instances?',
+    answer: `An in-process limiter only limits **its own instance**: with N instances the real limit is N times higher, and a client can be routed to a different instance on each request.
+
+Options: a shared store (Redis) with atomic operations (a Lua script or INCR with expiry) so the check-and-update is a single step; a limiter at the gateway/load balancer; or sticky routing by client key. Trade-offs are one more network hop on every request, the availability of the shared store (decide whether to fail open or fail closed), and clock handling, which is why token buckets usually store a "last refill" time and compute elapsed time instead of using timers.`,
+    tags: ['Rate Limiting', 'Distributed Systems', 'Redis'],
+  },
+  {
+    id: 'react-windowpane-1',
+    category: 'React & Angular',
+    question: 'How does list virtualization work and what did it save in practice?',
+    answer: `Render only the rows in (or near) the viewport. A pure function takes scrollTop, the row height, the viewport height and the item count and returns the first and last index plus an overscan margin; a tall spacer element keeps the scrollbar the right size and the visible rows are positioned with an offset. Scroll updates are throttled to once per animation frame.
+
+Measured in real Chrome with 50,000 rows: the naive list created **100,014 DOM nodes**, used about 64 MB of heap and took about 3.2 s to render; the virtualized list used **55 nodes (20 rows)**, about 5 MB and 330 to 580 ms. With 500,000 rows it still held 55 nodes. Scrolling to 50% and to the end showed correct rows with no blank gaps, and a storm of 300 scroll jumps had a median frame of about 6.9 ms.
+
+Caveats: fixed row height is assumed (variable heights need measurement or an estimate cache); browser find-in-page and accessibility (aria-rowcount, focus on off-screen rows) need extra care.`,
+    tags: ['Virtualization', 'Performance', 'DOM', 'React'],
+  },
+  {
+    id: 'react-windowpane-2',
+    category: 'React & Angular',
+    question: 'Why put the windowing maths in a pure function?',
+    answer: `The part that is easy to get wrong (off-by-one at the end of the list, overscan clamping, scrollTop past the maximum, empty lists) has no React in it, so it can be tested exhaustively with plain inputs and outputs, no DOM needed. The component then only wires scroll events to it.
+
+One of my mutants, "no scroll clamp", survived until I asserted the **exact** window for a scrollTop past the end; a vague "renders something" test would never catch it. Pure functions plus exact expected values are what make mutation testing effective.`,
+    tags: ['Testing', 'Pure Functions', 'Mutation Testing'],
+  },
+  {
+    id: 'dsa-changemaster-1',
+    category: 'DSA',
+    question: 'Coin change: why does DP work where greedy fails, and how do you reconstruct the coins?',
+    answer: `Greedy (always take the biggest coin) fails for coin systems like {1, 3, 4} and amount 6: greedy gives 4+1+1 (3 coins), the optimum is 3+3 (2 coins). Min-coins has **overlapping subproblems and optimal substructure**: best(a) = 1 + min(best(a - c)) over coins c.
+
+Bottom-up table: O(amount x coins) time, O(amount) space. To **reconstruct** the answer, store for each amount which coin gave the minimum (a parent pointer), then walk back from the target. I checked memoised recursion, the table and a BFS oracle against each other (246 tests); one of my own hand-computed expectations (8 coins for 93) was wrong and the oracle caught it.
+
+Return "impossible" explicitly (not infinity leaking out) when no combination exists.`,
+    tags: ['Dynamic Programming', 'Coin Change', 'Greedy'],
+  },
+  {
+    id: 'dsa-changemaster-2',
+    category: 'DSA',
+    question: 'In coin-change counting, why does loop order decide combinations versus permutations?',
+    answer: `With the coins in the **outer** loop and amounts in the inner loop, each coin is introduced once, so the order of coins in a sum is fixed and you count **combinations** (1+2 and 2+1 are the same). With amounts in the outer loop and coins in the inner loop, every amount can end with any coin, so different orders are counted separately: **permutations** (compositions).
+
+Same recurrence, swapped loops, different problem. I implemented both (ways and permutations_count) and tested them against brute-force enumeration.`,
+    tags: ['Dynamic Programming', 'Counting', 'Combinations'],
+  },
+  {
+    id: 'sd-snowid-1',
+    category: 'System Design',
+    question: 'How do Snowflake IDs work and what happens if the clock goes backwards?',
+    answer: `A 64-bit id packs **41 bits of milliseconds since a custom epoch** (about 69 years), **10 bits of worker id** (1,024 workers) and **12 bits of sequence** (4,096 ids per ms per worker). Ids are roughly time-sorted, unique without coordination, and generated locally. I measured about 730,000 ids/s from one thread.
+
+If the clock moves **backwards** (NTP correction), generating from the old time could repeat ids. The generator remembers the last timestamp and either waits for small regressions or raises an error for large ones. If the sequence overflows within one millisecond, it waits for the next millisecond.
+
+Practical pitfalls: JavaScript numbers lose precision above 2^53, so send ids as **strings** in JSON; worker ids must be unique (in Kubernetes the StatefulSet ordinal is a convenient source) or two nodes will collide.`,
+    tags: ['Snowflake', 'Distributed IDs', 'Clock Skew'],
+  },
+  {
+    id: 'sd-snowid-2',
+    category: 'System Design',
+    question: 'Snowflake ids versus UUIDs versus database auto-increment: how do you choose?',
+    answer: `**Auto-increment:** compact and ordered but needs one central writer, leaks business volume, and is awkward to shard or merge.
+
+**UUIDv4:** no coordination at all, but 128 bits and **random**, so inserts scatter across a B-tree index, hurting cache locality and write performance. UUIDv7 fixes that with a time prefix.
+
+**Snowflake:** 64 bits, time-ordered (good index locality), no central writer, but you must **assign unique worker ids** and trust clocks. It also leaks creation time. A reasonable default for high-volume services that need sortable ids; UUIDv7 is the simpler choice when you do not want worker-id management.`,
+    tags: ['ID Generation', 'UUID', 'Database Indexes'],
+  },
+  {
+    id: 'react-flowgate-1',
+    category: 'React & Angular',
+    question: 'Why model UI flows as a state machine instead of booleans like isLoading and isError?',
+    answer: `Several booleans allow **impossible combinations** (isLoading and isError both true). A state machine has one current state from a fixed set (idle, submitting, success, error) and a table of which events are allowed in which state, so the impossible cases cannot exist, and a double click on Submit while submitting is simply an event that state ignores.
+
+Mine is a hook over useReducer: the machine is plain data, the transition is a pure function (unknown or disallowed events return the same state), config typos fail at mount, and the entry effect for a state can return a cleanup, which I used to abort the in-flight request when leaving the state or unmounting, so a late response cannot move the machine.
+
+Honest correction: I first asserted "rejected events don't re-render"; React may still call the component once more, so the test now asserts that state is unchanged and effects do not re-run. For nested or parallel states use XState.`,
+    tags: ['State Machines', 'useReducer', 'React Hooks'],
+  },
+  {
+    id: 'react-flowgate-2',
+    category: 'React & Angular',
+    question: 'How do you cancel an in-flight request when a component or state goes away?',
+    answer: `Create an **AbortController** when the work starts, pass its signal to fetch, and call abort() in the effect cleanup. Also ignore results whose signal is already aborted, because a promise can resolve between the abort and the check. Without this you get setState on an unmounted component, or a stale response overwriting newer state (a classic race when the user clicks Retry quickly).
+
+In FlowGate the cleanup lives in the "submitting" state's entry effect, so the same rule covers leaving the state and unmounting.`,
+    tags: ['AbortController', 'Effects', 'Race Conditions'],
+  },
+  {
+    id: 'dsa-overlaphawk-1',
+    category: 'DSA',
+    question: 'How does an interval tree find an overlapping interval in O(log n)?',
+    answer: `Keep a BST ordered by interval start, and store in every node the **maximum end** in its subtree. To search for any interval overlapping [lo, hi]: if the current node overlaps, return it; otherwise go **left only if left.max_end >= lo** (something on the left can reach lo), else go right. If the left subtree's max end is below lo, nothing there can overlap, so skipping it is safe, and if left can overlap but the current node does not, one of its intervals must; the proof is the classic CLRS argument.
+
+To list **all** overlaps, prune subtrees with max_end < lo and everything right of a node whose start is greater than hi: O(log n + k). Intervals here are closed ([1,3] overlaps [3,5]).
+
+Balance: I used a treap (random priorities with split/merge). Measured with 100,000 intervals: any-overlap about 6 microseconds vs 3.3 ms for a scan.`,
+    tags: ['Interval Tree', 'Treap', 'Augmented BST'],
+  },
+  {
+    id: 'dsa-overlaphawk-2',
+    category: 'DSA',
+    question: 'Why can a test suite pass while a data structure has lost its performance guarantee?',
+    answer: `Correctness tests check **answers**, not **work**. In my interval tree, a mutant that removed the max-end pruning still returned correct results (the overlap check filters candidates anyway) but visited O(n) nodes, so every test passed. I only caught it after adding an instrumented counter (visited nodes) and a test asserting a small bound on a 20,000-node tree.
+
+General lesson: for structures whose point is complexity, test the complexity with counters, or with generous-but-meaningful benchmarks, not just outputs.`,
+    tags: ['Testing', 'Performance Testing', 'Mutation Testing'],
+  },
+  {
+    id: 'py-backpressure-1',
+    category: 'Python',
+    question: 'A producer is faster than the consumer. What are your options?',
+    answer: `1. **Unbounded queue:** nothing is lost, but depth, latency and memory grow without limit until something falls over. Measured: depth reached 140 and p99 latency about 780 ms in a short run, and it only gets worse.
+2. **Bounded queue + blocking put (backpressure):** the producer slows to the consumer's pace. Nothing lost, latency bounded (about 65 ms p99 in my run), but the caller waits and may time out.
+3. **Bounded queue + put_nowait (load shedding):** the producer never waits; excess is dropped and counted (131 of 200 dropped, latency about 60 ms).
+
+Choose by what matters: every item must be processed (block), freshness or caller latency matters more (shed, return 429/503), or a mix with priorities. Unbounded is almost never right. Bonus bug I fixed: one failing job used to kill the worker thread and silently stall the queue; failures are now counted and the worker continues.`,
+    tags: ['Backpressure', 'Queues', 'Load Shedding', 'Concurrency'],
+  },
+  {
+    id: 'py-backpressure-2',
+    category: 'Python',
+    question: 'How do you test concurrent code without sleeping and hoping?',
+    answer: `Control the interleaving. I used a work function that blocks on an Event until the test releases it, so the test knows exactly which items are being processed and which are queued. That makes assertions exact (3 accepted, 4 dropped) instead of probabilistic. Time is an injected clock, so latency maths is deterministic.
+
+Remaining timing-based tests (the end-to-end comparison) assert only qualitative gaps (unbounded p99 more than 2x the bounded ones) and were run repeatedly to check for flakes. A mutant where shed blocked the producer was only detected as a hang, so tests also need timeouts.`,
+    tags: ['Testing', 'Concurrency', 'Determinism'],
+  },
+  {
+    id: 'ng-themeforge-1',
+    category: 'React & Angular',
+    question: 'How do you implement light/dark/system theming in Angular without a flash of the wrong theme?',
+    answer: `Use **CSS variables** keyed on a data-theme attribute on the html element. A root service holds the user's choice in a BehaviorSubject (late subscribers get the current value), resolves "system" through matchMedia('(prefers-color-scheme: dark)') and listens for live OS changes, writes the attribute and color-scheme through **Renderer2**, and persists to localStorage (ignoring tampered values and tolerating storage that throws).
+
+The **flash of unstyled content (FOUC)** happens because Angular boots after first paint. The fix is a tiny inline script in index.html that reads the stored choice and sets data-theme before first paint. I verified in real Chrome with all JavaScript bundles blocked: the inline script alone gave a dark background for an OS-dark user. The downside is that the script duplicates the resolution rule, so the two must be kept in sync.`,
+    tags: ['Angular', 'Theming', 'CSS Variables', 'FOUC'],
+  },
+  {
+    id: 'ng-themeforge-2',
+    category: 'React & Angular',
+    question: 'Why inject storage and matchMedia instead of using window directly?',
+    answer: `Tokens like THEME_STORAGE and MATCH_MEDIA make the service **testable** (fake storage, a fake MediaQueryList that I can flip) and **safe**: reading localStorage can throw (blocked cookies, private mode), and window does not exist during server rendering. A null storage or a throwing one simply means "not persisted", never a crash.
+
+It is also what allowed me to test live OS changes and listener cleanup on destroy deterministically, and to kill mutants such as "listener never removed".`,
+    tags: ['Dependency Injection', 'Testability', 'Angular'],
+  },
+  {
+    id: 'dsa-discountzone-1',
+    category: 'DSA',
+    question: 'How does lazy propagation make range-update plus range-sum O(log n)?',
+    answer: `A segment tree stores the sum of each segment. A range add that fully covers a node updates that node's sum (add delta x length) and stores the delta in a **lazy tag**, instead of walking down to every leaf. The tag means "my children still owe this update". Before descending through a node for any later operation, **push** the tag to its two children and clear it.
+
+Typical bugs: forgetting to push before descending (stale children), overwriting the tag instead of accumulating, not clearing it after pushing, and forgetting to multiply by segment length. Each was a mutant I wrote and the tests (73, including 60 random runs against a naive list) caught all seven.
+
+Measured: for n = 100,000 and 500 mixed operations, 39x faster than the naive list; at n = 1,000 the tree was actually 0.6x (slower), because Python recursion overhead beats C-level list slicing on small inputs.`,
+    tags: ['Segment Tree', 'Lazy Propagation', 'Range Queries'],
+  },
+  {
+    id: 'dsa-discountzone-2',
+    category: 'DSA',
+    question: 'Segment tree, Fenwick tree or prefix sums: how do you choose?',
+    answer: `**Prefix sums:** static array, O(1) range sum, O(n) per update.
+**Fenwick (BIT):** point update and prefix/range sum in O(log n), tiny code; range update with range sum needs two BITs.
+**Segment tree:** the general tool: range update (with lazy), range min/max, custom merges; more code and memory (about 4n).
+
+If updates are rare, prefix sums rebuilt occasionally can win. If you only need point update plus range sum, a Fenwick tree is simpler. Use the segment tree when the operation is not just a sum or when you need range updates with queries.`,
+    tags: ['Segment Tree', 'Fenwick Tree', 'Data Structures'],
+  },
+  {
+    id: 'sd-pulsefeed-1',
+    category: 'System Design',
+    question: 'How does Server-Sent Events handle reconnects and missed messages?',
+    answer: `The server tags each event with id:. When the connection drops, the browser's EventSource **reconnects automatically** (after the retry: delay the server suggests) and sends the last id it saw in the **Last-Event-ID** header. The server replays everything after that id from a bounded ring buffer, registering the live subscription in the same synchronous step so nothing is lost or duplicated between replay and live.
+
+If the client's id is older than the buffer, the server sends a resync event (with no id, so it does not move the resume point) and the client should refetch state. I verified in real Chrome: with the network emulated offline, an event was published, then the network returned, EventSource reconnected by itself and the missed event appeared.
+
+Limits: ids reset if the server restarts (needs persistent ids), and multiple server instances need a shared fan-out (Redis or similar).`,
+    tags: ['SSE', 'Last-Event-ID', 'Streaming', 'Reconnection'],
+  },
+  {
+    id: 'sd-pulsefeed-2',
+    category: 'System Design',
+    question: 'SSE versus WebSockets versus polling: what are the trade-offs, and how do you protect an SSE server?',
+    answer: `**SSE:** one-way server to client over plain HTTP, built-in reconnect and resume, works through most proxies, text only, about 6 connections per browser per domain on HTTP/1.1 (not an issue on HTTP/2). **WebSocket:** two-way and binary, but you build reconnection, resume and heartbeats yourself, and some proxies are hostile. **Polling:** simplest, but wasteful and slow.
+
+Protecting the server: a **heartbeat** comment so idle connections are not closed by proxies, a **bounded queue per subscriber** (a slow client is dropped, so memory stays bounded), a subscriber **cap** (503), payload size limits, authenticated publishing, and newline handling so payloads cannot inject extra fields or fake events (multi-line data becomes multiple data: lines). Native EventSource cannot set headers, so authentication of the stream itself needs cookies or a signed token in the URL.`,
+    tags: ['SSE', 'WebSocket', 'Security', 'Backpressure'],
+  },
+  {
+    id: 'sd-miniredis-1',
+    category: 'System Design',
+    question: 'How does the Redis wire protocol (RESP) work, and what must a server do about TCP fragmentation and pipelining?',
+    answer: `RESP2 commands are arrays of bulk strings: *3\\r\\n$3\\r\\nSET\\r\\n$1\\r\\nk\\r\\n$1\\r\\nv\\r\\n. Replies start with +OK (simple string), -ERR (error), :n (integer), $len (bulk, $-1 for null) or *n (array).
+
+TCP is a **byte stream**, not messages: one read can hold half a command, or ten. The parser therefore returns "incomplete" until a whole command is buffered, and a loop drains every complete command in the buffer (**pipelining**) and answers in order. I tested the parser at every possible split point and by dribbling 3 bytes at a time over a real socket.
+
+Because the server is single-threaded per event loop, each command runs to completion, which is why INCR and SET NX are atomic. Defensive limits (max 1,024 arguments, 1 MB per value, header length, buffered bytes per connection) stop a hostile client from exhausting memory.`,
+    tags: ['Redis', 'RESP', 'TCP', 'Pipelining'],
+  },
+  {
+    id: 'sd-miniredis-2',
+    category: 'System Design',
+    question: 'How does Redis expire keys, and why does it need both lazy and active expiry?',
+    answer: `**Lazy expiry:** a key is checked when it is accessed; if its deadline passed, delete it and answer "missing". Cheap and exact, but a key nobody reads would sit in memory forever.
+
+**Active expiry:** periodically sample a few keys that have a TTL and delete the expired ones; if more than 25% of the sample was expired, repeat immediately. This bounds memory without scanning everything.
+
+I implemented both with an injectable clock. A test caught that my first single-round sweep was too weak (it removed only about 20 keys per cycle when hundreds were expired). Compatibility check: the official redis-py client (ping, set with nx/ex, ttl, incr, delete, pipeline without transactions) worked against my server. Not implemented: MULTI/EXEC, general Lua, pub/sub, other types.`,
+    tags: ['Redis', 'TTL', 'Expiry', 'Memory'],
+  },
+  {
+    id: 'dsa-indexcraft-1',
+    category: 'DSA',
+    question: 'Why do databases use B-Trees instead of binary search trees?',
+    answer: `A disk or page read costs far more than comparing keys, so the goal is **fewest page reads per lookup**. A B-Tree node holds many keys (a node is sized to a page), so the fan-out is large and the tree is very shallow. Measured with my implementation: 1,000,000 keys give a height of 4 with minimum degree 50 and 3 with degree 200, versus about 20 levels for a balanced binary tree.
+
+All leaves are at the same depth and every non-root node keeps at least t-1 keys, so lookups are O(log n) with a big base. Insert uses **proactive splitting**: split any full node on the way down, so one top-down pass suffices; only a root split grows the tree, by one level.`,
+    tags: ['B-Tree', 'Database Indexes', 'Disk I/O'],
+  },
+  {
+    id: 'dsa-indexcraft-2',
+    category: 'DSA',
+    question: 'What invariants should a B-Tree test check after every insert?',
+    answer: `Write a validate() that asserts: each node has at most 2t-1 keys and (except the root) at least t-1; keys inside a node are strictly sorted; every key lies inside the range set by its parent's separators; an internal node with k keys has k+1 children; all leaves are at the same depth; and the stored size matches the number of keys. Then call it after **every** insert in many random and sorted orders, and compare contents with a dict oracle.
+
+Also test the checker itself: I corrupted a node on purpose and confirmed validate() raises. What I did not build: delete (borrow and merge), B+Tree leaf links and disk persistence.`,
+    tags: ['Invariants', 'B-Tree', 'Testing'],
+  },
+  {
+    id: 'sd-queuescale-1',
+    category: 'System Design',
+    question: 'How do you autoscale queue workers, and how do you stop the autoscaler from flapping?',
+    answer: `Size the pool from **queue depth**: desired = ceil(depth / messages_per_worker), the same idea as the Kubernetes HPA formula, clamped to min and max. Flapping comes from noisy input, so add guard rails: a **tolerance band** (do nothing within about 10% of target), a **step cap** on scale-up, and a **scale-down stabilization window** (shrink only to the highest recommendation of the last N seconds, as HPA does). My flapping test, with the load alternating every tick, caused at most 4 changes in 120 ticks.
+
+If the metric source is down, **do not assume the queue is empty**: keep the current size. In simulation (burst of 400 msg/s on a 20 msg/s base) the autoscaler drained the queue using about 27% of the worker-seconds of a static peak-sized pool, but the backlog still peaked at 6,075 because new workers take time to boot.
+
+Not verified: no Kubernetes or Redis was available, so the kubectl and Redis parts were only tested with fakes. In production, KEDA does this natively.`,
+    tags: ['Autoscaling', 'Kubernetes', 'HPA', 'Queues'],
+  },
+  {
+    id: 'sd-queuescale-2',
+    category: 'System Design',
+    question: 'What should you worry about when a controller shells out to kubectl or an API to scale things?',
+    answer: `**Injection:** build the command as an argument list (never through a shell) and validate names against Kubernetes naming rules; I tested hostile names like "a;rm -rf /" and flag-like values. **Least privilege:** the controller's role may only update deployments/scale for the one deployment, not the whole namespace. **Failure handling:** a timeout on the call, count errors, and leave the recorded state unchanged if the call failed. **Safe default:** dry-run mode that only prints what it would do, with an explicit flag to apply. And scale-down must be graceful: workers should finish the current job on SIGTERM.`,
+    tags: ['Security', 'Least Privilege', 'Kubernetes'],
+  },
+  {
+    id: 'vue-directivekit-1',
+    category: 'Vue',
+    question: 'How would you write a robust v-click-outside directive?',
+    answer: `Listen on **document in the capture phase**, so a component that calls stopPropagation() cannot hide outside clicks. Decide "inside" with **event.composedPath()**, computed at dispatch time, instead of el.contains(target), because another handler may have removed the clicked node by then. Use pointerdown rather than click so it also works for touch and closes before focus moves. Always call the **latest** handler (update it in the updated hook instead of re-adding listeners), ignore a non-function value, and clean up in unmounted, including the case where it unmounts before it armed itself.
+
+All of these have tests in jsdom, and I confirmed in real Chrome that the menu stays open after the opening click and after a click inside, and closes on an outside click.`,
+    tags: ['Vue Directives', 'Event Handling', 'Capture Phase'],
+  },
+  {
+    id: 'vue-directivekit-2',
+    category: 'Vue',
+    question: 'Is a v-permission directive a security feature?',
+    answer: `No. It is UX. The markup and the data stay in the browser, and anyone can edit the store or call the API directly. Every protected action must be checked on the server.
+
+Implementation lesson from my build: my first version **removed** the element and left a comment placeholder. That broke Vue itself: when the element was later removed or swapped by v-if, Vue looked up el.parentNode, found null and threw. A directive must not detach a node that Vue owns. The directive now hides the element and makes it inert (hidden, display none, inert, aria-hidden), and restores the original attributes when permission is granted. For markup that must not exist in the DOM at all, use v-if with a can() helper.`,
+    tags: ['Authorization', 'Vue Directives', 'Security'],
+  },
+  {
+    id: 'dsa-nearme-1',
+    category: 'DSA',
+    question: 'How does a KD-tree find the k nearest neighbours, and why does it stop working in high dimensions?',
+    answer: `Build by splitting on the median along cycling axes. To query, descend toward the query point, keep the best k in a max-heap, and on the way back **visit the far side only if the splitting plane is closer than the current k-th best distance**; that pruning is what makes it fast.
+
+Measured (2-D, k = 5): 100,000 points, 0.09 ms per query versus 123 ms for brute force (about 1,300x), visiting about 38 nodes. But the fraction of nodes visited grows with dimension: 0.3% in 2-D, 20% in 8-D and **99.8% in 16-D**, where the tree is just a slow linear scan (the curse of dimensionality). For high dimensions use approximate methods (HNSW, LSH).`,
+    tags: ['KD-Tree', 'Nearest Neighbour', 'Curse of Dimensionality'],
+  },
+  {
+    id: 'dsa-nearme-2',
+    category: 'DSA',
+    question: 'Why not just put latitude and longitude into a 2-D KD-tree?',
+    answer: `Because lat/lon space is not Euclidean. Longitude wraps at the date line (-179.5 and +179.5 are close on Earth but far in coordinates), and a degree of longitude shrinks towards the poles. In my tests, raw coordinates made Honolulu look closer than Fiji for a point just west of the date line.
+
+Fix: convert each point to **3-D unit-sphere coordinates**. Straight-line (chord) distance then ranks neighbours exactly like great-circle distance, with no wrap-around, and you convert the chord back to kilometres at the end (checked against haversine). Earth is treated as a sphere, so there is up to about 0.5% error compared with the real ellipsoid.`,
+    tags: ['Geospatial', 'Haversine', 'KD-Tree'],
+  },
+  {
+    id: 'sd-cronlock-1',
+    category: 'System Design',
+    question: 'Why is SET key value NX PX atomic, and why is "check, then set" broken?',
+    answer: `With "if not EXISTS then SET" two replicas can both see "not locked" before either writes, and both proceed. SET ... NX does the check and the write as **one command**, and Redis executes commands one at a time, so exactly one caller gets OK. My test had 20 threads racing for one key, 15 rounds, and there was always exactly one winner; a check-then-set mutant was caught.
+
+Add an expiry (PX), because a crashed holder cannot unlock; the TTL is the self-healing. It must be longer than the job's normal runtime and shorter than the cycle. A lock with no useful expiry ran the job once and then never again in my simulation.`,
+    tags: ['Distributed Locks', 'Redis', 'Atomicity', 'TTL'],
+  },
+  {
+    id: 'sd-cronlock-2',
+    category: 'System Design',
+    question: 'What can still go wrong with a Redis lock for scheduled jobs?',
+    answer: `1. **Late release deletes someone else's lock:** if A's job outlives its TTL and B takes over, A's plain DEL removes B's lock. Release with a **Lua compare-and-delete** on a per-attempt token (tested: safe release left B alone, plain DEL let a third replica in).
+2. **Release-after-job lets laggards re-run it:** if replicas' timers differ by more than the job's duration, a replica that fires after the release takes the lock again; my simulation showed the job running twice or more per cycle. Fix: do not release (let the TTL cover the window), or use one key per scheduled slot.
+3. **Slot id from a jittered clock:** it split a window in my first version; use the nominal slot.
+4. **Job longer than the TTL:** two executions overlap. Use a fencing token checked by the resource, or renew the lock.
+5. **Crash loses that cycle's run** (at-most-once).
+
+Beyond one Redis: Redlock has well-known criticisms; for correctness-critical work use consensus (etcd, ZooKeeper) or a DB row. Alternatives: Kubernetes leader election or a single scheduler service.`,
+    tags: ['Distributed Locks', 'Fencing', 'Redlock', 'Cron'],
+  },
+  {
+    id: 'ng-formflow-1',
+    category: 'React & Angular',
+    question: 'How do you build a multi-step Angular form with shared state, without NgRx?',
+    answer: `A root service holds the draft in a **signal**; updateStep merges and sanitises partial data and persists it. Each step is its own Reactive Form that **patches its initial values from the service** and **pushes changes back** (so partial drafts survive a refresh), keeping validation local. Validation lives in pure functions shared by the forms, the guards and submit().
+
+**Route guards** (CanActivateFn) send a directly typed URL back to the first incomplete step; hiding the Next button does not stop that. Guards run on navigation only, so submit() re-validates too. I tested this in Chrome headless (23 tests) and in a real browser: typing #/step/3 on a fresh start lands on step 1, a refresh restores the draft, and editing in a second tab updated the first through the storage event.
+
+Reach for NgRx when many state slices interact, you need devtools or time travel, or a large team needs an enforced pattern, not for any shared state.`,
+    tags: ['Angular', 'Signals', 'Reactive Forms', 'Route Guards'],
+  },
+  {
+    id: 'ng-formflow-2',
+    category: 'React & Angular',
+    question: 'What are the risks of persisting a form draft in localStorage?',
+    answer: `The stored JSON is **untrusted**: the user or another script can edit it, so parse it defensively and sanitise types and lengths (junk falls back to an empty draft). Storage can throw (private mode, quota), so persist inside try/catch and keep working in memory. It is plain text and readable by any script on the origin, so do not store secrets or sensitive personal data, or consider not persisting those fields.
+
+Clear it on **successful** submit only, so a failed submit keeps the draft. Across tabs use the storage event (last write wins) and decide about conflicts. If the draft must follow the user across devices, a draft API is the right trade-off despite the network round trip.`,
+    tags: ['localStorage', 'Security', 'Persistence'],
+  },
+  {
+    id: 'dsa-inversion-1',
+    category: 'DSA',
+    question: 'How do you count inversions in O(n log n)?',
+    answer: `Augment merge sort. While merging sorted left and right halves, if the next element comes from the **right** half before the remaining left elements, it is smaller than **all** remaining left elements (the left half is sorted), so add (left length - i) to the count in O(1) instead of counting pairs one at a time. On equal values take the left one first, because equal pairs are not inversions (strict >).
+
+I tested against brute force on all 120 permutations of 5 and on random arrays with many duplicates, plus a 300,000-element reversed array whose answer must be exactly n(n-1)/2. Measured: n = 10,000 took 4.8 s brute force versus 0.03 s; n = 1,000,000 took about 5.8 s. The bottom-up (iterative) version avoids recursion limits. A Fenwick tree over compressed ranks is the other classic way.`,
+    tags: ['Merge Sort', 'Inversions', 'Divide and Conquer'],
+  },
+  {
+    id: 'dsa-inversion-2',
+    category: 'DSA',
+    question: 'How are inversions related to minimum adjacent swaps and to ranking correlation?',
+    answer: `Each swap of two adjacent elements fixes exactly one inversion, and a sorted array has none, so the minimum number of adjacent swaps to sort an array **equals** its inversion count (I confirmed it against a bubble-sort swap counter).
+
+For two rankings of the same items, relabel the items by their position in the second ranking and count inversions of the first: that is the **Kendall tau distance**, the number of pairs the rankings disagree on. The correlation is 1 - 2d / (n(n-1)/2), which is +1 for identical and -1 for reversed rankings. Counts can exceed 32 bits (about 5 x 10^11 for a million items), a classic overflow bug in languages with fixed-size ints.`,
+    tags: ['Kendall Tau', 'Ranking', 'Inversions'],
+  },
 ];
 
 // ─── Category config ──────────────────────────────────────────────────────────

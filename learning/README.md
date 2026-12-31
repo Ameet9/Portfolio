@@ -2,16 +2,18 @@
 # Learning projects
 
 Every project here has its own README with how to run it, what was measured, and what was **not** verified.
-163 projects with READMEs across 8 areas.
+187 projects with READMEs across 9 areas.
 
 ## angular
 
 | Project | What it is |
 |---|---|
+| .ffo | _no README yet_ |
 | [auth-interceptor](angular/auth-interceptor/README.md) | **Angular Auto-Refreshing Auth Interceptor** — This project demonstrates a production-ready HTTP Interceptor for Angular that automatically refreshes an expired access token using a refresh token, and robustly handles concurrent requests using an RxJS lock (Behavi… |
 | [component-forge](angular/component-forge/README.md) | **ComponentForge: standalone mini UI library** — Three standalone components (no NgModules) built around content projection. |
 | [crypto-ticker](angular/crypto-ticker/README.md) | **Live Crypto Ticker Dashboard** — A real-time cryptocurrency dashboard built with Angular 18 that fetches and displays the current prices of popular cryptocurrencies, using RxJS for data stream management. |
 | [dynamic-form](angular/dynamic-form/README.md) | **Angular Dynamic Form Builder** — This project is a dynamic form builder built with Angular 18 using standalone components and the Reactive Forms module. It takes a JSON schema and generates a form dynamically, applying standard and custom validations. |
+| [form-flow](angular/form-flow/README.md) | **FormFlow** — A 3-step job-application wizard (Personal → Experience → Review & submit) for Angular 18, with one signal-based service as the shared store (no NgRx). |
 | [gatekeeper](angular/gatekeeper/README.md) | **Gatekeeper: lazy routes, guards and a resolver (Angular standalone)** — canMatch -> canActivate -> resolve -> component. Each step can stop or redirect, so the component never renders half-loaded or unauthorized. |
 | [jobhunt-tracker](angular/jobhunt-tracker/README.md) | **Angular 18 JobHunt Tracker** — A standalone Angular application to track job applications, demonstrating the use of Reactive Forms, Custom Validators, and HTTP Interceptors. |
 | [live-search](angular/live-search/README.md) | **Angular Live Search** — This is a modern Angular standalone application demonstrating how to build a robust live search feature using RxJS. |
@@ -22,6 +24,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [stock-ticker](angular/stock-ticker/README.md) | **Real-Time Stock Ticker Dashboard** — A Real-Time Stock Ticker Dashboard built with Angular 18 and RxJS. It displays a simulated list of stocks with prices that update every 2 seconds. The app includes a real-time search box to filter stocks by symbol. |
 | [survey-builder](angular/survey-builder/README.md) | **Angular Survey Builder (Reactive Forms + nested FormArray)** — Add text / number / multiple-choice questions at runtime, reorder or remove them, and submit. Standalone component, Angular 18, typed Reactive Forms. |
 | [task-board](angular/task-board/README.md) | **Task Board: Angular CDK virtual scroll + drag and drop** — 5,000 tasks in a <cdk-virtual-scroll-viewport>, reorderable by drag, filterable by status, order persisted to localStorage. |
+| [theme-forge](angular/theme-forge/README.md) | **ThemeForge** — Light / dark / system theme switching for Angular, built on CSS variables. |
 | [widget-dashboard](angular/widget-dashboard/README.md) | **Dynamic Widget Dashboard (Angular)** — Widgets (stats, to-do, weather) are created, configured and destroyed at runtime from a config array, with no widget hard-coded in the template. |
 | [widget-dock](angular/widget-dock/README.md) | **WidgetDock — dynamic Angular components, safely** — A dock that creates widgets at runtime from a registry using ViewContainerRef.createComponent, feeds them inputs with |
 | [zoneless-lab](angular/zoneless-lab/README.md) | **Zoneless Change Detection Lab (Angular 18)** — The same 20-widget dashboard built three ways, instrumented to count change-detection cycles and widget view checks, so the Zone.js versus zoneless difference is a measurement, not a claim. Each widget updates itself… |
@@ -44,16 +47,21 @@ Every project here has its own README with how to run it, what was measured, and
 | [bloom-filter](dsa/bloom-filter/README.md) | **Bloom filter from scratch: a duplicate-username checker** — "Definitely not seen" or "probably seen", never a false "no", in fixed memory. |
 | [brightest-region](dsa/brightest-region/README.md) | **Brightest Region Finder: Kadane's algorithm in 1D and 2D** — Needs Pillow for the image part only (kadane.py has no dependencies). |
 | [capacity-planner](dsa/capacity-planner/README.md) | **Delivery Capacity Planner (Binary Search on the Answer)** — Binary search runs over *possible capacities*, not the input array. It works because can_ship(capacity) is monotonic: once a capacity is enough, every larger one is too. |
+| [change-master](dsa/change-master/README.md) | **ChangeMaster — Coin Change, brute force → memo → table, plus counting ways** — Greedy fails: min_coins(6, [1,3,4]) is 3+3 (2 coins); largest-first gives 4+1+1 (3). |
 | [circuit-scout](dsa/circuit-scout/README.md) | **CircuitScout — find circular dependencies (Tarjan SCC)** — Scans .py (via ast, resolving absolute and relative imports, from pkg import module) and .ts/.tsx/.js/.jsx/.mjs/.vue |
+| [city-scape](dsa/city-scape/README.md) | **CityScape — Trapping Rain Water, three ways** — water[i] = max(0, min(maxLeft[i], maxRight[i]) - height[i]) (the left/right maxima include the building itself, so the bound is never below it). |
 | [compass](dsa/compass/README.md) | **Compass: BFS vs Dijkstra vs A* on a grid** — One engine, three algorithms. dijkstra is literally astar with h = 0, which is the "A* generalises Dijkstra" answer made concrete. bfs is the independent baseline. |
 | [daily-temperatures](dsa/daily-temperatures/README.md) | **Daily Temperatures** — This project solves the "Daily Temperatures" problem, where given an array of temperatures, the goal is to calculate the number of days you have to wait until a warmer temperature. If there is no future day for which… |
 | [dijkstra](dsa/dijkstra/README.md) | **Dijkstra's Flight Route Optimizer** — This project implements Dijkstra's Algorithm to find the shortest (cheapest) paths between nodes in a graph. In our scenario, the graph represents a flight network where nodes are cities and edges are flights with a d… |
+| [discount-zone](dsa/discount-zone/README.md) | **DiscountZone** — Segment tree with lazy propagation: range_add(l, r, delta) ("discount items l..r") and range_sum(l, r) ("total value of l..r"), both O(log n). Indices are 0-based, inclusive. |
 | [fenwick-tree](dsa/fenwick-tree/README.md) | **Fenwick Tree (Binary Indexed Tree)** — A Fenwick Tree or Binary Indexed Tree (BIT) is a data structure that can efficiently update elements and calculate prefix sums in an array of numbers. It balances the time complexity of both operations to O(log N). |
 | [flow-max](dsa/flow-max/README.md) | **FlowMax: network bandwidth allocator (max-flow)** — Input is one from to capacity per line. Output is the max flow, the saturated links (your real bottlenecks) and the min cut. |
 | [floyd-warshall](dsa/floyd-warshall/README.md) | **Floyd-Warshall: all-pairs latency across a service mesh** — Shortest latency between every pair of services, the actual route (via a next-hop matrix), and negative-cycle detection. |
 | [grid-traversal](dsa/grid-traversal/README.md) | **Number of Islands** — The Number of Islands problem is a classic algorithmic challenge in grid traversal. Given an m x n 2D binary grid representing a map of '1's (land) and '0's (water), the task is to return the number of islands. |
 | [heap](dsa/heap/README.md) | **Min-Heap and Meeting Rooms II** — This project demonstrates the implementation of a Min-Heap data structure from scratch and uses it to efficiently solve the "Meeting Rooms II" algorithmic problem. |
 | [huffman](dsa/huffman/README.md) | **ShrinkIt: a Huffman-coding file compressor** — Counts byte frequencies, builds an optimal prefix code with a min-heap, packs the encoded bits into real bytes, and restores the original exactly. Works on any file (it codes bytes, not characters). |
+| [index-craft](dsa/index-craft/README.md) | **IndexCraft** — An in-memory B-Tree (the structure behind most database indexes), minimum degree t: every non-root node holds t-1 .. 2t-1 sorted keys, an internal node with k keys has k+1 children, all leaves are at the same depth. |
+| [inversion-count](dsa/inversion-count/README.md) | **InversionCount** — An inversion is a pair i < j with a[i] > a[j]. The count says how far an array is from sorted (0 = sorted, n(n−1)/2 = reversed), and it equals the minimum number of adjacent swaps needed to sort it. |
 | [kmp-highlighter](dsa/kmp-highlighter/README.md) | **KMP Substring Highlighter** — Naive search re-scans after a mismatch (O(n*m) on aaa...b). KMP precomputes lps for the pattern: the longest *proper* prefix that is also a suffix. On a mismatch the pattern pointer falls back to lps[j-1] instead of 0… |
 | [lcs-diff](dsa/lcs-diff/README.md) | **LCS-based Diff Tool** — This project implements a simplified file difference (diff) tool similar to git diff, utilizing the Longest Common Subsequence (LCS) dynamic programming algorithm. The LCS allows us to identify the lines that have not… |
 | [leaderboard-engine](dsa/leaderboard-engine/README.md) | **Leaderboard Engine: Fenwick trees for live ranks** — Update a player's score and ask "what is the total score of everyone ranked below rank r?" in O(log M), no sorting. |
@@ -67,9 +75,11 @@ Every project here has its own README with how to run it, what was measured, and
 | [merge-k-logs](dsa/merge-k-logs/README.md) | **Merge K Sorted Logs** — This project implements and benchmarks the "Merge K Sorted Lists" pattern, specifically applied to merging large, time-stamped log files from distributed services. |
 | [monotonic-stack](dsa/monotonic-stack/README.md) | **Stock Span Analyzer (Monotonic Stack)** — This project implements the "Online Stock Span" problem using a Monotonic Stack to achieve amortized O(1) time complexity per next() operation (overall O(n) for n elements). It also includes the related "Next Greater… |
 | [n-queens-visualizer](dsa/n-queens-visualizer/README.md) | **N-Queens Visualizer with Backtracking Trace** — Solves N-Queens while printing every placement, dead end and backtrack on an ASCII board, then reports solution and backtrack counts. A bitmask solver shows the "make it faster" follow-up. |
+| [near-me](dsa/near-me/README.md) | **NearMe** — k-nearest-neighbour search with a KD-tree, plus a geographic wrapper ("places near me"). |
 | [net-guard](dsa/net-guard/README.md) | **NetGuard: critical connections (bridges) and critical servers (articulation points)** — Finds every single point of failure in a network with Tarjan's low-link DFS, in one pass, O(V+E). |
 | [net-lay](dsa/net-lay/README.md) | **NetLay: cheapest network layout with Prim's algorithm** — Connects every site (office, datacenter, switch) with the cheapest set of links, a minimum spanning tree. Two Prim's implementations (heap for sparse graphs, array for dense ones) plus Kruskal as an independent oracle… |
 | [org-chart-lca](dsa/org-chart-lca/README.md) | **Org Chart Lowest Common Ancestor** — Finds the closest shared manager of two employees in a general (N-ary) tree, three ways, cross-validated against each other. |
+| [overlap-hawk](dsa/overlap-hawk/README.md) | **OverlapHawk** — Interval tree: a treap (balanced BST) ordered by (start, end), where every node stores the max end in its subtree. That one extra number lets a search skip whole subtrees. |
 | [quickselect-topk](dsa/quickselect-topk/README.md) | **Quickselect Top-K Finder** — Counts words in a file and reports the K most frequent, using three methods that are cross-checked against each other. |
 | [rain-catcher](dsa/rain-catcher/README.md) | **RainCatcher: Trapping Rain Water, four ways** — (dsa/trapping-rain-water from Sept 27 has brute force and two-pointer only; this adds prefix/suffix arrays, a monotonic stack, validation, an oracle-style test suite and a larger benchmark.) |
 | [range-scope](dsa/range-scope/README.md) | **RangeScope: O(1) range-minimum queries with a Sparse Table** — Answers "what was the minimum in [l, r]?" in constant time after an O(n log n) build, for data that never changes. A segment tree is included for comparison, because "sparse table or segment tree?" is the real intervi… |
@@ -93,7 +103,14 @@ Every project here has its own README with how to run it, what was measured, and
 | [trie](dsa/trie/README.md) | **Trie (Prefix Tree) Autocomplete** — This project implements a Trie data structure from scratch in Python, specifically tailored for an autocomplete engine. |
 | [trie-autocomplete](dsa/trie-autocomplete/README.md) | **Trie Autocomplete** — This project demonstrates a Trie (Prefix Tree) data structure for implementing an efficient autocomplete feature. |
 | [union-find](dsa/union-find/README.md) | **Union-Find (Disjoint Set Union)** — This project provides a professional, production-ready implementation of the Union-Find (also known as Disjoint Set Union or DSU) data structure. |
+| [word-guard](dsa/word-guard/README.md) | **WordGuard — multi-pattern scanner (Aho-Corasick)** — Feed it banned words or alert phrases; one pass over the text reports every occurrence (overlapping ones too) with position and pattern. |
 | [zen-match](dsa/zen-match/README.md) | **ZenMatch: multi-pattern search with the Z-algorithm** — Implements the Z-function from scratch (for every position, the length of the longest substring starting there that matches a prefix of the string), uses it to find every occurrence of a pattern in a text, and then me… |
+
+## fastapi
+
+| Project | What it is |
+|---|---|
+| [pulse-feed](fastapi/pulse-feed/README.md) | **PulseFeed** — Server-Sent Events (SSE) with FastAPI: one-way server → browser push over plain HTTP, with reconnect and replay. |
 
 ## javascript
 
@@ -105,8 +122,10 @@ Every project here has its own README with how to run it, what was measured, and
 | Project | What it is |
 |---|---|
 | [async-task-queue](python/async-task-queue/README.md) | **Async Task Queue** — A high-performance asynchronous task queue implemented in Python using asyncio and FastAPI. This project demonstrates the Producer-Consumer pattern, concurrency in Python, and robust error handling mechanisms like exp… |
+| [backpressure-lab](python/backpressure-lab/README.md) | **BackpressureLab** — One fast producer, one slow consumer, three policies on the same instrumented queue.Queue: |
 | [expense-tracker](python/expense-tracker/README.md) | **JWT-Authenticated Expense Tracker API** — This is a secure, RESTful API for tracking personal expenses. It allows users to register, authenticate, and manage their expenses. Every expense is tied to the authenticated user, preventing unauthorized access to ot… |
 | flagforge | _no README yet_ |
+| [injecto-py](python/injecto-py/README.md) | **InjectoPy — a mini dependency-injection container** — before_after.py shows the pain (a class that builds its own SmtpEmailClient cannot be tested without sending mail) and the manual fix |
 | [middleware-pipeline](python/middleware-pipeline/README.md) | **Middleware Pipeline from Scratch** — A mini framework core (MiniApp) with an Express/Django-style middleware chain: middleware(request, next). Each layer can pass through, modify, or short-circuit (Chain of Responsibility). |
 | [migrate-lite](python/migrate-lite/README.md) | **MigrateLite: a database migration CLI from scratch (SQLite)** — A small Alembic/Flyway. The database records its own history, so the tool is stateless and safe to re-run. |
 | [minissg](python/minissg/README.md) | **MiniSSG: Markdown -> static site** — Posts are posts/*.md with frontmatter (title, date: 2026-11-04). templates/ holds base.html (layout), post.html, index.html. |
@@ -124,6 +143,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [chunkup](react/chunkup/README.md) | **ChunkUp: a resumable chunked file uploader (React + a tiny FastAPI server)** — Slices a file into chunks, uploads 3 at a time, retries each chunk with backoff, and can resume after a pause, a failure or a page reload, sending only what the server doesn't already have. |
 | [compound-components](react/compound-components/README.md) | **React Compound Component Pattern** — This project demonstrates the Compound Component Pattern in React, showcasing how to build flexible and expressive component APIs. |
 | [cursor-sync](react/cursor-sync/README.md) | **CursorSync: live multiplayer cursors over WebSockets** — A React hook (useCursorSync) plus a small Node relay server. Open the page in two windows and each sees the other's cursor move in real time. Positions are sent as fractions of the stage (0 to 1), so different window… |
+| [flow-gate](react/flow-gate/README.md) | **FlowGate** — A tiny useStateMachine hook on top of useReducer. The machine is data ({ state: { on: { EVENT: 'next' } } }), the transition is a pure function, and events that are not allowed in the current state are silently ignore… |
 | [hooks-demo](react/hooks-demo/README.md) | **React Hooks Mini-Library** — This project is a demonstration of how to build and integrate custom React hooks into a robust application. It features a searchable, infinitely-scrolling GitHub repository explorer. |
 | [infinite-scroll](react/infinite-scroll/README.md) | **Infinite Scroll with React Custom Hook** — This project demonstrates a reusable useInfiniteScroll custom hook in React, built using TypeScript and Vite. It fetches data from the JSONPlaceholder API. |
 | [optimistic-comments](react/optimistic-comments/README.md) | **React 19 Optimistic Comments Feed** — A production-grade demonstration of Optimistic UI, React 19 Concurrent Actions, and Compensating Transactions built with React 19, TypeScript, and Vite. |
@@ -134,6 +154,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [tiny-store](react/tiny-store/README.md) | **TinyStore — a Zustand-style store on `useSyncExternalStore` (React 18)** — ~100 lines: createStore, useStore(store, selector, isEqual?), shallowEqual, logger and persist middleware. |
 | [use-form](react/use-form/README.md) | **useForm: a form hook built from scratch (React + TypeScript)** — Field values, per-field sync validation, touched / dirty tracking, and debounced async validation with stale-response protection, driving a signup form. |
 | [websocket-ticker](react/websocket-ticker/README.md) | **React Auto-Reconnecting WebSocket Ticker** — This project demonstrates a React frontend connected to a Python WebSocket server that broadcasts live ticker prices. It showcases handling persistent real-time connections, graceful error recovery using exponential b… |
+| [window-pane](react/window-pane/README.md) | **WindowPane — list virtualization from scratch (React 18)** — Rendering 50,000 rows creates 100,000 DOM nodes. Virtualization renders only what is on screen: |
 
 ## system-design
 
@@ -151,8 +172,10 @@ Every project here has its own README with how to run it, what was measured, and
 | [connection-pool-backpressure](system-design/connection-pool-backpressure/README.md) | **Connection Pool & Backpressure Simulator** — A bounded connection pool in front of a fake slow database (time.sleep(0.5)), load-tested with far more concurrent requests than slots. Shows how a system degrades under overload and compares two strategies. |
 | [consistent-hashing](system-design/consistent-hashing/README.md) | **Consistent Hashing Implementation** — This project demonstrates a Python implementation of Consistent Hashing, a distributed systems technique used in systems like DynamoDB, Cassandra, and Memcached to distribute data efficiently while minimizing reorgani… |
 | [cqrs-orders](system-design/cqrs-orders/README.md) | **CQRS Order Service** — Writes and reads use different models in different databases, joined by an asynchronous projection. |
+| [cron-lock](system-design/cron-lock/README.md) | **CronLock** — A scheduled job ("send the daily report") that runs on every replica fires N times instead of once. CronLock makes it run once per cycle with a Redis lock, and the tests show where that guarantee breaks. |
 | [distributed-locking](system-design/distributed-locking/README.md) | **Distributed Locking Project** — This project demonstrates the need for and implementation of a distributed lock using Redis. |
 | [distributed-tracing](system-design/distributed-tracing/README.md) | **Distributed Tracing with OpenTelemetry + Jaeger** — This project demonstrates distributed tracing across multiple microservices using OpenTelemetry for instrumentation and Jaeger for trace storage and visualization. |
+| [drip-gate](system-design/drip-gate/README.md) | **DripGate — leaky-bucket traffic shaper (with a token bucket for comparison)** — Leaky bucket = a bounded FIFO plus one worker that releases one request every 1/rate seconds. Input may arrive in any burst; the bucket holds up to capacity; |
 | [durable-kv](system-design/durable-kv/README.md) | **DurableKV: a write-ahead log and crash-recovery simulator** — A tiny key-value store where every write goes to an append-only log and is fsynced before memory changes. Reopening the store rebuilds state from a snapshot plus the log. |
 | [edge-stampede](system-design/edge-stampede/README.md) | **Edge Stampede: Nginx cache, a thundering herd, and the fix** — A deliberately slow origin (2 s per product) behind an Nginx edge cache. experiment.py warms one key, waits for the TTL to expire, then fires 50 concurrent requests at it and asks the origin directly how many actually… |
 | [flagforge](system-design/flagforge/README.md) | **FlagForge: a mini feature-flag service** — Turn features on or off, or roll them out to a percentage of users, without redeploying. |
@@ -163,13 +186,17 @@ Every project here has its own README with how to run it, what was measured, and
 | [k8s-hpa](system-design/k8s-hpa/README.md) | **Kubernetes HPA Simulator** — This project demonstrates how Kubernetes Horizontal Pod Autoscaling (HPA) works. It includes a Python web application that exposes a CPU-intensive endpoint, along with the necessary Kubernetes manifests to deploy the… |
 | [k8s-self-healing](system-design/k8s-self-healing/README.md) | **Kubernetes Self-Healing Pods** — Kubernetes uses a declarative model where you define the desired state (e.g., "I want 3 replicas of my app"), and the Kubernetes control plane continuously runs a reconciliation loop to ensure the actual state matches… |
 | [ledger-replay](system-design/ledger-replay/README.md) | **LedgerReplay: an event-sourced account ledger** — No stored balance. Accounts are streams of immutable Deposited / Withdrawn events; the balance is a fold over them (state' = apply(state, event)). |
+| [ledger-stream](system-design/ledger-stream/README.md) | **LedgerStream — event sourcing with optimistic concurrency and snapshots** — The balance is never stored: it is derived by replaying an append-only event log (SQLite). Snapshots every 10 events keep reads cheap. |
 | [load-balancer](system-design/load-balancer/README.md) | **Load Balancing with Nginx** — This project is a hands-on system design demonstration of horizontal scaling, where Nginx routes traffic to multiple identical Flask application instances. It illustrates how a load balancer can distribute incoming ne… |
 | [mesh-lite](system-design/mesh-lite/README.md) | **MeshLite: a mini service-mesh sidecar** — A separate FastAPI proxy that sits in front of backends and handles cross-cutting concerns so the backends don't have to. Service A just calls its local sidecar; Service B (v1/v2) is a trivial JSON app. |
 | [mini-lsm](system-design/mini-lsm/README.md) | **MiniLSM: a log-structured merge tree key-value store** — A small LSM store: writes go to a write-ahead log and an in-memory table, which is flushed to immutable sorted files (SSTables); reads check newest to oldest, with a bloom filter per file; deletes are tombstones; comp… |
+| [mini-redis](system-design/mini-redis/README.md) | **MiniRedis** — A small Redis-compatible server speaking RESP2 over TCP, on asyncio. Real Redis clients (redis-py) can talk to it. |
 | [order-pipeline](system-design/order-pipeline/README.md) | **RabbitMQ Order Pipeline** — This project demonstrates the concept of producer-consumer decoupling using RabbitMQ. |
 | [outbox-pattern](system-design/outbox-pattern/README.md) | **Transactional Outbox Pattern** — An order service writes the order and an OrderCreated event in one database transaction; a separate poller publishes pending events to a (fake) broker and marks them PUBLISHED. |
+| [pn-counter](system-design/pn-counter/README.md) | **PN-Counter — a conflict-free distributed counter (CRDT)** — Replicas increment/decrement independently (even while partitioned) and still converge, with no coordinator and no conflict-resolution code. |
 | [pool-guard](system-design/pool-guard/README.md) | **PoolGuard: Connection Pool Exhaustion Lab** — A FastAPI service that reaches Postgres two ways, load-tested with 50 concurrent requests: |
 | [postgres-read-replica](system-design/postgres-read-replica/README.md) | **PostgreSQL Primary-Replica Streaming Replication & Query Router** — A production-grade simulation and architectural blueprint demonstrating PostgreSQL 16 Physical Streaming Replication, horizontal read scaling, replication lag measurement, and intelligent query routing with Read-Your-… |
+| [queue-scale](system-design/queue-scale/README.md) | **QueueScale** — An HPA-style autoscaler driven by queue depth: more backlog → more workers, drained → fewer, without flapping. |
 | [quorum-kv](system-design/quorum-kv/README.md) | **QuorumKV: Dynamo-style tunable consistency** — Five in-memory nodes, a replication factor N, and per-operation quorums W (write acks needed) and R (replies needed). Tune them and watch consistency, availability and latency trade off. |
 | [quota-guard](system-design/quota-guard/README.md) | **QuotaGuard: multi-tenant fair queuing** — One shared worker pool (2 workers x 50 ms of "work" per request, about 40 req/s). Tenants identify via X-Tenant-ID. Tenant a sends 10x the traffic of b and c. |
 | [raft-lite](system-design/raft-lite/README.md) | **RaftLite — leader election and log replication, simulated** — The core of Raft in ~250 lines of Python on a deterministic simulated network (seeded latency, drops, crashes, |
@@ -184,6 +211,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [shadow-mirror](system-design/shadow-mirror/README.md) | **ShadowMirror: test a new version on live traffic without risking users** — A mirroring layer that serves every request from the primary and sends a copy to a shadow (the new version) afterwards. The user always gets the primary's answer; the shadow's answer is only compared and counted. It f… |
 | [sharding-router](system-design/sharding-router/README.md) | **Database Sharding Router** — An application-layer router that picks one of N SQLite files (shards) per user_id. |
 | [shed-guard](system-design/shed-guard/README.md) | **ShedGuard: a backpressure gateway that sheds load instead of queueing forever** — A FastAPI gateway in front of slow work (simulated at 0.5 to 2 s). It admits a bounded backlog, serves it by priority, and rejects the rest immediately with 503 and Retry-After. |
+| [snow-id](system-design/snow-id/README.md) | **SnowID — a Snowflake-style distributed id generator** — id = (ms_since_epoch << 22) / (worker << 12) / sequence. Time-ordered (B-tree friendly, unlike random UUIDv4), unique across workers with no coordination at generation time. |
 | [speed-showdown](system-design/speed-showdown/README.md) | **Speed Showdown: REST/JSON vs gRPC/protobuf** — The same "order lookup" (10 hard-coded orders, shared data.py) served two ways, then benchmarked with both servers running as real processes on loopback. |
 | [strangler-fig](system-design/strangler-fig/README.md) | **Strangler Fig migration simulator** — A legacy monolith (/users, /orders, /products) is replaced one slice at a time. A facade proxy sits in front, and a JSON file decides, per resource, who serves each request. Nothing is rewritten in one go, and every s… |
 | [stream-groups](system-design/stream-groups/README.md) | **Stream Groups: Kafka-style partitions and consumer groups** — Two things live here, and only one of them has been run: |
@@ -197,8 +225,10 @@ Every project here has its own README with how to run it, what was measured, and
 
 | Project | What it is |
 |---|---|
+| .dko | _no README yet_ |
 | [command-palette](vue/command-palette/README.md) | **Vue 3 Command Palette** — An elegant, accessible, and fast command palette for Vue 3 applications, modeled after tools like macOS Spotlight or Raycast. |
 | [csv-worker](vue/csv-worker/README.md) | **CSV on a Web Worker (Vue 3 + Vite + TypeScript)** — Aggregates a large CSV (date,category,amount) twice, on the main thread (deliberately naive) and in a Web Worker, with a click counter and a "longest UI stall" meter so the difference is visible. |
+| [directive-kit](vue/directive-kit/README.md) | **DirectiveKit** — Three small Vue 3 custom directives, each with the edge cases that usually bite. Install all with app.use(DirectiveKit) or import them individually. |
 | [grid-flow](vue/grid-flow/README.md) | **GridFlow: draggable & resizable dashboard widgets (Vue 3)** — A tiny react-grid-layout: drag a widget by its header, resize it by the bottom-right corner, layout persisted to localStorage. |
 | [headless-table](vue/headless-table/README.md) | **HeadlessTable: sorting, filtering, paging and selection with no markup** — A Vue 3 headless table: the useTable composable owns all the behaviour (multi-column stable sort, global and per-column filters, pagination, selection that survives paging and filtering) and renders nothing. A tiny re… |
 | [kanban](vue/kanban/README.md) | **Vue 3 Kanban Board** — A complete drag-and-drop Kanban board built with Vue 3 and Pinia. |
@@ -208,6 +238,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [onboarding-wizard](vue/onboarding-wizard/README.md) | **Vue Onboarding Wizard (provide/inject + resume on refresh)** — Three steps (Personal info -> Preferences -> Review & submit) sharing state through provide/inject, per-step validation gating, and a draft that survives refresh. |
 | [pop-kit](vue/pop-kit/README.md) | **PopKit: a Teleport-based modal and toast manager (Vue 3)** — A dependency-free overlay manager. Any component calls openModal(Component, props) or toast.success('Saved'). Stacking, focus-trapping, ESC handling and auto-dismiss are handled centrally. |
 | [quick-find](vue/quick-find/README.md) | **QuickFind — a typeahead that cannot show stale results (Vue 3)** — A search box built as a composable (useDebouncedSearch) plus an accessible component (TypeaheadBox). |
+| [route-craft](vue/route-craft/README.md) | **RouteCraft — a mini Vue router built from the History API** — src/router/ is about 150 lines: a path matcher, a router with guards, and RouterView / RouterLink components. |
 | [smart-form](vue/smart-form/README.md) | **Vue 3 Smart Form Composable** — A Vue 3 Composition API project demonstrating the creation of a reusable useForm composable. This composable handles form state (values, errors, submitting state) and complex asynchronous validation with debouncing an… |
 | [synced-cart](vue/synced-cart/README.md) | **Synced Cart (Vue 3)** — A small cart whose state stays in sync across every open tab of the same origin, with no server. |
 | [use-fetch](vue/use-fetch/README.md) | **Vue 3 `useFetch` Composable** — This project demonstrates a robust, production-ready useFetch composable in Vue 3. It utilizes the Composition API to create a reactive data-fetching layer with advanced capabilities. |
@@ -220,7 +251,6 @@ Every project here has its own README with how to run it, what was measured, and
 - devops
 - distributed-systems
 - docker
-- fastapi
 - observability
 - performance
 - security
