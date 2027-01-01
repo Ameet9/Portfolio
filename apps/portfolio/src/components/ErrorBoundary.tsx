@@ -10,6 +10,11 @@ interface State {
   error: Error | null;
 }
 
+/** A lazy-loaded page file is gone after a new deployment, or the network failed. */
+function isStaleChunk(error: Error | null): boolean {
+  return /dynamically imported module|module script failed|Failed to fetch/i.test(error?.message ?? '');
+}
+
 export default class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
@@ -22,7 +27,6 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo);
-    // TODO: Send to error tracking service
   }
 
   render() {
@@ -32,13 +36,15 @@ export default class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="min-h-[50vh] flex items-center justify-center p-4">
           <div className="text-center max-w-md">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
               Something went wrong
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mb-6">
-              {this.state.error?.message || 'An unexpected error occurred.'}
+              {isStaleChunk(this.state.error)
+                ? 'The site was updated or the connection dropped while this page was loading. Reload to continue.'
+                : 'This page hit an unexpected error. Reload it, or pick another page from the menu.'}
             </p>
             <button
               onClick={() => window.location.reload()}

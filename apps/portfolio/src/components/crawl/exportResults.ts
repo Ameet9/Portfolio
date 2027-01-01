@@ -15,7 +15,7 @@ export function resultsToCsv(results: MatchResult[]): string {
   for (const r of results) {
     lines.push([r.seq, r.pageUrl, r.pageTitle, r.depth, r.kind, r.match, JSON.stringify(r.details), r.html ?? ''].map(csvField).join(','));
   }
-  return `﻿${lines.join('\r\n')}\r\n`;
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
 function fileName(state: CrawlState, ext: string): string {

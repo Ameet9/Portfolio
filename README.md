@@ -1,152 +1,66 @@
 # Senior Engineer Lab
 
-> A complete public demonstration of how I think, learn, design, build, secure, test, deploy, observe, debug, optimize, scale and continuously improve software systems in the AI era.
+A portfolio site and the working code behind it: 228 small projects in system design, React, Vue, Angular, Python and algorithms, a website crawler you can run online, 16 JavaScript notes and 336 interview answers.
 
-## What Is This?
+**Live site:** https://portfolio-theta-virid-50.vercel.app
 
-This is NOT a simple developer portfolio. It is a comprehensive:
-- **Senior Software Engineer Portfolio** — showcasing real engineering work
-- **Engineering Learning Laboratory** — deep technical learning material
-- **Project Showcase** — 10 flagship projects demonstrating production engineering
-- **Technical Knowledge Base** — connected engineering knowledge graph
-- **Interview Preparation** — comprehensive senior-level interview notes
+## What is here
 
-## Technology Stack
+| Path | What it is |
+|---|---|
+| `apps/portfolio/` | The site: React, TypeScript, Vite, Tailwind CSS, deployed on Vercel |
+| `apps/portfolio/api/crawl.ts` | Vercel Function that runs Crawl Finder online |
+| `projects/crawl-finder/` | Crawl Finder: crawler engine, API and local web app |
+| `learning/` | The 228 projects by area, plus the JavaScript notes; each project has its own README |
+| `services/api/` | FastAPI skeleton with a health endpoint, not deployed or used yet |
+| `docs/` | Decision records, curriculum and interview notes |
 
-| Category | Technologies |
-|----------|-------------|
-| Frontend | React, TypeScript, Vue.js, React Router, TanStack Query, Vite |
-| Backend | Python, FastAPI, Node.js, Express |
-| Databases | PostgreSQL, MongoDB, Redis, Supabase, Firebase |
-| Cloud | GCP (Cloud Run, Cloud SQL, Pub/Sub, Cloud Storage, Secret Manager, IAM) |
-| DevOps | Docker, Terraform, GitHub Actions, CI/CD |
-| AI | LLMs, RAG, Agents, MCP, Vector Search, Evaluation |
-| Testing | Vitest, React Testing Library, Playwright, pytest |
-| Observability | OpenTelemetry, GCP Monitoring, Structured Logging |
-
-## Projects
-
-1. **Enterprise SaaS Platform** — Full-stack fundamentals with auth, RBAC, CRUD, background jobs
-2. **Real-Time Collaboration Platform** — WebSockets, concurrency, distributed state
-3. **E-Commerce / Marketplace** — Transactions, idempotency, eventual consistency
-4. **Distributed Job Processing** — Queues, workers, retries, dead-letter queues
-5. **Analytics Platform** — Data modeling, aggregation, OLTP vs analytics
-6. **AI Engineering Knowledge Platform** — RAG, citations, evaluation, observability
-7. **AI Software Engineering Agent** — Agent orchestration, tools, MCP, memory
-8. **Multi-Tenant SaaS** — Tenant isolation, feature flags, usage limits
-9. **Cloud-Native Production System** — Docker, Cloud Run, Terraform, full observability
-10. **System Design Playground** — Interactive system design case studies
-
-## Learning Laboratory
-
-Small, tested build-to-learn projects live in [`learning/`](learning/README.md) (index of every project with a one-line summary).
-Each has its own README stating how to run it, what was **measured**, and what was **not** verified.
-Interview Q&A for these projects is on the site's Interview page and mirrored as Markdown in [`docs/interview/`](docs/interview/) (`qa-*.md`).
-Both the index and the Q&A files are generated (`apps/portfolio/scripts/gen-docs.mjs`) so they stay in sync with the source.
+Ten larger flagship projects are planned and not started; see the [roadmap](TASKS.md).
 
 The site also has a [System Design Interview course](docs/book/implementation-status.md) at `/system-design/book`, with lessons, diagrams and quizzes based on Alex Xu's book.
 
-## Repository Structure
+## Run it
 
-```text
-portfolio/
-├── projects/
-│   ├── project-01-enterprise-saas/
-│   ├── project-02-real-time-collab/
-│   └── ...
-├── knowledge/
-├── interview-prep/
-├── infrastructure/
-├── .github/
-├── README.md
-└── CONTRIBUTING.md
+Needs Node.js 22.12+ (and Python 3.12+ for the API service).
+
+```bash
+cd apps/portfolio
+npm ci
+npm run dev            # http://localhost:5173
+
+# Optional: the crawl page needs the crawler running too
+cd projects/crawl-finder && npm ci && npm run dev
 ```
+
+## Test it
+
+```bash
+cd apps/portfolio
+npm run lint && npm test && npm run build
+npx playwright install chromium && npm run test:e2e   # browser and accessibility tests
+
+cd projects/crawl-finder && npm run typecheck && npm test
+
+cd services/api && pip install -e ".[dev]" && ruff check . && mypy app/ && pytest
+```
+
+## Update the content
+
+* **Resume, email, LinkedIn:** `apps/portfolio/src/data/profile.ts`. Empty fields stay hidden.
+* **New project in `learning/`:** add its folder with a README, `git add` it, then run `npm run gen:learning` in `apps/portfolio`. It then appears on the Projects and Learning pages. For a richer card, add it to `src/data/dailyProjects.ts`.
+* **Interview answers and case studies:** `src/data/interviewQuestions.ts` and `src/data/caseStudies.ts`, then `npm run gen:learning` to update the counts.
+* **Generated Markdown:** `node scripts/gen-docs.mjs` rebuilds the [project index](learning/README.md) and the `qa-*.md` files in [`docs/interview/`](docs/interview/).
+* **Book course:** content is in `src/data/book/`; run `npm run verify:book -- --write` after changing it.
+
+## Deploy
+
+Vercel builds every push and deploys `main` to production. The Vercel project's root directory is `apps/portfolio`, with "Include files outside the root directory" on. No secrets are needed.
 
 ## Engineering Philosophy
 
 - Optimize for depth, engineering judgment, correctness, maintainability, security, reliability, scalability, observability, performance, documentation, trade-off awareness
 - NOT optimizing for number of repos, number of technologies, flashy animations, AI-generated code, artificial complexity
 
-## Project Maturity Model
+## More
 
-- **Level 1: Prototype** — Quick proof of concept, happy path only
-- **Level 2: Engineering** — Tests, CI/CD, linting, basic documentation
-- **Level 3: Production** — Security, observability, performance, comprehensive docs
-- **Level 4: Scale** — Load testing, profiling, high availability, disaster recovery
-- **Level 5: Expert** — Advanced optimizations, custom tooling, open-source ready
-
-## Knowledge Levels
-
-- **Level 1: Awareness** — Know what it is and when to use it
-- **Level 2: Beginner** — Can follow tutorials and build simple things
-- **Level 3: Intermediate** — Can build features independently, understands core concepts
-- **Level 4: Advanced** — Deep understanding of internals, performance, debugging
-- **Level 5: Production** — Can operate systems securely and reliably at scale
-- **Level 6: Senior** — Architectural judgment, mentoring, cross-cutting concerns
-- **Level 7: Expert** — Industry-leading knowledge, driving innovation
-
-## Development Workflow
-
-1. Design & Plan (ADRs, Architecture)
-2. Branch & Build (TDD, Code)
-3. Review & Refine (CI/CD, PRs)
-4. Deploy & Observe (Monitoring, Logs)
-5. Learn & Document (Post-mortems, Knowledge Base)
-
-## Documentation
-
-Every project contains: README.md, ARCHITECTURE.md, API.md, SECURITY.md, PERFORMANCE.md, TESTING.md, DEPLOYMENT.md, OBSERVABILITY.md, CHANGELOG.md, and ADR/.
-
-## Getting Started
-
-### Prerequisites
-- Node.js (v20+)
-- Python (3.11+)
-- Docker
-
-### Installation
-```bash
-git clone <repo-url>
-cd portfolio
-```
-
-### Development
-```bash
-# See individual project folders for setup
-```
-
-### Testing
-```bash
-# See individual project folders for tests
-```
-
-### Deployment
-```bash
-# Deployed via Terraform (see infrastructure/)
-```
-
-## Roadmap
-
-1. **Phase 1**: Foundation & Repository Structure
-2. **Phase 2**: Enterprise SaaS Platform
-3. **Phase 3**: Real-Time Collaboration
-4. **Phase 4**: E-Commerce / Marketplace
-5. **Phase 5**: Distributed Job Processing
-6. **Phase 6**: Analytics Platform
-7. **Phase 7**: AI Engineering Knowledge Platform
-8. **Phase 8**: AI Software Engineering Agent
-9. **Phase 9**: Multi-Tenant SaaS
-10. **Phase 10**: Cloud-Native Production System
-11. **Phase 11**: System Design Playground
-12. **Phase 12**: Technical Knowledge Base
-13. **Phase 13**: Interview Preparation Materials
-14. **Phase 14**: Documentation & Polish
-15. **Phase 15**: Public Release
-
-## License
-
-MIT
-
-## Contact
-
-[Placeholder Contact]
+[Audit](PROJECT_AUDIT.md) · [Tasks](TASKS.md) · [Plan](IMPLEMENTATION_PLAN.md) · [Testing](TESTING_REPORT.md) · [Performance](PERFORMANCE_REPORT.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Architecture](ARCHITECTURE.md)

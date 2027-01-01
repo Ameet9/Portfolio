@@ -110,6 +110,8 @@ while (queue not empty or workers busy) and crawled < maxPages and not stopped:
 
 Built on Node's `http`/`https` with a custom `lookup` function: it resolves all addresses with `dns.lookup({ all: true })`, rejects if any address is non-public (see `ssrf.ts`, built on `ipaddr.js`), and hands the validated address to the socket. TLS still verifies the certificate against the host name (SNI is set). Redirects are followed manually so each hop is re-validated. Responses are decompressed (gzip, deflate, br) and capped at `MAX_RESPONSE_BYTES`. Errors are typed (`BlockedError`, `TimeoutError`, `HttpError`, `TooLargeError`) so the UI can show meaningful messages.
 
+Pages are parsed by `parseHtml.ts`, which stops at 512 nested elements (the depth browsers cap at). Without it, a 500 KB page of nested tags blocks the process for over a minute, and a synchronous parse cannot be interrupted by the time budget.
+
 ### Rendering (Playwright)
 
 * One shared headless Chromium, launched lazily; one browser context per job (user agent, no service workers, no downloads, JavaScript on).

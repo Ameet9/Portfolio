@@ -241,7 +241,7 @@ You can solve this using the **Two-Heaps** pattern to achieve `O(log N)` inserts
 2. Maintain a **Min-Heap** to store the upper half of the numbers.
 
 **Insert logic:**
-Always push the new number into the Max-Heap (the lower half). To guarantee that every number in the lower half is truly $\le$ every number in the upper half, immediately pop the top of the Max-Heap and push it into the Min-Heap. 
+Always push the new number into the Max-Heap (the lower half). To guarantee that every number in the lower half is truly ≤ every number in the upper half, immediately pop the top of the Max-Heap and push it into the Min-Heap. 
 
 Finally, balance their sizes: if the Min-Heap has more elements than the Max-Heap, pop the Min-Heap and push back to the Max-Heap. This ensures the Max-Heap always has either the exact same number of elements or exactly one more.
 
@@ -429,20 +429,20 @@ This proves correctness through **property-based testing**, catching tricky off-
 
 The sliding window technique applies whenever a problem specifies:
 1. **Contiguous sequence:** A contiguous subarray, substring, or slice (not arbitrary subsets or subsequences).
-2. **Optimization / Constraint query:** Finding the longest, shortest, or counting windows that satisfy a specific condition (e.g. at most $K$ distinct elements, sum $le K$, or containing all required target characters).
+2. **Optimization / Constraint query:** Finding the longest, shortest, or counting windows that satisfy a specific condition (e.g. at most K distinct elements, sum ≤ K, or containing all required target characters).
 
-Instead of re-evaluating each window from scratch ($mathcal{O}(n^2)$), you maintain running state across adjacent windows, shifting the boundary in amortized $mathcal{O}(n)$ time.
+Instead of re-evaluating each window from scratch (O(n²)), you maintain running state across adjacent windows, shifting the boundary in amortized O(n) time.
 
 **Tags:** DSA, Sliding Window, Two Pointers, Patterns
 
 ## 37. Walk through the time complexity improvement for "longest substring without repeating characters".
 
-**Brute-force baseline ($mathcal{O}(n^2)$ or $mathcal{O}(n^3)$):** Tests all $mathcal{O}(n^2)$ substring pairs and scans each substring with a set to verify uniqueness ($mathcal{O}(n)$).
+**Brute-force baseline (O(n²) or O(n³)):** Tests all O(n²) substring pairs and scans each substring with a set to verify uniqueness (O(n)).
 
-**Sliding Window with Hash Map ($mathcal{O}(n)$):**
+**Sliding Window with Hash Map (O(n)):**
 - Maintain pointers `left` and `right`, and a hash map of `char -> last_seen_index`.
-- As `right` advances, if `char` was previously seen at index $ge$ `left`, we immediately jump `left = last_seen[char] + 1`.
-- Because `left` and `right` only move monotonically forward from $0$ to $n-1$, each character is visited at most twice. Total time is strictly $mathcal{O}(n)$ with $mathcal{O}(min(n, |Sigma|))$ space.
+- As `right` advances, if `char` was previously seen at index ≥ `left`, we immediately jump `left = last_seen[char] + 1`.
+- Because `left` and `right` only move monotonically forward from 0 to n-1, each character is visited at most twice. Total time is strictly O(n) with O(min(n, |Σ|)) space.
 
 **Tags:** DSA, Sliding Window, Time Complexity, Amortized Analysis
 
@@ -450,17 +450,17 @@ Instead of re-evaluating each window from scratch ($mathcal{O}(n^2)$), you maint
 
 This is the fundamental duality of sliding window problems:
 
-- **For Maximization (e.g., longest substring with $le K$ distinct):** You expand `right` to grow the window, and you shrink `left` **while the window is invalid** to restore validity.
-- **For Minimization (e.g., minimum window substring containing $T$):** You expand `right` until the window becomes valid. Once valid, your goal is to find the **smallest** valid slice! Therefore, you shrink `left` **while the window remains valid**, recording the minimum length at each step until dropping one more character breaks validity.
+- **For Maximization (e.g., longest substring with ≤ K distinct):** You expand `right` to grow the window, and you shrink `left` **while the window is invalid** to restore validity.
+- **For Minimization (e.g., minimum window substring containing T):** You expand `right` until the window becomes valid. Once valid, your goal is to find the **smallest** valid slice! Therefore, you shrink `left` **while the window remains valid**, recording the minimum length at each step until dropping one more character breaks validity.
 
 **Tags:** DSA, Sliding Window, Minimum Window Substring, Two Pointers
 
 ## 39. What is the difference between a fixed-size and a variable-size sliding window?
 
-1. **Fixed-Size Window:** The window length $K$ is invariant. Both `left` and `right` slide forward in lockstep (`left++`, `right++`).
-   - *Examples:* Maximum sum subarray of size $K$, finding all anagrams of string $P$ in $S$.
+1. **Fixed-Size Window:** The window length K is invariant. Both `left` and `right` slide forward in lockstep (`left++`, `right++`).
+   - *Examples:* Maximum sum subarray of size K, finding all anagrams of string P in S.
 2. **Variable-Size Window:** Pointers move independently driven by dynamic state. `right` expands greedily until a condition is breached or satisfied; `left` contracts conditionally.
-   - *Examples:* Longest substring without repeats, shortest subarray with sum $ge S$.
+   - *Examples:* Longest substring without repeats, shortest subarray with sum ≥ S.
 
 **Tags:** DSA, Sliding Window, Fixed vs Variable
 
@@ -469,7 +469,7 @@ This is the fundamental duality of sliding window problems:
 It uses the exact same **shrink-while-invalid** template, replacing character frequencies with an accumulator:
 
 1. Maintain running scalar `current_sum = 0`.
-2. Expand `right` from $0$ to $n-1$: `current_sum += nums[right]`.
+2. Expand `right` from 0 to n-1: `current_sum += nums[right]`.
 3. `while current_sum > k and left <= right:`
    - `current_sum -= nums[left]`
    - `left += 1`
@@ -483,7 +483,7 @@ It uses the exact same **shrink-while-invalid** template, replacing character fr
 
 Place one queen per row. For each row try every column; if it does not share a column or diagonal (`|r1-r2| == |c1-c2|`) with earlier queens, place it and recurse; if the deeper rows fail, **undo** and try the next column.
 
-Worst case is roughly $\mathcal{O}(n!)$ since it is a search over permutations with pruning. For N=8 the trace shows 92 solutions and 2,056 placements/backtracks, so constant-factor pruning matters.
+Worst case is roughly O(n!) since it is a search over permutations with pruning. For N=8 the trace shows 92 solutions and 2,056 placements/backtracks, so constant-factor pruning matters.
 
 **Tags:** DSA, Backtracking, Recursion, N-Queens
 
@@ -499,23 +499,23 @@ Track attacked columns and both diagonal directions as three integers. Free squa
 
 For each call: if the node is null return null; if it is one of the targets return it; otherwise recurse into every child. The return value means either "neither target is in my subtree" (null), or "a target (or the LCA) is somewhere below me".
 
-If **two** children return non-null, this node is the split point, so it is the LCA and bubbles up. If only one does, pass that result up unchanged. A node counts as its own ancestor. It assumes both targets exist and costs $\mathcal{O}(n)$ per query.
+If **two** children return non-null, this node is the split point, so it is the LCA and bubbles up. If only one does, pass that result up unchanged. A node counts as its own ancestor. It assumes both targets exist and costs O(n) per query.
 
 **Tags:** DSA, Trees, Recursion, LCA
 
 ## 44. How would you answer thousands of LCA queries on the same tree, and how does a BST differ?
 
-**Many queries on a static tree:** binary lifting. Precompute `up[k][v]` (the 2^k-th ancestor) in $\mathcal{O}(n \log n)$, then each query lifts the deeper node to equal depth and jumps both up together in $\mathcal{O}(\log n)$. Euler tour + sparse table gives $\mathcal{O}(1)$ queries.
+**Many queries on a static tree:** binary lifting. Precompute `up[k][v]` (the 2^k-th ancestor) in O(n log n), then each query lifts the deeper node to equal depth and jumps both up together in O(log n). Euler tour + sparse table gives O(1) queries.
 
-**BST:** no need to search both sides. Walk from the root: if both values are smaller go left, if both larger go right, otherwise the current node is the LCA ($\mathcal{O}(h)$, $\mathcal{O}(1)$ space).
+**BST:** no need to search both sides. Walk from the root: if both values are smaller go left, if both larger go right, otherwise the current node is the LCA (O(h), O(1) space).
 
 **Tags:** DSA, LCA, Binary Lifting, BST
 
 ## 45. Why is a plain BST not good enough, and what is its worst case?
 
-Operations cost $\mathcal{O}(h)$ where $h$ is the tree height. Inserting already-sorted (or adversarial) keys makes every node a right child, so the tree is a **linked list** and $h = n$, giving $\mathcal{O}(n)$ per operation.
+Operations cost O(h) where h is the tree height. Inserting already-sorted (or adversarial) keys makes every node a right child, so the tree is a **linked list** and h = n, giving O(n) per operation.
 
-In my test, 2000 sorted inserts gave height 2000 for the plain BST and height 11 for the AVL tree (3.7 s vs 0.03 s in a recursive Python implementation). An AVL tree keeps $|h_{left} - h_{right}| \le 1$ at every node, so $h \le 1.44 \log_2 n$ and every operation is $\mathcal{O}(\log n)$ regardless of input order.
+In my test, 2000 sorted inserts gave height 2000 for the plain BST and height 11 for the AVL tree (3.7 s vs 0.03 s in a recursive Python implementation). An AVL tree keeps |h(left) - h(right)| ≤ 1 at every node, so h ≤ 1.44 log₂ n and every operation is O(log n) regardless of input order.
 
 **Tags:** DSA, BST, AVL, Complexity
 
@@ -555,7 +555,7 @@ Rule of thumb: read-heavy lookups favour AVL, write-heavy workloads favour red-b
 
 ## 49. What is the time complexity of `rank()` in a leaderboard tree, and can it be faster?
 
-Finding a player's position with an in-order walk is $\mathcal{O}(n)$. Store a **subtree size** in each node (updated with height during rebalancing, including in rotations), and rank becomes $\mathcal{O}(\log n)$: walk down from the root, and whenever you go right add `size(left) + 1` to the running rank. The inverse, `select(k)` (who is k-th?), is the same walk the other way. This is an *order-statistic tree*.
+Finding a player's position with an in-order walk is O(n). Store a **subtree size** in each node (updated with height during rebalancing, including in rotations), and rank becomes O(log n): walk down from the root, and whenever you go right add `size(left) + 1` to the running rank. The inverse, `select(k)` (who is k-th?), is the same walk the other way. This is an *order-statistic tree*.
 
 Measured on my implementation at 100,000 players: about 6.5 µs with sizes vs about 47 ms for the in-order walk. In production you would usually reach for a Redis sorted set (a skip list plus hash table), which gives the same operations.
 

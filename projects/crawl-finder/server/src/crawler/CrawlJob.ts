@@ -1,6 +1,5 @@
 import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
-import * as cheerio from 'cheerio';
 import type { Config } from '../config.js';
 import type {
   CrawlOptions, CrawlSnapshot, CrawlStats, JobInfo, LogEntry, MatchResult, PageRecord, SearchMode,
@@ -8,6 +7,7 @@ import type {
 import { extractMatches, pageTitle, type ResolvedQuery } from './extract.js';
 import { fetchPage, HttpStatusError, NotHtmlError } from './fetchPage.js';
 import { extractLinks } from './links.js';
+import { parseHtml } from './parseHtml.js';
 import { RateLimiter } from './rateLimiter.js';
 import { Renderer } from './renderer.js';
 import { RobotsCache, type RobotsInfo } from './robots.js';
@@ -358,7 +358,7 @@ export class CrawlJob extends EventEmitter {
         }
       }
 
-      const $ = cheerio.load(page.html);
+      const $ = parseHtml(page.html);
       const title = pageTitle($);
       rec.title = title;
 

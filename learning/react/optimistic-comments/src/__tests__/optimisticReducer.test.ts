@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 /**
  * Unit tests for the Optimistic State Reducer.
  *

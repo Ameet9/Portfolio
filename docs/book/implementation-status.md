@@ -28,7 +28,3 @@ Route: `/system-design/book`, opened with the "Open the book course" button on `
 - `npm run verify:book` checks that every lesson, page, figure, diagram link and quiz answer is valid. Add `-- --write` to update `content-mapping.md`.
 - Tested in Chromium: all 111 lesson and chapter pages at phone width in dark mode, all 142 quiz questions, saved progress, resume, code labs, search, failed downloads, damaged storage, and the existing pages.
 - Not tested: Safari, Firefox, screen readers, and touch dragging on a real phone. Match and order questions also work without dragging.
-
-## Known limits
-
-- The theme button in the header does not change colours on `main`, for the whole site. The course follows the system setting until that is fixed.

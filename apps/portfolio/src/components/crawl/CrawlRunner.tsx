@@ -118,7 +118,7 @@ export default function CrawlRunner() {
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
           <span>Try:</span>
           {EXAMPLES.map((ex) => (
             <button
@@ -129,7 +129,7 @@ export default function CrawlRunner() {
                 setQuery(ex.query);
                 setMode(ex.mode);
               }}
-              className="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 font-mono hover:bg-gray-200 dark:hover:bg-gray-700"
+              className="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-mono hover:bg-gray-200 dark:hover:bg-gray-700"
             >
               {ex.query}
             </button>
@@ -175,7 +175,7 @@ export default function CrawlRunner() {
               Clear
             </button>
           )}
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             {apiDown
               ? 'The online crawler is not reachable from here. Run it locally with the steps below.'
               : limits
@@ -192,9 +192,9 @@ export default function CrawlRunner() {
       )}
 
       {state.phase !== 'idle' && !state.error && (
-        <section className="space-y-4" aria-live="polite">
+        <section className="space-y-4">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm" role="status">
               <span className="text-gray-700 dark:text-gray-300">
                 {state.phase === 'starting' && 'Starting…'}
                 {state.start && <>{state.start.explanation.replace(/\.$/, '')} on <span className="font-mono">{new URL(state.start.startUrl).host}</span></>}
@@ -225,15 +225,15 @@ export default function CrawlRunner() {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 dark:border-gray-800">
-            <div className="flex gap-1" role="tablist">
+            <div className="flex gap-1" role="group" aria-label="Crawl output">
               {(['results', 'pages', 'log'] as Tab[]).map((t) => (
                 <button
                   key={t}
-                  role="tab"
-                  aria-selected={tab === t}
+                  type="button"
+                  aria-pressed={tab === t}
                   onClick={() => setTab(t)}
                   className={`px-3 py-2 text-sm capitalize border-b-2 -mb-px ${
-                    tab === t ? 'border-blue-500 text-blue-600 dark:text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'
+                    tab === t ? 'border-blue-500 text-blue-600 dark:text-blue-400' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
                   }`}
                 >
                   {t} {t === 'results' ? `(${state.results.length})` : t === 'pages' ? `(${pages.length})` : ''}
@@ -256,11 +256,11 @@ export default function CrawlRunner() {
             <div className="space-y-3">
               <input className={input} placeholder="Filter results" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter results" />
               {filtered.length === 0 ? (
-                <p className="text-sm text-gray-500">{busy ? 'Waiting for matches…' : 'No matches.'}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{busy ? 'Waiting for matches…' : 'No matches.'}</p>
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50 dark:bg-gray-800/40 text-xs text-gray-500">
+                    <thead className="bg-gray-50 dark:bg-gray-800/40 text-xs text-gray-500 dark:text-gray-400">
                       <tr>
                         <th className="px-3 py-2 text-left w-12">#</th>
                         <th className="px-3 py-2 text-left w-20">Type</th>
@@ -292,16 +292,16 @@ export default function CrawlRunner() {
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="font-mono text-xs break-all hover:underline">
                     {p.url}
                   </a>
-                  <span className="text-xs text-gray-500">depth {p.depth}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">depth {p.depth}</span>
                   {p.matchCount > 0 && <span className="text-xs text-blue-600 dark:text-blue-400">{p.matchCount} match(es)</span>}
-                  {(p.error || p.reason) && <span className="text-xs text-gray-500 w-full">{p.error ?? p.reason}</span>}
+                  {(p.error || p.reason) && <span className="text-xs text-gray-500 dark:text-gray-400 w-full">{p.error ?? p.reason}</span>}
                 </li>
               ))}
             </ul>
           )}
 
           {tab === 'log' && (
-            <pre className="p-4 rounded-xl bg-gray-900 text-gray-100 text-xs overflow-x-auto max-h-96">
+            <pre tabIndex={0} className="p-4 rounded-xl bg-gray-900 text-gray-100 text-xs overflow-x-auto max-h-96">
               {state.log.map((l) => `${new Date(l.t).toLocaleTimeString()}  ${l.level.toUpperCase().padEnd(5)}  ${l.message}`).join('\n') || 'No log entries yet.'}
             </pre>
           )}
@@ -315,7 +315,7 @@ function Stat({ label, value, accent }: { label: string; value: number | string;
   return (
     <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800">
       <div className={`text-xl font-semibold ${accent ? 'text-blue-600 dark:text-blue-400' : ''}`}>{value}</div>
-      <div className="text-xs text-gray-500">{label}</div>
+      <div className="text-xs text-gray-500 dark:text-gray-400">{label}</div>
     </div>
   );
 }
@@ -345,12 +345,15 @@ function ResultRow({ r, open, onToggle }: { r: MatchResult; open: boolean; onTog
   return (
     <>
       <tr className="border-t border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/30 cursor-pointer" onClick={onToggle}>
-        <td className="px-3 py-2 text-xs text-gray-400">{r.seq}</td>
+        <td className="px-3 py-2 text-xs text-gray-500 dark:text-gray-400">{r.seq}</td>
         <td className="px-3 py-2 text-xs">{r.kind}</td>
         <td className="px-3 py-2">
           <div className="flex items-center gap-2">
             {preview && <img src={preview} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-8 h-8 object-cover rounded border border-gray-200 dark:border-gray-700" />}
-            <span className="break-all line-clamp-2">{r.match}</span>
+            {/* The row handles the click; the button makes it reachable by keyboard. */}
+            <button type="button" aria-expanded={open} className="text-left break-all line-clamp-2 cursor-pointer">
+              {r.match}
+            </button>
           </div>
         </td>
         <td className="px-3 py-2">
@@ -362,12 +365,12 @@ function ResultRow({ r, open, onToggle }: { r: MatchResult; open: boolean; onTog
       {open && (
         <tr className="bg-gray-50 dark:bg-gray-800/20">
           <td colSpan={4} className="px-3 py-3 space-y-2">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               {r.pageTitle || 'Untitled'} · depth {r.depth} · <span className="font-mono break-all">{r.pageUrl}</span>
             </p>
-            <pre className="text-xs whitespace-pre-wrap break-all">{JSON.stringify(r.details, null, 2)}</pre>
+            <pre tabIndex={0} className="text-xs whitespace-pre-wrap break-all">{JSON.stringify(r.details, null, 2)}</pre>
             {r.html && (
-              <pre className="p-2 rounded bg-gray-900 text-gray-100 text-xs whitespace-pre-wrap break-all max-h-60 overflow-auto">{r.html}</pre>
+              <pre tabIndex={0} className="p-2 rounded bg-gray-900 text-gray-100 text-xs whitespace-pre-wrap break-all max-h-60 overflow-auto">{r.html}</pre>
             )}
           </td>
         </tr>

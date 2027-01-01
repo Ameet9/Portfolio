@@ -3,7 +3,13 @@ Tests for the Trie implementation.
 """
 
 import pytest
-from ..trie import Trie
+import sys
+from pathlib import Path
+
+# The project folder is not a package: make trie.py importable from tests/.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from trie import Trie
 
 def test_basic_insert_and_search():
     trie = Trie()

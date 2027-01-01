@@ -1,29 +1,30 @@
 import { Link } from 'react-router-dom';
+import stats from '../data/siteStats.json';
 
 const highlights = [
   {
-    title: 'Daily Builds',
+    title: 'Projects',
     description: 'Hands-on projects covering full-stack, systems, and DSA',
     path: '/projects',
-    count: '65',
+    count: stats.projects,
   },
   {
-    title: 'Engineering Notes',
-    description: 'Deep technical learning notes on core mechanics',
-    path: '/learning',
-    count: '16',
+    title: 'JavaScript Notes',
+    description: 'Technical notes on how the language works underneath',
+    path: '/learning/javascript',
+    count: stats.notes,
   },
   {
     title: 'System Design',
     description: 'Architecture case studies with code and trade-offs',
     path: '/system-design',
-    count: '20',
+    count: stats.caseStudies,
   },
   {
     title: 'Interview Prep',
-    description: 'Senior-level Q&A extracted from actual project work',
+    description: 'Senior-level Q&A taken from actual project work',
     path: '/interview',
-    count: '134',
+    count: stats.questions,
   },
 ];
 
@@ -44,7 +45,7 @@ export default function Home() {
             to="/projects"
             className="px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-medium hover:opacity-90 transition-opacity"
           >
-            Explore Daily Builds
+            Explore projects
           </Link>
           <Link
             to="/learning"
@@ -67,9 +68,9 @@ export default function Home() {
               <div className="text-4xl font-black mb-3 text-gray-900 dark:text-white">
                 {item.count}
               </div>
-              <h3 className="text-lg font-semibold mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <h2 className="text-lg font-semibold mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 {item.title}
-              </h3>
+              </h2>
               <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                 {item.description}
               </p>
