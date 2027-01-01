@@ -94,13 +94,16 @@ export default function SeqView({ diagram, step }: { diagram: SequenceDiagram; s
         const from = x(msg.from);
         const to = x(msg.to);
         const direction = Math.sign(to - from);
+        // A step inside one actor is a small loop, towards the side with room.
+        const side = msg.from === actors.length - 1 ? -1 : 1;
+        const path = direction
+          ? `M${from + direction * 3} ${y} H${to - direction * 3}`
+          : `M${from} ${y - 14} h${side * 22} v14 h${side * -19}`;
         return (
           <g key={i} className={group}>
-            <line
-              x1={from + direction * 3}
-              x2={to - direction * 3}
-              y1={y}
-              y2={y}
+            <path
+              d={path}
+              fill="none"
               strokeWidth={current ? 2.5 : 1.5}
               strokeDasharray={msg.dashed ? '5 4' : undefined}
               markerEnd={`url(#${marker})`}
@@ -111,9 +114,9 @@ export default function SeqView({ diagram, step }: { diagram: SequenceDiagram; s
               }
             />
             <text
-              x={(from + to) / 2}
-              y={y - 6}
-              textAnchor="middle"
+              x={direction ? (from + to) / 2 : from + side * 28}
+              y={direction ? y - 6 : y - 3}
+              textAnchor={direction ? 'middle' : side > 0 ? 'start' : 'end'}
               strokeWidth={4}
               paintOrder="stroke"
               className={`text-[11px] stroke-white dark:stroke-gray-900 ${current ? 'fill-blue-700 dark:fill-blue-300 font-semibold' : 'fill-gray-800 dark:fill-gray-200'}`}

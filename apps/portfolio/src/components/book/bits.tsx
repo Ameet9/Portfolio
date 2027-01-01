@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { InterviewLevel, LessonContent } from '../../data/book/types';
-import { course } from '../../data/book/course';
+import { useCourse } from '../../hooks/useCourse';
 import Inline from './Inline';
 import { card, link, muted } from './ui';
 
@@ -45,6 +45,7 @@ export function Crumbs({ items }: { items: [label: string, to?: string][] }) {
 }
 
 export function Credit() {
+  const { course } = useCourse();
   return (
     <p className={`text-xs ${muted}`}>
       These are study notes in original wording, based on <cite>{course.book}</cite> by{' '}
@@ -104,6 +105,7 @@ export function Message({ title, children }: { title: string; children: ReactNod
 }
 
 export function BackToCourse() {
+  const { course } = useCourse();
   return (
     <Link to={course.basePath} className={link}>
       Back to the course

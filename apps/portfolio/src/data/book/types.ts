@@ -102,9 +102,10 @@ export interface PanelsDiagram extends DiagramBase {
   panels: { title: string; lines: string[]; tone?: 'good' | 'bad' | 'info' }[];
 }
 
-/** Bit layout. field: "bits|name|explanation". */
+/** Bit or byte layout. field: "size|name|explanation". */
 export interface BitsDiagram extends DiagramBase {
   kind: 'bits';
+  unit?: 'byte';
   fields: string[];
 }
 
@@ -131,7 +132,16 @@ export type WidgetId =
   | 'snowflake'
   | 'base62'
   | 'trie'
-  | 'estimator';
+  | 'estimator'
+  | 'fan-out'
+  | 'percentiles'
+  | 'tail'
+  | 'lsm'
+  | 'rebalance'
+  | 'isolation'
+  | 'lamport'
+  | 'windows'
+  | 'two-phase';
 
 export interface WidgetDiagram extends DiagramBase {
   kind: 'widget';

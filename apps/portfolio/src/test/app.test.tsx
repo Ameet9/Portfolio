@@ -28,6 +28,7 @@ test.each([
   ['/interview', 'Interview Preparation', 'Interview Preparation · Senior Engineer Lab'],
   ['/system-design', 'System Design', 'System Design · Senior Engineer Lab'],
   ['/system-design/book', /System Design Interview/, 'System Design Interview Course · Senior Engineer Lab'],
+  ['/system-design/ddia', /Data-Intensive Applications/, 'Data-Intensive Applications Course · Senior Engineer Lab'],
   ['/resume', 'Ameet', 'Resume · Senior Engineer Lab'],
   ['/about', /About/, 'About · Senior Engineer Lab'],
   ['/nope', '404', 'Page not found · Senior Engineer Lab'],

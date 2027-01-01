@@ -2,12 +2,15 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Credit, Crumbs, ProgressBar } from '../../components/book/bits';
 import { button, card, link, muted, primaryButton } from '../../components/book/ui';
-import { allLessons, chapters, course, findLesson } from '../../data/book/course';
-import { resetProgress, summarise, useBookProgress } from '../../hooks/useBookProgress';
+import { summarise, useBookProgress, useProgressStore } from '../../hooks/useBookProgress';
+import { useCourse } from '../../hooks/useCourse';
 
 export default function BookHome() {
+  const current = useCourse();
+  const { allLessons, chapters, course, findLesson } = current;
+  const { resetProgress } = useProgressStore();
   const progress = useBookProgress();
-  const { completed, total, percent, completedChapters, weak } = summarise(progress);
+  const { completed, total, percent, completedChapters, weak } = summarise(progress, current);
   const done = new Set(progress.completed);
   const last = findLesson(progress.last?.key);
   const nextOpen = allLessons.find((l) => !done.has(l.key));

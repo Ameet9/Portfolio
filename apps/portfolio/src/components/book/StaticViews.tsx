@@ -49,6 +49,7 @@ export function BitsView({ diagram }: { diagram: BitsDiagram }) {
     return { bits: Number(bits), name, info };
   });
   const field = fields[active] ?? fields[0];
+  const unit = diagram.unit ?? 'bit';
   return (
     <div>
       <div className="flex gap-1">
@@ -69,7 +70,7 @@ export function BitsView({ diagram }: { diagram: BitsDiagram }) {
       </div>
       <p className="mt-3 text-sm" aria-live="polite">
         <strong>
-          {field.name}, {field.bits} {field.bits === 1 ? 'bit' : 'bits'}:
+          {field.name}, {field.bits} {field.bits === 1 ? unit : `${unit}s`}:
         </strong>{' '}
         {field.info}
       </p>

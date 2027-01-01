@@ -1,4 +1,5 @@
-import type { ChapterMeta, LessonMeta } from './types';
+import { defineCourse } from './define';
+import type { ChapterMeta } from './types';
 
 export const course = {
   title: 'System Design Interview Course',
@@ -6,6 +7,7 @@ export const course = {
   book: "System Design Interview: An Insider's Guide (Second Edition)",
   author: 'Alex Xu',
   pdfPages: 269,
+  storageKey: 'book-course-progress',
 };
 
 export const chapters: ChapterMeta[] = [
@@ -203,21 +205,5 @@ export const chapters: ChapterMeta[] = [
   },
 ];
 
-export interface LessonRef extends LessonMeta {
-  chapter: ChapterMeta;
-  /** Progress key, unique across the course. */
-  key: string;
-  path: string;
-}
-
-export const lessonKey = (chapterId: string, lessonId: string) => `${chapterId}/${lessonId}`;
-
-export const allLessons: LessonRef[] = chapters.flatMap((chapter) =>
-  chapter.lessons.map((lesson) => {
-    const key = lessonKey(chapter.id, lesson.id);
-    return { ...lesson, chapter, key, path: `${course.basePath}/${key}` };
-  }),
-);
-
-export const findChapter = (id: string | undefined) => chapters.find((c) => c.id === id);
-export const findLesson = (key: string | undefined) => allLessons.find((l) => l.key === key);
+export const xuIndex = defineCourse(course, chapters);
+export const { allLessons } = xuIndex;

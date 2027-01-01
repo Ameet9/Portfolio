@@ -1,3 +1,5 @@
+import { listAssets } from './assetKinds';
+
 /**
  * Every figure, table and code image in the PDF, by page. Figures are named by
  * their number in the book ("1-5"), tables with a leading T ("T2-1"), and
@@ -180,20 +182,4 @@ const assetsByPage: Record<number, string> = {
   259: '15-15',
 };
 
-export interface BookAsset {
-  id: string;
-  page: number;
-}
-
-export const bookAssets: BookAsset[] = Object.entries(assetsByPage).flatMap(([page, ids]) =>
-  ids.split(' ').map((id) => ({ id, page: Number(page) })),
-);
-
-export const assetKind = (id: string) =>
-  id.startsWith('T') ? 'table' : id.startsWith('p') ? 'code' : 'figure';
-
-export const assetLabel = (id: string) => {
-  const kind = assetKind(id);
-  if (kind === 'code') return `Code on p. ${id.slice(1).split('-')[0]}`;
-  return kind === 'table' ? `Table ${id.slice(1)}` : `Figure ${id}`;
-};
+export const bookAssets = listAssets(assetsByPage);

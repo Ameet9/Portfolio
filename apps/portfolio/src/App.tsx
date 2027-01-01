@@ -13,7 +13,8 @@ const Learning = lazy(() => import('./pages/Learning'));
 const LearningCategory = lazy(() => import('./pages/LearningCategory'));
 const Interview = lazy(() => import('./pages/Interview'));
 const SystemDesign = lazy(() => import('./pages/SystemDesign'));
-const Book = lazy(() => import('./pages/book/Book'));
+const XuBook = lazy(() => import('./pages/book/XuBook'));
+const DdiaBook = lazy(() => import('./pages/book/DdiaBook'));
 const About = lazy(() => import('./pages/About'));
 const Resume = lazy(() => import('./pages/Resume'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -34,7 +35,8 @@ function App() {
             <Route path="/learning" element={<Learning />} />
             <Route path="/learning/:categoryId" element={<LearningCategory />} />
             <Route path="/interview" element={<Interview />} />
-            <Route path="/system-design/book/*" element={<Book />} />
+            <Route path="/system-design/book/*" element={<XuBook />} />
+            <Route path="/system-design/ddia/*" element={<DdiaBook />} />
             <Route path="/system-design" element={<SystemDesign />} />
             <Route path="/resume" element={<Resume />} />
             <Route path="/about" element={<About />} />

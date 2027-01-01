@@ -1,0 +1,60 @@
+import type { Practice } from '../../../book/types';
+
+const practice: Practice = {
+  quiz: [
+    { t: 'match', lesson: 'compatibility', q: 'Match each term with its meaning.', pairs: [['Backward compatibility', 'New code reads old data'], ['Forward compatibility', 'Old code reads new data'], ['Rolling upgrade', 'Deploying to a few nodes at a time']], why: 'A rolling upgrade needs both kinds.' },
+    { t: 'mcq', lesson: 'compatibility', q: 'Why is decoding untrusted data with pickle dangerous?', o: ['It is slow', 'It can create arbitrary objects and run code', 'It loses numbers', 'It needs a schema'], a: 1, why: 'Attackers use this to run their own code.' },
+    { t: 'blank', lesson: 'json-and-binary', q: 'JavaScript represents integers exactly only up to 2 to the power of ___.', a: ['53'], why: 'Larger ids should be sent as strings.' },
+    { t: 'mcq', lesson: 'json-and-binary', q: 'Why is MessagePack only slightly smaller than JSON?', o: ['It stores field names in each record', 'It uses Base64', 'It does not support lists', 'It stores the schema'], a: 0, why: 'Without a schema, names must be in the data.' },
+    { t: 'mcq', lesson: 'thrift-protobuf', q: 'Which change is never allowed in Protocol Buffers?', o: ['Renaming a field', 'Adding an optional field with a new tag', 'Changing the tag of an existing field', 'Removing an optional field'], a: 2, why: 'Old data is identified by its tags.' },
+    { t: 'tf', lesson: 'thrift-protobuf', q: 'A field added later can safely be marked as required.', a: false, why: 'Old data lacks it, so new code could not read old data.' },
+    { t: 'scenario', lesson: 'avro', q: 'The reader’s schema has a field the writer’s schema does not. What does Avro do?', o: ['Fails always', 'Uses the default value from the reader’s schema', 'Asks the writer', 'Uses an empty string'], a: 1, why: 'Without a default, reading would fail. That is why defaults are needed.' },
+    { t: 'order', lesson: 'avro', q: 'Order the encodings from largest to smallest for the sample record.', items: ['JSON', 'MessagePack', 'Thrift BinaryProtocol', 'Protocol Buffers', 'Avro'], why: '81, 66, 59, 33 and 32 bytes.' },
+    { t: 'scenario', lesson: 'dataflow-databases', q: 'Old code updates a record and a new field vanishes. What is the cause?', o: ['A network fault', 'The record was decoded into an object that has no place for the field', 'The database was full', 'The index was wrong'], a: 1, why: 'Keep unknown fields when you write a record back.' },
+    { t: 'mcq', lesson: 'services-rpc', q: 'A remote call times out. What do you know?', o: ['It was not executed', 'It was executed', 'Nothing about whether it was executed', 'The server is down'], a: 2, why: 'Either the request or the response may be lost, or the server may be slow.' },
+    { t: 'mcq', lesson: 'services-rpc', q: 'Servers are updated before clients. What is needed?', o: ['Forward for requests, backward for responses', 'Backward for requests, forward for responses', 'Only backward for both', 'None'], a: 1, why: 'New servers read old requests, and old clients read new responses.' },
+    { t: 'tf', lesson: 'message-passing', q: 'With a message broker the sender normally waits for the receiver’s answer.', a: false, why: 'Message passing is asynchronous and usually one-way.' },
+  ],
+  flashcards: [
+    ['Encoding', 'Turning in-memory data into a sequence of bytes.'],
+    ['Backward compatibility', 'New code can read old data.'],
+    ['Forward compatibility', 'Old code can read new data.'],
+    ['Rolling upgrade', 'Deploying a new version to a few nodes at a time.'],
+    ['Field tag', 'The number that identifies a field in Thrift and Protocol Buffers.'],
+    ['Varint', 'A number stored with 7 bits per byte and a continue bit.'],
+    ['Writer’s schema', 'The Avro schema used to encode the data.'],
+    ['Reader’s schema', 'The Avro schema the reading code expects.'],
+    ['Data outlives code', 'Old data stays in old formats long after the code was replaced.'],
+    ['REST', 'An API design style that builds on HTTP.'],
+    ['SOAP', 'An XML-based protocol for web services.'],
+    ['RPC', 'Calling a remote service as if it were a function.'],
+    ['Location transparency', 'Hiding whether a call is local or remote.'],
+    ['Message broker', 'An intermediary that stores and delivers messages.'],
+    ['Actor model', 'Concurrency with private state and asynchronous messages.'],
+  ],
+  revision: [
+    'Old and new versions coexist, so you need both compatibilities.',
+    'Text formats are vague about numbers and binary data.',
+    'Protocol Buffers and Thrift: tags never change and are never reused.',
+    'Avro: match by name, and give added or removed fields a default.',
+    'Keep unknown fields when writing a record back.',
+    'Remote calls time out, vary and may run twice.',
+    'A broker decouples sender and receiver.',
+  ],
+  assignments: [
+    { title: 'Break and fix compatibility', task: 'Define a Protocol Buffers message, write a file, then change the schema in five ways. Note for each change whether old code reads new data and new code reads old data.', hint: 'Try adding, removing, renaming, changing a type, and reusing a tag.' },
+    { title: 'Compare sizes', task: 'Encode 100,000 realistic records as JSON, gzipped JSON, MessagePack, Protocol Buffers and Avro. Compare size and time.', hint: 'Compression narrows the gap in size. Look at CPU time as well.' },
+  ],
+  references: [
+    ['All references of this chapter, collected by the author', 'https://github.com/ept/ddia-references'],
+    ['Protocol Buffers documentation', 'https://protobuf.dev/'],
+    ['Protocol Buffers encoding', 'https://protobuf.dev/programming-guides/encoding/'],
+    ['Apache Avro', 'https://avro.apache.org/docs/'],
+    ['Apache Thrift', 'https://thrift.apache.org/'],
+    ['MessagePack', 'https://msgpack.org/'],
+    ['gRPC', 'https://grpc.io/'],
+    ['OpenAPI specification', 'https://spec.openapis.org/oas/latest.html'],
+  ],
+};
+
+export default practice;

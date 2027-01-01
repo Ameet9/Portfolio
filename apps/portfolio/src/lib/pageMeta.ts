@@ -21,16 +21,23 @@ const PAGES: Record<string, PageMeta> = {
   about: { title: 'About', description: 'About this engineering lab and how it is built.' },
 };
 
-const BOOK: PageMeta = {
-  title: 'System Design Interview Course',
-  description: 'Lessons, diagrams, quizzes and flashcards based on the System Design Interview book by Alex Xu.',
+/** Book courses, by the path segment after /system-design. */
+const COURSES: Record<string, PageMeta> = {
+  book: {
+    title: 'System Design Interview Course',
+    description: 'Lessons, diagrams, quizzes and flashcards based on the System Design Interview book by Alex Xu.',
+  },
+  ddia: {
+    title: 'Data-Intensive Applications Course',
+    description: 'Lessons, diagrams, quizzes and flashcards based on Designing Data-Intensive Applications by Martin Kleppmann.',
+  },
 };
 
-/** Title and description for a route, chosen by the first path segment (the book course has its own). */
+/** Title and description for a route, chosen by the first path segment (each book course has its own). */
 export function pageMeta(pathname: string): PageMeta {
   const [section, subsection] = pathname.split('/').filter(Boolean);
   if (!section) return HOME;
-  const page = section === 'system-design' && subsection === 'book' ? BOOK : PAGES[section];
+  const page = (section === 'system-design' && COURSES[subsection]) || PAGES[section];
   if (!page) return { title: `Page not found · ${SITE_NAME}`, description: HOME.description };
   return { title: `${page.title} · ${SITE_NAME}`, description: page.description };
 }

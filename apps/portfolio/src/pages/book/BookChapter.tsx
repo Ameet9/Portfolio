@@ -11,14 +11,16 @@ import {
   SourceTag,
 } from '../../components/book/bits';
 import { button, card, muted } from '../../components/book/ui';
-import { chapters, course, findChapter, lessonKey } from '../../data/book/course';
+import { lessonKey } from '../../data/book/define';
 import { useBookProgress } from '../../hooks/useBookProgress';
 import { useChapters } from '../../hooks/useBookContent';
+import { useCourse } from '../../hooks/useCourse';
 import { Assignments, QuickPoints, References } from './ChapterPractice';
 
 const heading = 'text-xl font-bold mb-4 scroll-mt-24';
 
 export default function BookChapter() {
+  const { chapters, course, findChapter } = useCourse();
   const { chapterId } = useParams();
   const { hash } = useLocation();
   const chapter = findChapter(chapterId);

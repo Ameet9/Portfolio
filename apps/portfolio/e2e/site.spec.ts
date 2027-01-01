@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const ROUTES = ['/', '/projects', '/crawl', '/learning', '/learning/javascript', '/learning/dsa', '/learning/typescript', '/interview', '/system-design', '/system-design/book', '/system-design/book/revision', '/system-design/book/coverage', '/system-design/book/rate-limiter', '/system-design/book/rate-limiter/why-rate-limit', '/resume', '/about', '/missing'];
+const ROUTES = ['/', '/projects', '/crawl', '/learning', '/learning/javascript', '/learning/dsa', '/learning/typescript', '/interview', '/system-design', '/system-design/book', '/system-design/book/revision', '/system-design/book/coverage', '/system-design/book/rate-limiter', '/system-design/book/rate-limiter/why-rate-limit', '/system-design/ddia', '/system-design/ddia/revision', '/system-design/ddia/coverage', '/system-design/ddia/storage-engines', '/system-design/ddia/storage-engines/lsm-trees', '/resume', '/about', '/missing'];
 
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.querySelector('#root > div')!).backgroundColor);
 
@@ -82,4 +82,16 @@ test('a book code lab runs under the production security headers', async ({ page
   await page.goto('/system-design/book/scale-to-millions/cache');
   await page.getByRole('button', { name: 'Run', exact: true }).click();
   await expect(page.getByText('requests: 11, database reads: 2')).toBeVisible();
+});
+
+test('the two book courses keep separate progress', async ({ page }) => {
+  await page.goto('/system-design');
+  await page.getByRole('link', { name: /Open the data-intensive course/ }).click();
+  await expect(page).toHaveURL(/\/system-design\/ddia$/);
+  await page.goto('/system-design/ddia/foundations/describing-performance');
+  await page.getByRole('button', { name: 'Run', exact: true }).click();
+  await expect(page.getByText('p50: 42 ms')).toBeVisible();
+  await page.getByRole('button', { name: /complete/i }).first().click();
+  expect(await page.evaluate(() => localStorage.getItem('ddia-course-progress'))).toContain('foundations/describing-performance');
+  expect(await page.evaluate(() => localStorage.getItem('book-course-progress') ?? '')).not.toContain('foundations/describing-performance');
 });

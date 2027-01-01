@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: data-intensive applications course
+
+- Second book course at `/system-design/ddia`, based on *Designing Data-Intensive Applications*: 14 chapters, 109 lessons, 177 diagrams, 156 quiz questions.
+- The course pages now work for several books. Progress is kept apart for each.
+- Steps inside one actor in a sequence diagram are drawn as a small loop.
+
 ## 2027-01-01: book course and audit merged
 
 - System Design Interview course at `/system-design/book`, opened from the System Design page.
