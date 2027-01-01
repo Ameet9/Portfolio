@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://portfolio-theta-virid-50.vercel.app/sitemap.xml

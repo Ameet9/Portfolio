@@ -1,12 +1,6 @@
 {
  "angular": [
   {
-   "id": ".ffo",
-   "title": ".ffo",
-   "desc": "",
-   "hasReadme": false
-  },
-  {
    "id": "auth-interceptor",
    "title": "Angular Auto-Refreshing Auth Interceptor",
    "desc": "This project demonstrates a production-ready HTTP Interceptor for Angular that automatically refreshes an expired access token using a refresh token, and robustly handles concurrent requests using an RxJS lock (BehaviorSubject).",
@@ -125,38 +119,6 @@
    "title": "Zoneless Change Detection Lab (Angular 18)",
    "desc": "The same 20-widget dashboard built three ways, instrumented to count change-detection cycles and widget view checks, so the Zone.js versus zoneless difference is a measurement, not a claim. Each widget updates itself from its own setInterval (deliberately…",
    "hasReadme": true
-  }
- ],
- "databases": [
-  {
-   "id": "firebase",
-   "title": "firebase",
-   "desc": "",
-   "hasReadme": false
-  },
-  {
-   "id": "mongodb",
-   "title": "mongodb",
-   "desc": "",
-   "hasReadme": false
-  },
-  {
-   "id": "postgresql",
-   "title": "postgresql",
-   "desc": "",
-   "hasReadme": false
-  },
-  {
-   "id": "redis",
-   "title": "redis",
-   "desc": "",
-   "hasReadme": false
-  },
-  {
-   "id": "supabase",
-   "title": "supabase",
-   "desc": "",
-   "hasReadme": false
   }
  ],
  "dsa": [
@@ -697,12 +659,6 @@
    "title": "JWT-Authenticated Expense Tracker API",
    "desc": "This is a secure, RESTful API for tracking personal expenses. It allows users to register, authenticate, and manage their expenses. Every expense is tied to the authenticated user, preventing unauthorized access to other users' data.",
    "hasReadme": true
-  },
-  {
-   "id": "flagforge",
-   "title": "flagforge",
-   "desc": "",
-   "hasReadme": false
   },
   {
    "id": "injecto-py",
@@ -1310,12 +1266,6 @@
   }
  ],
  "vue": [
-  {
-   "id": ".dko",
-   "title": ".dko",
-   "desc": "",
-   "hasReadme": false
-  },
   {
    "id": "command-palette",
    "title": "Vue 3 Command Palette",

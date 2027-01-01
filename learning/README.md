@@ -2,13 +2,12 @@
 # Learning projects
 
 Every project here has its own README with how to run it, what was measured, and what was **not** verified.
-228 projects with READMEs across 9 areas.
+228 projects with READMEs across 8 areas.
 
 ## angular
 
 | Project | What it is |
 |---|---|
-| .ffo | _no README yet_ |
 | [auth-interceptor](angular/auth-interceptor/README.md) | **Angular Auto-Refreshing Auth Interceptor** — This project demonstrates a production-ready HTTP Interceptor for Angular that automatically refreshes an expired access token using a refresh token, and robustly handles concurrent requests using an RxJS lock (Behavi… |
 | [component-forge](angular/component-forge/README.md) | **ComponentForge: standalone mini UI library** — Three standalone components (no NgModules) built around content projection. |
 | [crypto-ticker](angular/crypto-ticker/README.md) | **Live Crypto Ticker Dashboard** — A real-time cryptocurrency dashboard built with Angular 18 that fetches and displays the current prices of popular cryptocurrencies, using RxJS for data stream management. |
@@ -29,16 +28,6 @@ Every project here has its own README with how to run it, what was measured, and
 | [widget-dashboard](angular/widget-dashboard/README.md) | **Dynamic Widget Dashboard (Angular)** — Widgets (stats, to-do, weather) are created, configured and destroyed at runtime from a config array, with no widget hard-coded in the template. |
 | [widget-dock](angular/widget-dock/README.md) | **WidgetDock — dynamic Angular components, safely** — A dock that creates widgets at runtime from a registry using ViewContainerRef.createComponent, feeds them inputs with |
 | [zoneless-lab](angular/zoneless-lab/README.md) | **Zoneless Change Detection Lab (Angular 18)** — The same 20-widget dashboard built three ways, instrumented to count change-detection cycles and widget view checks, so the Zone.js versus zoneless difference is a measurement, not a claim. Each widget updates itself… |
-
-## databases
-
-| Project | What it is |
-|---|---|
-| firebase | _no README yet_ |
-| mongodb | _no README yet_ |
-| postgresql | _no README yet_ |
-| redis | _no README yet_ |
-| supabase | _no README yet_ |
 
 ## dsa
 
@@ -148,7 +137,6 @@ Every project here has its own README with how to run it, what was measured, and
 | [backpressure-lab](python/backpressure-lab/README.md) | **BackpressureLab** — One fast producer, one slow consumer, three policies on the same instrumented queue.Queue: |
 | [config-forge](python/config-forge/README.md) | **ConfigForge — layered, typed configuration (12-factor style)** — defaults < YAML file < APP_* environment < CLI flags — later layers win. python configforge.py --config config.yaml --db-host cli-host --show-sources prints the merged result and which layer supplied each value. |
 | [expense-tracker](python/expense-tracker/README.md) | **JWT-Authenticated Expense Tracker API** — This is a secure, RESTful API for tracking personal expenses. It allows users to register, authenticate, and manage their expenses. Every expense is tied to the authenticated user, preventing unauthorized access to ot… |
-| flagforge | _no README yet_ |
 | [injecto-py](python/injecto-py/README.md) | **InjectoPy — a mini dependency-injection container** — before_after.py shows the pain (a class that builds its own SmtpEmailClient cannot be tested without sending mail) and the manual fix |
 | [middleware-pipeline](python/middleware-pipeline/README.md) | **Middleware Pipeline from Scratch** — A mini framework core (MiniApp) with an Express/Django-style middleware chain: middleware(request, next). Each layer can pass through, modify, or short-circuit (Chain of Responsibility). |
 | [migrate-lite](python/migrate-lite/README.md) | **MigrateLite: a database migration CLI from scratch (SQLite)** — A small Alembic/Flyway. The database records its own history, so the tool is stateless and safe to re-run. |
@@ -264,7 +252,6 @@ Every project here has its own README with how to run it, what was measured, and
 
 | Project | What it is |
 |---|---|
-| .dko | _no README yet_ |
 | [command-palette](vue/command-palette/README.md) | **Vue 3 Command Palette** — An elegant, accessible, and fast command palette for Vue 3 applications, modeled after tools like macOS Spotlight or Raycast. |
 | [csv-worker](vue/csv-worker/README.md) | **CSV on a Web Worker (Vue 3 + Vite + TypeScript)** — Aggregates a large CSV (date,category,amount) twice, on the main thread (deliberately naive) and in a Web Worker, with a click counter and a "longest UI stall" meter so the difference is visible. |
 | [directive-kit](vue/directive-kit/README.md) | **DirectiveKit** — Three small Vue 3 custom directives, each with the edge cases that usually bite. Install all with app.use(DirectiveKit) or import them individually. |
@@ -286,15 +273,4 @@ Every project here has its own README with how to run it, what was measured, and
 | [virtual-scroll](vue/virtual-scroll/README.md) | **Vue.js Virtual Scroll List** — This project demonstrates a virtual scroll list in Vue 3. It efficiently renders a list of 10,000 items by only rendering the DOM nodes that are currently visible within the scrolling container, plus a small buffer. |
 
 ## Areas with no projects yet
-- ai
-- api-design
-- cloud
-- devops
-- distributed-systems
-- docker
-- observability
-- performance
-- security
-- terraform
-- testing
-- typescript
+_none_

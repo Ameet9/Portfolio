@@ -1,5 +1,7 @@
 # System Architecture
 
+> **Built today:** the portfolio site (static, on Vercel), the `/api/crawl` function, Crawl Finder, and an unused FastAPI skeleton. There is no database, login or GCP deployment. The rest of this document is the target design for the planned flagship projects. For how the current system works, see [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
+
 ## Overview
 This is a monorepo containing a professional portfolio platform, engineering learning laboratory, 10 flagship projects, shared services, infrastructure-as-code, and internal engineering agents. The system demonstrates senior-level software engineering through real implementations.
 

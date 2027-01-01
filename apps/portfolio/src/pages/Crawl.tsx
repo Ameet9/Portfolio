@@ -94,7 +94,7 @@ export default function Crawl() {
             </span>
           ))}
         </div>
-        <p className="text-xs text-gray-400 dark:text-gray-600 font-mono">projects/crawl-finder</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 font-mono">projects/crawl-finder</p>
       </section>
 
       {/* Live demo */}
@@ -189,7 +189,7 @@ export default function Crawl() {
       {/* Run locally */}
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Run it locally</h2>
-        <pre className="p-4 rounded-xl bg-gray-900 text-gray-100 text-xs overflow-x-auto">
+        <pre tabIndex={0} className="p-4 rounded-xl bg-gray-900 text-gray-100 text-xs overflow-x-auto">
           <code>{`cd projects/crawl-finder
 npm install
 npx playwright install chromium

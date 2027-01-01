@@ -5,6 +5,7 @@ import { normalizeUrl, isSameSite, skipReason, parseStartUrl } from '../src/craw
 import { assertAllowedAddress, assertAllowedUrl, BlockedError } from '../src/crawler/ssrf.js';
 import { resolveQuery, extractMatches } from '../src/crawler/extract.js';
 import { extractLinks } from '../src/crawler/links.js';
+import { parseHtml, TooDeepError } from '../src/crawler/parseHtml.js';
 import { csvField } from '../src/export.js';
 
 const n = (u: string, ignoreQuery = false) => normalizeUrl(u, { ignoreQuery });
@@ -150,4 +151,14 @@ test('csvField quotes and neutralises formulas', () => {
   assert.equal(csvField('a,b'), '"a,b"');
   assert.equal(csvField('=HYPERLINK("x")'), `"'=HYPERLINK(""x"")"`);
   assert.equal(csvField(null), '');
+});
+
+test('parseHtml refuses hostile nesting quickly and still parses normal pages', () => {
+  const t0 = Date.now();
+  for (const open of ['<div>', '<b>', '<svg><foreignObject><x-y/>', '<table><tr><td>']) {
+    assert.throws(() => parseHtml(open.repeat(100_000)), TooDeepError, open);
+  }
+  assert.ok(Date.now() - t0 < 2000, 'must stop early instead of parsing the whole tree');
+  assert.equal(parseHtml(`${'<div>'.repeat(300)}<a href="/x">deep</a>`)('a').text(), 'deep');
+  assert.equal(parseHtml('<p>one<p>two').root().find('p').length, 2);
 });

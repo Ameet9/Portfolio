@@ -1,6 +1,6 @@
 // Generates documentation from sources of truth, so docs cannot go stale by hand-editing:
 //   learning/README.md            index of every learning project (title + one-line summary from its own README)
-//   docs/interview/qa-<cat>.md    every interview Q&A from src/pages/Interview.tsx, grouped by category
+//   docs/interview/qa-<cat>.md    every interview Q&A from src/data/interviewQuestions.ts, grouped by category
 // Run from apps/portfolio:  node scripts/gen-docs.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -67,11 +67,11 @@ fs.writeFileSync(path.join(learning, 'README.md'), index)
 console.log('learning index:', total, 'projects;', empty.length, 'empty areas')
 
 // ── interview Q&A ─────────────────────────────────────────────────────────────
-const src = fs.readFileSync(path.join(root, 'apps/portfolio/src/pages/Interview.tsx'), 'utf8')
-const start = src.indexOf('const qas: QA[] = [')
-const marker = src.indexOf('// ─── Category config')
-if (start < 0 || marker < 0) throw new Error('cannot locate Q&A array in Interview.tsx')
-const arrayText = src.slice(src.indexOf('[', start + 'const qas: QA[] = '.length - 1), src.lastIndexOf('];', marker) + 1)
+const src = fs.readFileSync(path.join(root, 'apps/portfolio/src/data/interviewQuestions.ts'), 'utf8')
+const declaration = 'export const qas: QA[] = '
+const start = src.indexOf(declaration)
+if (start < 0) throw new Error('cannot locate Q&A array in interviewQuestions.ts')
+const arrayText = src.slice(start + declaration.length, src.lastIndexOf('];') + 1)
 const qas = new Function(`return ${arrayText}`)()
 const byCat = new Map()
 for (const q of qas) {
