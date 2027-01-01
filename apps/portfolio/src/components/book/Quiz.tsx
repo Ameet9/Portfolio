@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Question } from '../../data/book/types';
-import { findLesson, lessonKey } from '../../data/book/course';
-import { saveQuiz } from '../../hooks/useBookProgress';
+import { lessonKey } from '../../data/book/define';
+import { useProgressStore } from '../../hooks/useBookProgress';
+import { useCourse } from '../../hooks/useCourse';
 import {
   initialAnswer,
   isAnswered,
@@ -30,6 +31,8 @@ export default function Quiz({
   chapterId: string;
   questions: Question[];
 }) {
+  const { findLesson } = useCourse();
+  const { saveQuiz } = useProgressStore();
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState<Answer>(() => initialAnswer(questions[0]));
   const [checked, setChecked] = useState(false);

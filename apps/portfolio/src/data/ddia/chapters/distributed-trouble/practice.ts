@@ -1,0 +1,62 @@
+import type { Practice } from '../../../book/types';
+
+const practice: Practice = {
+  quiz: [
+    { t: 'tf', lesson: 'partial-failures', q: 'A system can be more reliable than its parts.', a: true, why: 'TCP over IP and error-correcting codes show it. There are limits, though.' },
+    { t: 'mcq', lesson: 'partial-failures', q: 'How does a typical supercomputer handle a failed node?', o: ['It ignores it', 'It stops the job and restarts from a checkpoint', 'It votes', 'It uses fencing'], a: 1, why: 'It turns a partial failure into a total one.' },
+    { t: 'scenario', lesson: 'unreliable-networks', q: 'A request times out. What do you know?', o: ['The server crashed', 'The request was lost', 'The work was not done', 'None of these for certain'], a: 3, why: 'Lost request, dead node and lost answer look the same.' },
+    { t: 'mcq', lesson: 'timeouts-delays', q: 'What is the main reason for varying network delays?', o: ['The speed of light', 'Queues', 'Encryption', 'DNS'], a: 1, why: 'Packets wait in switches, operating systems and virtual machines.' },
+    { t: 'blank', lesson: 'timeouts-delays', q: 'With packet delay at most d and handling time at most r, a safe timeout would be 2d + ___.', a: ['r'], why: 'There and back, plus the work. Real networks give no such limit.' },
+    { t: 'match', lesson: 'clocks', q: 'Match each task with the clock.', pairs: [['Measure a response time', 'Monotonic clock'], ['Show when an article was published', 'Time-of-day clock']], why: 'Durations need a clock that never jumps.' },
+    { t: 'mcq', lesson: 'synchronized-clocks', q: 'What does Google’s TrueTime return?', o: ['One exact time', 'An interval with earliest and latest time', 'A counter', 'The leader’s time'], a: 1, why: 'It makes the uncertainty visible.' },
+    { t: 'tf', lesson: 'synchronized-clocks', q: 'With clocks that differ by only 3 ms, last write wins is safe.', a: false, why: 'Two writes within a few milliseconds can still be ordered wrongly.' },
+    { t: 'mcq', lesson: 'process-pauses', q: 'A thread checks its lease and is then paused for 15 seconds. What happens?', o: ['It notices at once', 'It may act although the lease has expired', 'The lease waits', 'The thread is killed'], a: 1, why: 'The thread does not know that it was paused.' },
+    { t: 'scenario', lesson: 'majority-truth', q: 'The storage has seen token 34. A write with 33 arrives. What should it do?', o: ['Accept it', 'Reject it', 'Ask the client', 'Use the clock'], a: 1, why: 'A lower token comes from an outdated lock holder.' },
+    { t: 'mcq', lesson: 'byzantine-faults', q: 'How many of four nodes may be Byzantine?', o: ['0', '1', '2', '3'], a: 1, why: 'More than two thirds must be correct.' },
+    { t: 'match', lesson: 'system-models', q: 'Safety or liveness?', pairs: [['No two tokens are equal', 'Safety'], ['Every request is answered eventually', 'Liveness']], why: '"Eventually" points to liveness.' },
+  ],
+  flashcards: [
+    ['Partial failure', 'Some parts of a system are broken while others work.'],
+    ['Asynchronous packet network', 'No promise when, or whether, a packet arrives.'],
+    ['Network partition', 'One part of the network is cut off from the rest.'],
+    ['Cascading failure', 'One failure adds load elsewhere and causes more failures.'],
+    ['Phi Accrual detector', 'A failure detector that adapts to measured delays.'],
+    ['Circuit switching', 'Bandwidth is reserved for a connection.'],
+    ['Time-of-day clock', 'Tells date and time, may jump.'],
+    ['Monotonic clock', 'Only moves forward, for measuring durations.'],
+    ['NTP', 'Protocol that sets clocks over the network.'],
+    ['Clock drift', 'A clock runs slightly fast or slow.'],
+    ['Logical clock', 'A counter that orders events without real time.'],
+    ['Lease', 'A lock with a time limit.'],
+    ['Process pause', 'A process stops for a while without noticing.'],
+    ['Fencing token', 'An increasing number that lets storage reject outdated lock holders.'],
+    ['Byzantine fault', 'A node that behaves arbitrarily or lies.'],
+    ['Partially synchronous', 'Delays are usually limited, but sometimes not.'],
+    ['Safety', 'Nothing bad ever happens.'],
+    ['Liveness', 'Something good eventually happens.'],
+  ],
+  revision: [
+    'No answer means you do not know.',
+    'Timeouts trade slow detection against false alarms.',
+    'Monotonic clocks for durations, never wall clocks for ordering.',
+    'A process can be paused at any line of code.',
+    'The majority decides who is alive and who leads.',
+    'Fencing tokens protect the storage.',
+    'Safety always, liveness when conditions allow.',
+  ],
+  assignments: [
+    { title: 'Break your own network', task: 'Run two services in Docker. Use `tc netem` to add delay and loss, and `docker pause` to stop one. Write down what the client sees and fix each bad reaction.', hint: 'Test at least: 30% loss, 5 seconds of delay, and a pause longer than your timeout.' },
+    { title: 'Lock with fencing', task: 'Write a lock service with leases and tokens, a storage that checks them, and a client that sleeps at the worst moment. Show that the file stays intact.', hint: 'First show the damage without tokens.' },
+  ],
+  references: [
+    ['All references of this chapter, collected by the author', 'https://github.com/ept/ddia-references'],
+    ['How to do distributed locking (by the author)', 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html'],
+    ['Jepsen: tests of distributed databases', 'https://jepsen.io/'],
+    ['The Network Is Reliable', 'https://queue.acm.org/detail.cfm?id=2655736'],
+    ['Spanner: Google’s Globally-Distributed Database', 'https://research.google/pubs/spanner-googles-globally-distributed-database-2/'],
+    ['There Is No Now', 'https://queue.acm.org/detail.cfm?id=2745385'],
+    ['The Byzantine Generals Problem (Lamport, Shostak and Pease, 1982)', 'https://lamport.azurewebsites.net/pubs/byz.pdf'],
+  ],
+};
+
+export default practice;

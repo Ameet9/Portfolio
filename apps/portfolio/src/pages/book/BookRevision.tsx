@@ -6,9 +6,9 @@ import Inline from '../../components/book/Inline';
 import { Credit, Crumbs, InterviewList, Message } from '../../components/book/bits';
 import { button, card, input, link, muted } from '../../components/book/ui';
 import { Choice } from '../../components/book/widgets/controls';
-import { chapters, course } from '../../data/book/course';
 import type { Diagram, InterviewLevel } from '../../data/book/types';
 import { useChapters } from '../../hooks/useBookContent';
+import { useCourse } from '../../hooks/useCourse';
 import { QuickPoints } from './ChapterPractice';
 
 const tabs = [
@@ -30,14 +30,13 @@ const levels: ['all' | InterviewLevel, string][] = [
   ['practical', 'Practical'],
 ];
 
-const everyChapter = chapters.map((c) => c.id).join(',');
-
 export default function BookRevision() {
+  const { chapters, course } = useCourse();
   const [tab, setTab] = useState<Tab>('notes');
   const [chapterId, setChapterId] = useState('all');
   const [level, setLevel] = useState<'all' | InterviewLevel>('all');
   const [search, setSearch] = useState('');
-  const loaded = useChapters(everyChapter);
+  const loaded = useChapters(chapters.map((c) => c.id).join(','));
 
   useEffect(() => {
     window.scrollTo(0, 0);

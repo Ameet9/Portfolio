@@ -1,0 +1,62 @@
+import type { Practice } from '../../../book/types';
+
+const practice: Practice = {
+  quiz: [
+    { t: 'mcq', lesson: 'data-integration', q: 'What makes it easy to keep several systems in step?', o: ['Each decides the order itself', 'One system decides the order of all writes', 'Random ids', 'Large caches'], a: 1, why: 'The others apply the same changes in the same order.' },
+    { t: 'mcq', lesson: 'batch-and-stream', q: 'What is the main drawback of the lambda architecture?', o: ['It cannot store events', 'The same logic must be maintained twice', 'It has no batch part', 'It needs XA'], a: 1, why: 'One version for the stream and one for the batch.' },
+    { t: 'match', lesson: 'unbundling', q: 'Federated or unbundled?', pairs: [['One query interface over many stores', 'Federated'], ['Changes reach many stores through a log', 'Unbundled']], why: 'Federation unifies reading, unbundling unifies writing.' },
+    { t: 'scenario', lesson: 'unbundling', q: 'PostgreSQL does everything your product needs. What now?', o: ['Add Kafka and Elasticsearch to be safe', 'Stay with PostgreSQL', 'Write your own database', 'Move to Hadoop'], a: 1, why: 'More systems only pay off when one is no longer enough.' },
+    { t: 'mcq', lesson: 'dataflow-apps', q: 'The tax service is often down. How does the checkout become independent?', o: ['Retry for ever', 'Subscribe to tax rates and keep a local copy', 'Leave out taxes', 'Use two-phase commit'], a: 1, why: 'The best network request is none at all.' },
+    { t: 'tf', lesson: 'derived-state', q: 'An index moves work from the read path to the write path.', a: true, why: 'Writing becomes a little more expensive, reading much cheaper.' },
+    { t: 'scenario', lesson: 'end-to-end', q: 'Where should the id against double payments be created?', o: ['In the database', 'On the server for each request', 'On the user’s device, once per payment', 'In the TCP layer'], a: 2, why: 'Only then do both attempts carry the same id.' },
+    { t: 'order', lesson: 'constraints', q: 'Order the steps of a transfer without atomic commit.', items: ['The client writes one request with an id to the log', 'A processor reads the request', 'It creates a debit and a credit with the same id', 'The account processors drop duplicates and apply them'], why: 'The single first message takes the place of the atomic commit.' },
+    { t: 'match', lesson: 'timeliness-integrity', q: 'Timeliness or integrity?', pairs: [['My purchase appears an hour later', 'Timeliness'], ['The sum on the statement is wrong', 'Integrity']], why: 'Waiting repairs the first but not the second.' },
+    { t: 'mcq', lesson: 'auditing', q: 'How do you know that a backup works?', o: ['The job reported success', 'By restoring it', 'By its size', 'It is from a good vendor'], a: 1, why: 'Trust, but verify.' },
+    { t: 'mcq', lesson: 'predictive-analytics', q: 'A model does not use origin, but uses the postcode. What is the risk?', o: ['None', 'The postcode may stand for origin', 'It becomes slower', 'It needs more memory'], a: 1, why: 'Other features can give away protected traits.' },
+    { t: 'mcq', lesson: 'privacy', q: 'How does the book understand privacy?', o: ['Keeping everything secret', 'The freedom to decide who knows what', 'Not using the internet', 'Using a password'], a: 1, why: 'It is a right to decide.' },
+  ],
+  flashcards: [
+    ['Data integration', 'Getting data into the right form in all the right places.'],
+    ['Lambda architecture', 'A fast stream layer next to an exact batch layer.'],
+    ['Reprocessing', 'Running old data through new code.'],
+    ['Federated database', 'One query interface over many stores.'],
+    ['Unbundled database', 'Indexes, caches and views as separate systems fed by a log.'],
+    ['Write path', 'Work done when data arrives.'],
+    ['Read path', 'Work done when someone asks.'],
+    ['Offline-first', 'The app works with a local copy and synchronises later.'],
+    ['End-to-end argument', 'Some guarantees can only be given by the endpoints.'],
+    ['Request id', 'A unique id for an intended action, used to drop duplicates.'],
+    ['Timeliness', 'Users see the newest state.'],
+    ['Integrity', 'Data is not lost, damaged or contradictory.'],
+    ['Compensating transaction', 'A later action that corrects a mistake.'],
+    ['Coordination avoidance', 'Designing so that nodes rarely have to wait for each other.'],
+    ['Auditing', 'Checking regularly that data is right.'],
+    ['Merkle tree', 'A tree of hashes that proves that data belongs to a set.'],
+    ['Feedback loop', 'A result that changes its own next input.'],
+    ['Proxy', 'A feature that gives away another, protected one.'],
+  ],
+  revision: [
+    'One order of writes, many derived views.',
+    'Run old and new views side by side when you change something.',
+    'Subscribe to changes instead of asking again.',
+    'Caches and indexes move work from reading to writing.',
+    'Send a request id from the device to the database.',
+    'Integrity is more important than timeliness.',
+    'Check your data and your backups.',
+    'Collect as little about people as possible.',
+  ],
+  assignments: [
+    { title: 'Payments that survive anything', task: 'Write a small payment service. Cut the connection at random, kill the server, and repeat requests. Show with a check at the end that no money was lost or doubled.', hint: 'Unique request ids, a log of requests, and a final comparison of the sum of all accounts.' },
+    { title: 'Data diet', task: 'Take an app you know. List what it stores about people, why, and for how long. What could be deleted without hurting any feature?', hint: 'Think of logs, analytics tools and backups as well.' },
+  ],
+  references: [
+    ['All references of this chapter, collected by the author', 'https://github.com/ept/ddia-references'],
+    ['Turning the database inside-out (by the author)', 'https://martin.kleppmann.com/2015/11/05/database-inside-out-at-samza.html'],
+    ['End-to-End Arguments in System Design (1984)', 'https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf'],
+    ['Local-first software (co-written by the author)', 'https://www.inkandswitch.com/local-first/'],
+    ['Certificate Transparency', 'https://certificate.transparency.dev/'],
+    ['ACM Code of Ethics', 'https://www.acm.org/code-of-ethics'],
+  ],
+};
+
+export default practice;

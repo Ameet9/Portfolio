@@ -1,0 +1,60 @@
+import type { Practice } from '../../../book/types';
+
+const practice: Practice = {
+  quiz: [
+    { t: 'match', lesson: 'acid', q: 'Match each letter with its promise.', pairs: [['Atomicity', 'A fault undoes all writes'], ['Isolation', 'Parallel transactions do not disturb each other'], ['Durability', 'Committed data is not forgotten']], why: 'Consistency is mainly up to the application.' },
+    { t: 'tf', lesson: 'acid', q: 'The database alone can guarantee ACID consistency.', a: false, why: 'Invariants belong to your application. The database can check only some of them.' },
+    { t: 'scenario', lesson: 'multi-object', q: 'The network fails just after you send COMMIT. Was it committed?', o: ['Yes', 'No', 'Unknown', 'Only half of it'], a: 2, why: 'Use a unique id to find out, or to make the retry harmless.' },
+    { t: 'mcq', lesson: 'multi-object', q: 'Which error is worth retrying?', o: ['Unique constraint violated', 'Deadlock', 'Syntax error', 'Column not found'], a: 1, why: 'A deadlock is temporary. The others would fail again.' },
+    { t: 'mcq', lesson: 'read-committed', q: 'What does read committed NOT prevent?', o: ['Dirty reads', 'Dirty writes', 'Lost updates', 'Reading rolled-back data'], a: 2, why: 'In a lost update the second write follows the first commit.' },
+    { t: 'blank', lesson: 'snapshot-isolation', q: 'Keeping several versions of each row is called multi-___ concurrency control.', a: ['version'], why: 'MVCC lets readers and writers work without blocking each other.' },
+    { t: 'mcq', lesson: 'snapshot-isolation', q: 'Transaction 12 reads a row created by 13. What does it see?', o: ['The new row', 'Nothing of it, as 13 started later', 'An error', 'It waits'], a: 1, why: 'Writes of later transactions are ignored, even if committed.' },
+    { t: 'mcq', lesson: 'lost-updates', q: 'Best way to increase a counter?', o: ['Read it, add 1, write it', 'UPDATE … SET n = n + 1', 'Lock the whole table', 'Last write wins'], a: 1, why: 'The database does it as one atomic operation.' },
+    { t: 'scenario', lesson: 'write-skew', q: 'Two people book the same room under snapshot isolation. What prevents it?', o: ['FOR UPDATE on the empty result', 'Serializable isolation', 'Read committed', 'An atomic increment'], a: 1, why: 'There is no row to lock: it is a phantom.' },
+    { t: 'tf', lesson: 'serial-execution', q: 'Serial execution lets a transaction wait for user input.', a: false, why: 'One waiting transaction would stop all others.' },
+    { t: 'mcq', lesson: 'two-phase-locking', q: 'In 2PL, A has read a row and B wants to write it. What happens?', o: ['B writes at once', 'B waits until A ends', 'A is aborted', 'B writes a copy'], a: 1, why: 'Readers block writers in 2PL.' },
+    { t: 'match', lesson: 'ssi', q: 'Match each technique with its attitude.', pairs: [['Two-phase locking', 'Pessimistic: wait first'], ['SSI', 'Optimistic: check at commit'], ['Serial execution', 'One at a time']], why: 'All three are serializable.' },
+  ],
+  flashcards: [
+    ['Transaction', 'Several reads and writes that succeed or fail as one unit.'],
+    ['Commit / abort', 'Make all changes permanent / undo them all.'],
+    ['Dirty read', 'Reading data that is not committed yet.'],
+    ['Dirty write', 'Overwriting data that is not committed yet.'],
+    ['Read skew', 'Seeing parts of the data from different times.'],
+    ['Lost update', 'One of two read-modify-write cycles overwrites the other.'],
+    ['Write skew', 'Two transactions read the same data and write different objects, breaking a rule.'],
+    ['Phantom', 'A write changes the result of another transaction’s search.'],
+    ['Read committed', 'No dirty reads and no dirty writes.'],
+    ['Snapshot isolation', 'All reads come from one point in time.'],
+    ['MVCC', 'Keeping several committed versions of each object.'],
+    ['Serializable', 'The result is as if transactions ran one after another.'],
+    ['Two-phase locking', 'Collect locks while running, release them all at the end.'],
+    ['Deadlock', 'Transactions wait for each other in a circle.'],
+    ['Index-range lock', 'A lock on part of an index, which stops phantoms.'],
+    ['SSI', 'Snapshot isolation plus conflict detection at commit.'],
+    ['Compare-and-set', 'Write only if the value has not changed.'],
+  ],
+  revision: [
+    'Transactions turn many faults into "abort and retry".',
+    'The name of an isolation level does not tell you what it does.',
+    'Read committed, snapshot, serializable: each prevents more.',
+    'Only serializable prevents write skew.',
+    'Use atomic updates instead of read-modify-write.',
+    'Three ways to be serializable: serial, 2PL, SSI.',
+  ],
+  assignments: [
+    { title: 'Produce every anomaly', task: 'With two `psql` windows, show read skew under READ COMMITTED, a lost update, and write skew under REPEATABLE READ. Then repeat with SERIALIZABLE.', hint: 'Use the doctors example, and note the error code 40001.' },
+    { title: 'Safe booking service', task: 'Build a small room booking API and attack it with 100 parallel requests for the same slot. Exactly one may succeed.', hint: 'Try SERIALIZABLE with retries, then a PostgreSQL exclusion constraint.' },
+  ],
+  references: [
+    ['All references of this chapter, collected by the author', 'https://github.com/ept/ddia-references'],
+    ['PostgreSQL: transaction isolation', 'https://www.postgresql.org/docs/current/transaction-iso.html'],
+    ['Hermitage: testing isolation levels (by the author)', 'https://github.com/ept/hermitage'],
+    ['A Critique of ANSI SQL Isolation Levels', 'https://arxiv.org/abs/cs/0701157'],
+    ['Serializable Snapshot Isolation in PostgreSQL', 'https://arxiv.org/abs/1208.4179'],
+    ['MySQL InnoDB: next-key locking', 'https://dev.mysql.com/doc/refman/8.4/en/innodb-next-key-locking.html'],
+    ['Serializable Isolation for Snapshot Databases (Michael Cahill, PhD thesis, 2009)'],
+  ],
+};
+
+export default practice;

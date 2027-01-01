@@ -1,0 +1,63 @@
+import type { Practice } from '../../../book/types';
+
+const practice: Practice = {
+  quiz: [
+    { t: 'match', lesson: 'part-two', q: 'Match each term with its meaning.', pairs: [['Replication', 'The same data on several nodes'], ['Partitioning', 'Different data on different nodes'], ['Shared nothing', 'Independent nodes joined by a network']], why: 'Most large databases combine all three.' },
+    { t: 'mcq', lesson: 'leaders-followers', q: 'What happens if the only synchronous follower stops responding?', o: ['Reads fail', 'Writes are blocked', 'It becomes leader', 'Nothing'], a: 1, why: 'The leader waits for its confirmation. That is why another follower should take over the role.' },
+    { t: 'tf', lesson: 'leaders-followers', q: 'With fully asynchronous replication, a confirmed write can be lost.', a: true, why: 'If the leader dies before sending it, no one else has it.' },
+    { t: 'order', lesson: 'failover', q: 'Order the steps of an automatic failover.', items: ['Detect that the leader has failed', 'Choose a new leader', 'Send clients and followers to the new leader'], why: 'The old leader must also learn that it is no longer leader.' },
+    { t: 'blank', lesson: 'failover', q: 'Two nodes that both believe they are the leader: this is called split ___.', a: ['brain', 'brains'], why: 'Both accept writes, and data is lost or damaged.' },
+    { t: 'mcq', lesson: 'replication-logs', q: 'Which log lets leader and followers run different versions most easily?', o: ['Write-ahead log', 'Logical row-based log', 'A copy of disk blocks', 'None'], a: 1, why: 'It is independent of the storage format.' },
+    { t: 'match', lesson: 'monotonic-and-prefix', q: 'Match each symptom with the missing guarantee.', pairs: [['My own comment is missing', 'Read-your-writes'], ['A comment appears and disappears', 'Monotonic reads'], ['The answer comes before the question', 'Consistent prefix reads']], why: 'All three come from replication lag.' },
+    { t: 'scenario', lesson: 'write-conflicts', q: 'A multi-region app must never lose an edit. Which rule is wrong for it?', o: ['CRDTs', 'Keep both versions and ask', 'Last write wins', 'Same leader for each record'], a: 2, why: 'LWW discards concurrent writes silently.' },
+    { t: 'mcq', lesson: 'topologies', q: 'Which topology keeps working when any single node fails?', o: ['Circular', 'Star', 'All-to-all', 'None'], a: 2, why: 'Messages can take other paths.' },
+    { t: 'blank', lesson: 'leaderless', q: 'n = 5 and w = 3. The smallest r that gives a quorum is ___.', a: ['3', 'three'], why: '3 + 3 = 6, which is more than 5.' },
+    { t: 'tf', lesson: 'quorum-limits', q: 'A write that failed to reach w nodes is undone on the nodes that accepted it.', a: false, why: 'Later reads may still return it.' },
+    { t: 'mcq', lesson: 'concurrent-writes', q: 'When are two writes concurrent?', o: ['Same millisecond', 'Neither knew about the other', 'They hit the same node', 'They have the same value'], a: 1, why: 'Physical time does not matter.' },
+    { t: 'scenario', lesson: 'concurrent-writes', q: 'Version vectors {A:3, B:1} and {A:2, B:1}. What is the relation?', o: ['Concurrent', 'The first includes the second', 'The second includes the first', 'Equal'], a: 1, why: 'Each entry of the first is at least as large.' },
+  ],
+  flashcards: [
+    ['Replica', 'A node that stores a copy of the database.'],
+    ['Leader', 'The replica that accepts writes.'],
+    ['Follower', 'A replica that applies changes from the leader.'],
+    ['Semi-synchronous', 'One follower is synchronous, the others are asynchronous.'],
+    ['Failover', 'Making a follower the new leader.'],
+    ['Split brain', 'Two nodes act as leader at the same time.'],
+    ['Replication lag', 'Delay between a write on the leader and its arrival on a follower.'],
+    ['Eventual consistency', 'If writes stop, all replicas become equal at some point.'],
+    ['Read-your-writes', 'Users always see their own updates.'],
+    ['Monotonic reads', 'A user never sees older data after newer data.'],
+    ['Consistent prefix reads', 'Writes are seen in the order in which they happened.'],
+    ['Last write wins', 'Keep the write with the largest timestamp, drop the others.'],
+    ['CRDT', 'A data type whose concurrent changes merge automatically.'],
+    ['Quorum', 'Enough nodes, with w + r > n, that reads and writes overlap.'],
+    ['Read repair', 'Writing a newer value back to an old replica during a read.'],
+    ['Anti-entropy', 'A background process that copies missing data between replicas.'],
+    ['Hinted handoff', 'Passing a write on to its home node after an outage.'],
+    ['Version vector', 'One version number per replica, used to detect concurrency.'],
+  ],
+  revision: [
+    'Single leader: simple, no conflicts, all writes through one node.',
+    'Asynchronous replication can lose confirmed writes at failover.',
+    'Lag breaks read-your-writes, monotonic reads and consistent prefix.',
+    'Multi-leader and leaderless: more available, but conflicts.',
+    'w + r > n overlaps, yet does not guarantee the newest value.',
+    'LWW converges by throwing data away.',
+    'Concurrent means that neither write knew about the other.',
+  ],
+  assignments: [
+    { title: 'Watch replication lag', task: 'Start PostgreSQL with one follower in Docker. Write rows in a loop, measure the lag, then pause the follower and read from it.', hint: 'Compare `pg_current_wal_lsn()` with `pg_last_wal_replay_lsn()`.' },
+    { title: 'Shopping cart with siblings', task: 'Write a server that follows the version number algorithm of this chapter, and two clients that add and remove items. Show that no item is lost and no removed item returns.', hint: 'Record removals as tombstones.' },
+  ],
+  references: [
+    ['All references of this chapter, collected by the author', 'https://github.com/ept/ddia-references'],
+    ['Dynamo: Amazon’s Highly Available Key-Value Store', 'https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf'],
+    ['GitHub availability this week (the failover incident)', 'https://github.blog/news-insights/the-library/github-availability-this-week/'],
+    ['PostgreSQL: high availability, load balancing and replication', 'https://www.postgresql.org/docs/current/high-availability.html'],
+    ['Conflict-free replicated data types', 'https://crdt.tech/'],
+    ['Apache Cassandra: Dynamo', 'https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html'],
+    ['Session Guarantees for Weakly Consistent Replicated Data (Terry et al., 1994)'],
+  ],
+};
+
+export default practice;

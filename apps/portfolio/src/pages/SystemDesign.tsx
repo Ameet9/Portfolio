@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom';
 import { caseStudies, interviewTopics, patternStyles } from '../data/caseStudies';
 import { sourceUrl } from '../lib/site';
-import { course } from '../data/book/course';
+import { course as xuCourse } from '../data/book/course';
+import { course as ddiaCourse } from '../data/ddia/course';
+
+const courseLinks = [
+  [xuCourse.basePath, 'Open the book course'],
+  [ddiaCourse.basePath, 'Open the data-intensive course'],
+];
 
 export default function SystemDesign() {
   return (
@@ -17,12 +23,17 @@ export default function SystemDesign() {
             interview questions below.
           </p>
         </div>
-        <Link
-          to={course.basePath}
-          className="shrink-0 self-start px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700"
-        >
-          Open the book course
-        </Link>
+        <div className="shrink-0 flex flex-wrap sm:flex-col gap-2">
+          {courseLinks.map(([path, label]) => (
+            <Link
+              key={path}
+              to={path}
+              className="px-4 py-2 rounded-lg text-sm font-medium text-center bg-blue-600 text-white hover:bg-blue-700"
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* Case Studies */}

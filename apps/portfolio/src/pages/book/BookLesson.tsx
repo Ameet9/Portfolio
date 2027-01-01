@@ -12,18 +12,14 @@ import {
   SourceTag,
 } from '../../components/book/bits';
 import { button, card, muted, primaryButton } from '../../components/book/ui';
-import { allLessons, chapters, course, findLesson, type LessonRef } from '../../data/book/course';
-import { labs } from '../../data/book/labs';
+import type { LessonRef } from '../../data/book/define';
 import type { Block, ChapterContent, LessonContent } from '../../data/book/types';
-import {
-  savePosition,
-  toggleBookmark,
-  toggleCompleted,
-  useBookProgress,
-} from '../../hooks/useBookProgress';
+import { useBookProgress, useProgressStore } from '../../hooks/useBookProgress';
 import { useChapters } from '../../hooks/useBookContent';
+import { useCourse } from '../../hooks/useCourse';
 
 export default function BookLesson() {
+  const { chapters, course, findLesson } = useCourse();
   const { chapterId, lessonId } = useParams();
   const lesson = findLesson(`${chapterId}/${lessonId}`);
   const loaded = useChapters(lesson?.chapter.id ?? chapters[0].id);
@@ -64,6 +60,7 @@ export default function BookLesson() {
 function ReadingProgress({ lessonKey }: { lessonKey: string }) {
   const { state, hash } = useLocation();
   const { last } = useBookProgress();
+  const { savePosition } = useProgressStore();
   const [percent, setPercent] = useState(0);
 
   useEffect(() => {
@@ -140,6 +137,8 @@ const exampleRows = [
 ] as const;
 
 function Lesson({ lesson, content }: { lesson: LessonRef; content: ChapterContent }) {
+  const { allLessons, course, labs } = useCourse();
+  const { toggleBookmark, toggleCompleted } = useProgressStore();
   const progress = useBookProgress();
   const body: LessonContent = content.lessons[lesson.id];
   const lab = labs[lesson.key];

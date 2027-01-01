@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { loadChapter } from '../data/book/load';
 import type { ChapterContent } from '../data/book/types';
+import { useCourse } from './useCourse';
 
 export type Loaded<T> =
   { status: 'loading' } | { status: 'error'; retry: () => void } | { status: 'ready'; data: T };
 
 /** Loads one or more chapters. `ids` is a comma-separated list, so it is stable between renders. */
 export function useChapters(ids: string): Loaded<Record<string, ChapterContent>> {
+  const { loadChapter } = useCourse();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
     ids: string;
@@ -25,7 +26,7 @@ export function useChapters(ids: string): Loaded<Record<string, ChapterContent>>
     return () => {
       active = false;
     };
-  }, [ids, attempt]);
+  }, [ids, attempt, loadChapter]);
 
   const retry = useCallback(() => {
     setResult(null);

@@ -2,19 +2,20 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Credit, Crumbs } from '../../components/book/bits';
 import { card, link, muted } from '../../components/book/ui';
-import { assetLabel, bookAssets } from '../../data/book/assets';
-import { allLessons, course } from '../../data/book/course';
-
-const pages = Array.from({ length: course.pdfPages }, (_, i) => {
-  const page = i + 1;
-  return {
-    page,
-    lessons: allLessons.filter((l) => l.pages[0] <= page && page <= l.pages[1]),
-    assets: bookAssets.filter((a) => a.page === page),
-  };
-});
+import { assetLabel } from '../../data/book/assetKinds';
+import { useCourse } from '../../hooks/useCourse';
 
 export default function BookCoverage() {
+  const { allLessons, bookAssets, course } = useCourse();
+  const pages = Array.from({ length: course.pdfPages }, (_, i) => {
+    const page = i + 1;
+    return {
+      page,
+      lessons: allLessons.filter((l) => l.pages[0] <= page && page <= l.pages[1]),
+      assets: bookAssets.filter((a) => a.page === page),
+    };
+  });
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);

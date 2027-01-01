@@ -1,0 +1,63 @@
+import type { Practice } from '../../../book/types';
+
+const practice: Practice = {
+  quiz: [
+    { t: 'match', lesson: 'part-three', q: 'System of record or derived data?', pairs: [['Customer table that is written first', 'System of record'], ['Search index built from it', 'Derived data']], why: 'Derived data can be built again from the original.' },
+    { t: 'match', lesson: 'unix-tools', q: 'What is the most important measure?', pairs: [['Online service', 'Response time'], ['Batch job', 'Throughput']], why: 'Nobody waits for a batch job, but it must get through the data.' },
+    { t: 'tf', lesson: 'unix-tools', q: '`uniq -c` counts equal lines anywhere in the input, even unsorted.', a: false, why: 'It only compares neighbours, so you need `sort` first.' },
+    { t: 'order', lesson: 'mapreduce', q: 'Order the steps of a MapReduce job.', items: ['Read the input blocks', 'Call the mapper', 'Split by hash of the key and sort', 'Copy to the reducers and merge', 'Call the reducer', 'Write the output'], why: 'The middle part is the shuffle.' },
+    { t: 'mcq', lesson: 'mapreduce', q: 'Which steps do you write yourself?', o: ['Map and reduce', 'Sort and copy', 'Read and sort', 'All'], a: 0, why: 'The framework does everything else.' },
+    { t: 'scenario', lesson: 'reduce-side-joins', q: 'One reducer runs for hours, the others finished long ago. Likely cause?', o: ['A slow network', 'A hot key', 'Too many mappers', 'A full NameNode'], a: 1, why: 'All records with one key go to one reducer.' },
+    { t: 'mcq', lesson: 'map-side-joins', q: '5 TB of events and 20 MB of products. Which join?', o: ['Sort-merge', 'Broadcast hash', 'Partitioned hash', 'None'], a: 1, why: 'The small side fits in the memory of each mapper.' },
+    { t: 'mcq', lesson: 'batch-output', q: 'What is the best way to bring batch results into production?', o: ['Write record by record', 'Build files and switch over', 'Send an email', 'Let users trigger it'], a: 1, why: 'It is fast, all or nothing, and easy to undo.' },
+    { t: 'mcq', lesson: 'hadoop-vs-mpp', q: 'Why does MapReduce tolerate the loss of single tasks so well?', o: ['Hardware was very bad', 'Low-priority tasks were often stopped for more important ones', 'It had no network', 'Java crashes often'], a: 1, why: 'It allowed Google to use its machines fully.' },
+    { t: 'tf', lesson: 'dataflow-engines', q: 'Spark writes all intermediate results to HDFS.', a: false, why: 'It keeps them in memory or on local disks and computes lost parts again.' },
+    { t: 'mcq', lesson: 'dataflow-engines', q: 'What makes recomputing after a failure dangerous?', o: ['Nondeterministic operators', 'Too much memory', 'Immutable input', 'Broadcast joins'], a: 0, why: 'The second result may differ from what was already passed on.' },
+    { t: 'scenario', lesson: 'graphs-and-apis', q: 'A graph fits in the memory of one server. What do you try first?', o: ['Pregel on 50 machines', 'A program on that one server', 'Ten MapReduce jobs', 'A data warehouse'], a: 1, why: 'Without network traffic a single machine is often faster.' },
+  ],
+  flashcards: [
+    ['System of record', 'The authoritative version of the data.'],
+    ['Derived data', 'Data that can be created again from another source.'],
+    ['Batch processing', 'Processing a large, fixed input without a waiting user.'],
+    ['Working set', 'The memory a job needs for random access.'],
+    ['HDFS', 'Hadoop’s distributed filesystem on ordinary machines.'],
+    ['NameNode', 'The HDFS server that knows where each block is.'],
+    ['Mapper', 'Turns each record into key-value pairs.'],
+    ['Reducer', 'Combines all values of one key.'],
+    ['Shuffle', 'Split, sort and copy mapper output to the reducers.'],
+    ['Sort-merge join', 'Sort both sides by key, so matches meet.'],
+    ['Broadcast hash join', 'The small side is loaded into memory everywhere.'],
+    ['Partitioned hash join', 'Both sides are split the same way and joined piece by piece.'],
+    ['Secondary sort', 'Order the values within one key as well.'],
+    ['Skew', 'Some partitions have much more work than others.'],
+    ['Human fault tolerance', 'You can recover from wrong code.'],
+    ['Data lake', 'Raw data of all kinds in one store.'],
+    ['MPP database', 'Runs SQL analysis in parallel on many machines.'],
+    ['Materialization', 'Writing a result out in full.'],
+    ['Dataflow engine', 'Runs a whole workflow as one job, such as Spark or Flink.'],
+    ['Pregel', 'Graph processing in rounds of messages between vertices.'],
+  ],
+  revision: [
+    'Know which data is the original and which is derived.',
+    'Sorting brings equal keys together, in a shell and in a cluster.',
+    'Move the computation to the data.',
+    'Small side: broadcast. Otherwise: sort-merge.',
+    'Never write row by row from a batch job to production.',
+    'Unchanged input plus no side effects means safe repetition.',
+    'Dataflow engines avoid files in between.',
+  ],
+  assignments: [
+    { title: 'Log analysis twice', task: 'Create a log with five million lines. Find the top ten pages with Unix tools and with your own program. Compare time and memory.', hint: 'Use `/usr/bin/time -v`. Then create a log with five million different URLs and compare again.' },
+    { title: 'MapReduce in 60 lines', task: 'Write a small MapReduce with worker processes: split by hash, write sorted files, merge them. Use it for a word count and for a join.', hint: 'For the join, let the mappers add a tag that sorts the user record before the events.' },
+  ],
+  references: [
+    ['All references of this chapter, collected by the author', 'https://github.com/ept/ddia-references'],
+    ['MapReduce: Simplified Data Processing on Large Clusters (2004)', 'https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/'],
+    ['Apache Spark documentation', 'https://spark.apache.org/docs/latest/'],
+    ['Apache Flink', 'https://flink.apache.org/'],
+    ['Pregel: A System for Large-Scale Graph Processing (2010)', 'https://research.google/pubs/pregel-a-system-for-large-scale-graph-processing/'],
+    ['Apache Airflow', 'https://airflow.apache.org/'],
+  ],
+};
+
+export default practice;

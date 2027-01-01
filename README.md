@@ -17,7 +17,7 @@ A portfolio site and the working code behind it: 228 small projects in system de
 
 Ten larger flagship projects are planned and not started; see the [roadmap](TASKS.md).
 
-The site also has a [System Design Interview course](docs/book/implementation-status.md) at `/system-design/book`, with lessons, diagrams and quizzes based on Alex Xu's book.
+The site also has a [System Design Interview course](docs/book/implementation-status.md) at `/system-design/book`, with lessons, diagrams and quizzes based on Alex Xu's book, and a [Data-Intensive Applications course](docs/ddia/implementation-status.md) at `/system-design/ddia`, based on Martin Kleppmann's book.
 
 ## Run it
 
@@ -50,7 +50,7 @@ cd services/api && pip install -e ".[dev]" && ruff check . && mypy app/ && pytes
 * **New project in `learning/`:** add its folder with a README, `git add` it, then run `npm run gen:learning` in `apps/portfolio`. It then appears on the Projects and Learning pages. For a richer card, add it to `src/data/dailyProjects.ts`.
 * **Interview answers and case studies:** `src/data/interviewQuestions.ts` and `src/data/caseStudies.ts`, then `npm run gen:learning` to update the counts.
 * **Generated Markdown:** `node scripts/gen-docs.mjs` rebuilds the [project index](learning/README.md) and the `qa-*.md` files in [`docs/interview/`](docs/interview/).
-* **Book course:** content is in `src/data/book/`; run `npm run verify:book -- --write` after changing it.
+* **Book courses:** content is in `src/data/book/` and `src/data/ddia/`; run `npm run verify:book -- --write` after changing either.
 
 ## Deploy
 

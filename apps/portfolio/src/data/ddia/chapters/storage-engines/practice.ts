@@ -1,0 +1,60 @@
+import type { Practice } from '../../../book/types';
+
+const practice: Practice = {
+  quiz: [
+    { t: 'mcq', lesson: 'log-and-index', q: 'What does adding an index usually do?', o: ['Speeds up reads and writes', 'Speeds up reads and slows down writes', 'Slows down reads', 'Changes the stored data'], a: 1, why: 'The index has to be updated with every write.' },
+    { t: 'blank', lesson: 'hash-indexes', q: 'The special record that marks a deleted key is called a ___.', a: ['tombstone', 'tomb stone'], why: 'Merging uses it to drop older values.' },
+    { t: 'scenario', lesson: 'hash-indexes', q: 'You have few keys, each updated thousands of times, and no range queries. Which index fits best?', o: ['Hash index with compaction', 'R-tree', 'Data cube', 'Bitmap index'], a: 0, why: 'All keys fit in memory and writes are appended.' },
+    { t: 'order', lesson: 'lsm-trees', q: 'Order the steps of a write in an LSM-tree.', items: ['Append to the log', 'Insert into the memtable', 'Flush to an SSTable', 'Merge in the background'], why: 'The log protects the memtable until it is flushed.' },
+    { t: 'mcq', lesson: 'lsm-trees', q: 'What does a Bloom filter save?', o: ['Disk space for values', 'Disk reads for keys that do not exist', 'Writes to the log', 'Memory for the memtable'], a: 1, why: 'It can say for certain that a key is not in a file.' },
+    { t: 'tf', lesson: 'b-trees', q: 'A B-tree for a typical database is hundreds of levels deep.', a: false, why: 'With a branching factor of several hundred, three or four levels are enough.' },
+    { t: 'mcq', lesson: 'b-trees', q: 'Why do B-trees need a write-ahead log?', o: ['To sort keys', 'To repair the tree after a crash between page writes', 'To compress pages', 'To replace the root'], a: 1, why: 'A split changes several pages, and a crash in between would corrupt the tree.' },
+    { t: 'match', lesson: 'btree-vs-lsm', q: 'Match each engine with its strength.', pairs: [['LSM-tree', 'High write throughput'], ['B-tree', 'Predictable reads and one place per key']], why: 'These are tendencies. Test your own workload.' },
+    { t: 'mcq', lesson: 'other-indexes', q: 'Which query can an index on (last_name, first_name) NOT speed up?', o: ['last_name = "Rao"', 'last_name = "Rao" AND first_name = "Asha"', 'first_name = "Asha"', 'last_name between "M" and "P"'], a: 2, why: 'The index is sorted by last name first.' },
+    { t: 'match', lesson: 'data-warehouse', q: 'Match each property with its system.', pairs: [['Few rows by key', 'OLTP'], ['Totals over millions of rows', 'OLAP'], ['Event rows with foreign keys', 'Fact table'], ['Who, what, where, when', 'Dimension table']], why: 'The two workloads need different designs.' },
+    { t: 'tf', lesson: 'column-storage', q: 'Cassandra’s column families make it a column-oriented database.', a: false, why: 'Within a family, all columns of a row are stored together.' },
+    { t: 'mcq', lesson: 'column-sort-and-cubes', q: 'What is the drawback of a data cube?', o: ['It is slow to read', 'It can only answer questions about its dimensions', 'It needs a B-tree', 'It cannot store sums'], a: 1, why: 'So warehouses keep the raw data as well.' },
+  ],
+  flashcards: [
+    ['Log', 'An append-only sequence of records.'],
+    ['Index', 'Extra derived data that helps to find records.'],
+    ['Compaction', 'Throwing away old values of each key in a log.'],
+    ['Tombstone', 'A record that marks a key as deleted.'],
+    ['SSTable', 'A file of key-value pairs sorted by key.'],
+    ['Memtable', 'The sorted tree in memory that collects new writes.'],
+    ['LSM-tree', 'Storage built from a memtable and merged SSTables.'],
+    ['B-tree', 'A balanced tree of fixed-size pages that are updated in place.'],
+    ['Branching factor', 'Number of child references in one B-tree page.'],
+    ['Write-ahead log', 'Append-only file written before the pages change.'],
+    ['Write amplification', 'One database write causing several disk writes.'],
+    ['Clustered index', 'An index that stores the whole row.'],
+    ['OLTP', 'Online transaction processing: small, fast reads and writes.'],
+    ['OLAP', 'Online analytic processing: totals over many rows.'],
+    ['Star schema', 'A fact table surrounded by dimension tables.'],
+    ['Column-oriented storage', 'All values of one column are stored together.'],
+    ['Materialised view', 'A stored copy of a query result.'],
+  ],
+  revision: [
+    'Indexes speed up reads and slow down writes.',
+    'LSM-tree: log, memtable, SSTables, compaction.',
+    'B-tree: fixed pages, overwritten in place, protected by a WAL.',
+    'LSM for write-heavy loads, B-tree for steady reads and range locks.',
+    'OLTP is limited by seeks, analytics by bandwidth.',
+    'Column stores read few columns and compress them well.',
+  ],
+  assignments: [
+    { title: 'Explain a query plan', task: 'Create a table with a million rows in PostgreSQL. Run `EXPLAIN ANALYZE` for a lookup before and after adding an index, and time 10,000 inserts in both cases.', hint: 'Use `generate_series` to fill the table.' },
+    { title: 'Build a tiny LSM store', task: 'Write a store with a log, a memtable that flushes at 1,000 keys, sorted files with a sparse index, and a merge function.', hint: 'The widget in the LSM lesson shows the steps. Test recovery by killing the process.' },
+  ],
+  references: [
+    ['All references of this chapter, collected by the author', 'https://github.com/ept/ddia-references'],
+    ['Bitcask: A Log-Structured Hash Table for Fast Key/Value Data', 'https://riak.com/assets/bitcask-intro.pdf'],
+    ['Bigtable: A Distributed Storage System for Structured Data', 'https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/'],
+    ['RocksDB wiki', 'https://github.com/facebook/rocksdb/wiki'],
+    ['Use The Index, Luke (B-tree indexes in practice)', 'https://use-the-index-luke.com/'],
+    ['Dremel: Interactive Analysis of Web-Scale Datasets', 'https://research.google/pubs/dremel-interactive-analysis-of-web-scale-datasets-2/'],
+    ['Apache Parquet', 'https://parquet.apache.org/'],
+  ],
+};
+
+export default practice;

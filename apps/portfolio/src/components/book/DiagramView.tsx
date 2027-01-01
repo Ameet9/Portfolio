@@ -50,7 +50,9 @@ export default function DiagramView({ diagram }: { diagram: Diagram }) {
         <span className="font-semibold">{diagram.title}</span>
         <span className={`block text-xs ${muted}`}>
           {diagram.figs.length
-            ? `Redrawn from book figure ${diagram.figs.join(', ')}`
+            ? /^M/.test(diagram.figs[0])
+              ? 'Based on the map that opens this chapter in the book'
+              : `Redrawn from book figure ${diagram.figs.join(', ')}`
             : 'Added by this course'}
         </span>
       </figcaption>
