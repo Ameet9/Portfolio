@@ -2,12 +2,13 @@
 # Learning projects
 
 Every project here has its own README with how to run it, what was measured, and what was **not** verified.
-228 projects with READMEs across 8 areas.
+231 projects with READMEs across 9 areas.
 
 ## angular
 
 | Project | What it is |
 |---|---|
+| .ffo | _no README yet_ |
 | [auth-interceptor](angular/auth-interceptor/README.md) | **Angular Auto-Refreshing Auth Interceptor** — This project demonstrates a production-ready HTTP Interceptor for Angular that automatically refreshes an expired access token using a refresh token, and robustly handles concurrent requests using an RxJS lock (Behavi… |
 | [component-forge](angular/component-forge/README.md) | **ComponentForge: standalone mini UI library** — Three standalone components (no NgModules) built around content projection. |
 | [crypto-ticker](angular/crypto-ticker/README.md) | **Live Crypto Ticker Dashboard** — A real-time cryptocurrency dashboard built with Angular 18 that fetches and displays the current prices of popular cryptocurrencies, using RxJS for data stream management. |
@@ -28,6 +29,16 @@ Every project here has its own README with how to run it, what was measured, and
 | [widget-dashboard](angular/widget-dashboard/README.md) | **Dynamic Widget Dashboard (Angular)** — Widgets (stats, to-do, weather) are created, configured and destroyed at runtime from a config array, with no widget hard-coded in the template. |
 | [widget-dock](angular/widget-dock/README.md) | **WidgetDock — dynamic Angular components, safely** — A dock that creates widgets at runtime from a registry using ViewContainerRef.createComponent, feeds them inputs with |
 | [zoneless-lab](angular/zoneless-lab/README.md) | **Zoneless Change Detection Lab (Angular 18)** — The same 20-widget dashboard built three ways, instrumented to count change-detection cycles and widget view checks, so the Zone.js versus zoneless difference is a measurement, not a claim. Each widget updates itself… |
+
+## databases
+
+| Project | What it is |
+|---|---|
+| firebase | _no README yet_ |
+| mongodb | _no README yet_ |
+| postgresql | _no README yet_ |
+| redis | _no README yet_ |
+| supabase | _no README yet_ |
 
 ## dsa
 
@@ -88,6 +99,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [quickselect-topk](dsa/quickselect-topk/README.md) | **Quickselect Top-K Finder** — Counts words in a file and reports the K most frequent, using three methods that are cross-checked against each other. |
 | [rain-catcher](dsa/rain-catcher/README.md) | **RainCatcher: Trapping Rain Water, four ways** — (dsa/trapping-rain-water from Sept 27 has brute force and two-pointer only; this adds prefix/suffix arrays, a monotonic stack, validation, an oracle-style test suite and a larger benchmark.) |
 | [range-scope](dsa/range-scope/README.md) | **RangeScope: O(1) range-minimum queries with a Sparse Table** — Answers "what was the minimum in [l, r]?" in constant time after an O(n log n) build, for data that never changes. A segment tree is included for comparison, because "sparse table or segment tree?" is the real intervi… |
+| [rank-finder](dsa/rank-finder/README.md) | **RankFinder — Treap as an order-statistics multiset** — A treap (BST on keys + max-heap on random priorities) whose nodes also store subtree size, so select(k) (k-th smallest, 0-indexed), rank(x) (how many elements are <= x), count_less(x), percentile(p) and median() are O… |
 | [rank-tree](dsa/rank-tree/README.md) | **RankTree: an AVL tree as a live leaderboard** — A from-scratch AVL tree (self-balancing BST) wrapped as a leaderboard: submit, rank, top, at_rank, remove. |
 | [repeat-finder](dsa/repeat-finder/README.md) | **RepeatFinder: Suffix Array + LCP from scratch** — Naive wins at n=1,000: it sorts slices with C-level string comparison, while doubling does Python-level work per round. Doubling pulls ahead by 10k and is the only viable option at 100k, where the naive version would… |
 | [reservoir-sampler](dsa/reservoir-sampler/README.md) | **StreamSampler: reservoir sampling** — A fair random sample of k items from a stream of unknown (even endless) length, in one pass, using O(k) memory. |
@@ -137,6 +149,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [backpressure-lab](python/backpressure-lab/README.md) | **BackpressureLab** — One fast producer, one slow consumer, three policies on the same instrumented queue.Queue: |
 | [config-forge](python/config-forge/README.md) | **ConfigForge — layered, typed configuration (12-factor style)** — defaults < YAML file < APP_* environment < CLI flags — later layers win. python configforge.py --config config.yaml --db-host cli-host --show-sources prints the merged result and which layer supplied each value. |
 | [expense-tracker](python/expense-tracker/README.md) | **JWT-Authenticated Expense Tracker API** — This is a secure, RESTful API for tracking personal expenses. It allows users to register, authenticate, and manage their expenses. Every expense is tied to the authenticated user, preventing unauthorized access to ot… |
+| flagforge | _no README yet_ |
 | [injecto-py](python/injecto-py/README.md) | **InjectoPy — a mini dependency-injection container** — before_after.py shows the pain (a class that builds its own SmtpEmailClient cannot be tested without sending mail) and the manual fix |
 | [middleware-pipeline](python/middleware-pipeline/README.md) | **Middleware Pipeline from Scratch** — A mini framework core (MiniApp) with an Express/Django-style middleware chain: middleware(request, next). Each layer can pass through, modify, or short-circuit (Chain of Responsibility). |
 | [migrate-lite](python/migrate-lite/README.md) | **MigrateLite: a database migration CLI from scratch (SQLite)** — A small Alembic/Flyway. The database records its own history, so the tool is stateless and safe to re-run. |
@@ -162,6 +175,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [optimistic-comments](react/optimistic-comments/README.md) | **React 19 Optimistic Comments Feed** — A production-grade demonstration of Optimistic UI, React 19 Concurrent Actions, and Compensating Transactions built with React 19, TypeScript, and Vite. |
 | [optimistic-ui](react/optimistic-ui/README.md) | **React Optimistic UI Demo** — This project demonstrates Optimistic UI in React. When a user interacts with the app (e.g., liking a post), the UI updates immediately, assuming the server request will succeed. If the request fails, the UI "rolls bac… |
 | [panels](react/panels/README.md) | **Panels: a Suspense dashboard where each widget fails and loads on its own** — Four widgets fetch independently. Each sits in its own Error Boundary and Suspense boundary, so a slow or failing widget never blocks or crashes the others. The "resource" mechanism that Suspense relies on is built by… |
+| [smooth-filter](react/smooth-filter/README.md) | **SmoothFilter — useTransition & useDeferredValue** — A 10 000-row filterable list (each row does deliberate CPU work) with a three-way mode switch in one app: naive (list filters on the raw input state), useDeferredValue (list filters on a deferred copy of the input val… |
 | [snap-grid](react/snap-grid/README.md) | **SnapGrid: lazy-loaded image gallery with blur-up placeholders (React)** — 30 images in a responsive grid. Images are requested only when their card nears the viewport; until then (and while loading) a blurred colour placeholder shows, then the photo cross-fades in. |
 | [sortable-kit](react/sortable-kit/README.md) | **SortableKit — drag-and-drop sortable list, no library** — Pointer drag (grab the handle) and full keyboard operation (Space lifts, ArrowUp/Down moves, Space drops, |
 | [timetravel-notes](react/timetravel-notes/README.md) | **React TimeTravel Notes** — A simple notes application demonstrating how to build an undo/redo "time travel" feature using React's useReducer and the Memento pattern. |
@@ -190,6 +204,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [consistent-hashing](system-design/consistent-hashing/README.md) | **Consistent Hashing Implementation** — This project demonstrates a Python implementation of Consistent Hashing, a distributed systems technique used in systems like DynamoDB, Cassandra, and Memcached to distribute data efficiently while minimizing reorgani… |
 | [cqrs-orders](system-design/cqrs-orders/README.md) | **CQRS Order Service** — Writes and reads use different models in different databases, joined by an asynchronous projection. |
 | [cron-lock](system-design/cron-lock/README.md) | **CronLock** — A scheduled job ("send the daily report") that runs on every replica fires N times instead of once. CronLock makes it run once per cycle with a Redis lock, and the tests show where that guarantee breaks. |
+| [dedupe-gate](system-design/dedupe-gate/README.md) | **DedupeGate — request coalescing (singleflight) against cache stampedes** — SingleFlight.do(key, fn, timeout=None): the first caller for a key starts the real work, every caller that arrives while it is in flight awaits the same task and gets the same result (or the same exception). The work… |
 | [distributed-locking](system-design/distributed-locking/README.md) | **Distributed Locking Project** — This project demonstrates the need for and implementation of a distributed lock using Redis. |
 | [distributed-tracing](system-design/distributed-tracing/README.md) | **Distributed Tracing with OpenTelemetry + Jaeger** — This project demonstrates distributed tracing across multiple microservices using OpenTelemetry for instrumentation and Jaeger for trace storage and visualization. |
 | [drip-gate](system-design/drip-gate/README.md) | **DripGate — leaky-bucket traffic shaper (with a token bucket for comparison)** — Leaky bucket = a bounded FIFO plus one worker that releases one request every 1/rate seconds. Input may arrive in any burst; the bucket holds up to capacity; |
@@ -252,6 +267,7 @@ Every project here has its own README with how to run it, what was measured, and
 
 | Project | What it is |
 |---|---|
+| .dko | _no README yet_ |
 | [command-palette](vue/command-palette/README.md) | **Vue 3 Command Palette** — An elegant, accessible, and fast command palette for Vue 3 applications, modeled after tools like macOS Spotlight or Raycast. |
 | [csv-worker](vue/csv-worker/README.md) | **CSV on a Web Worker (Vue 3 + Vite + TypeScript)** — Aggregates a large CSV (date,category,amount) twice, on the main thread (deliberately naive) and in a Web Worker, with a click counter and a "longest UI stall" meter so the difference is visible. |
 | [directive-kit](vue/directive-kit/README.md) | **DirectiveKit** — Three small Vue 3 custom directives, each with the edge cases that usually bite. Install all with app.use(DirectiveKit) or import them individually. |
@@ -273,4 +289,15 @@ Every project here has its own README with how to run it, what was measured, and
 | [virtual-scroll](vue/virtual-scroll/README.md) | **Vue.js Virtual Scroll List** — This project demonstrates a virtual scroll list in Vue 3. It efficiently renders a list of 10,000 items by only rendering the DOM nodes that are currently visible within the scrolling container, plus a small buffer. |
 
 ## Areas with no projects yet
-_none_
+- ai
+- api-design
+- cloud
+- devops
+- distributed-systems
+- docker
+- observability
+- performance
+- security
+- terraform
+- testing
+- typescript

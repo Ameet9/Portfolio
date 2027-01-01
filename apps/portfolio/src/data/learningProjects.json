@@ -453,6 +453,12 @@
    "hasReadme": true
   },
   {
+   "id": "rank-finder",
+   "title": "RankFinder — Treap as an order-statistics multiset",
+   "desc": "A treap (BST on keys + max-heap on random priorities) whose nodes also store subtree size, so select(k) (k-th smallest, 0-indexed), rank(x) (how many elements are <= x), count_less(x), percentile(p) and median() are O(log n) expected, alongside insert and…",
+   "hasReadme": true
+  },
+  {
    "id": "rank-tree",
    "title": "RankTree: an AVL tree as a live leaderboard",
    "desc": "A from-scratch AVL tree (self-balancing BST) wrapped as a leaderboard: submit, rank, top, at_rank, remove.",
@@ -783,6 +789,12 @@
    "hasReadme": true
   },
   {
+   "id": "smooth-filter",
+   "title": "SmoothFilter — useTransition & useDeferredValue",
+   "desc": "A 10 000-row filterable list (each row does deliberate CPU work) with a three-way mode switch in one app: naive (list filters on the raw input state), useDeferredValue (list filters on a deferred copy of the input value) and useTransition (the list query…",
+   "hasReadme": true
+  },
+  {
    "id": "snap-grid",
    "title": "snap-grid",
    "desc": "30 images in a responsive grid. Images are requested only when their card nears the viewport; until then (and while loading) a blurred colour placeholder shows, then the photo cross-fades in.",
@@ -920,6 +932,12 @@
    "id": "cron-lock",
    "title": "CronLock",
    "desc": "A scheduled job (\"send the daily report\") that runs on every replica fires N times instead of once. CronLock makes it run once per cycle with a Redis lock, and the tests show where that guarantee breaks.",
+   "hasReadme": true
+  },
+  {
+   "id": "dedupe-gate",
+   "title": "DedupeGate — request coalescing (singleflight) against cache stampedes",
+   "desc": "SingleFlight.do(key, fn, timeout=None): the first caller for a key starts the real work, every caller that arrives while it is in flight awaits the same task and gets the same result (or the same exception). The work runs in its own task behind…",
    "hasReadme": true
   },
   {
