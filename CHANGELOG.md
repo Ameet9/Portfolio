@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02: learning projects, Dec 26 - Jan 2
+
+- New projects, each with tests, a README that separates what was verified from what was not, and interview answers: WindowGuard, SLO burn-rate alerter, HedgeRunner, JitterLab, DedupeGate, SlimBuild (Dockerfile lint only; no image was built), RankFinder, PalinCore, SmoothFilter, DeferDash, plus the DSA set for Dec 15-31.
+- MiniRedis gained `DECRBY`.
+- 234 projects and 348 interview answers in total.
+
 ## Unreleased: data-intensive applications course
 
 - Second book course at `/system-design/ddia`, based on *Designing Data-Intensive Applications*: 14 chapters, 109 lessons, 177 diagrams, 156 quiz questions.

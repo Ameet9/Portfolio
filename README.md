@@ -1,6 +1,6 @@
 # Senior Engineer Lab
 
-A portfolio site and the working code behind it: 228 small projects in system design, React, Vue, Angular, Python and algorithms, a website crawler you can run online, 16 JavaScript notes and 336 interview answers.
+A portfolio site and the working code behind it: 234 small projects in system design, React, Vue, Angular, Python and algorithms, a website crawler you can run online, 16 JavaScript notes and 348 interview answers.
 
 **Live site:** https://portfolio-theta-virid-50.vercel.app
 
@@ -11,7 +11,7 @@ A portfolio site and the working code behind it: 228 small projects in system de
 | `apps/portfolio/` | The site: React, TypeScript, Vite, Tailwind CSS, deployed on Vercel |
 | `apps/portfolio/api/crawl.ts` | Vercel Function that runs Crawl Finder online |
 | `projects/crawl-finder/` | Crawl Finder: crawler engine, API and local web app |
-| `learning/` | The 228 projects by area, plus the JavaScript notes; each project has its own README |
+| `learning/` | The 234 projects by area, plus the JavaScript notes; each project has its own README |
 | `services/api/` | FastAPI skeleton with a health endpoint, not deployed or used yet |
 | `docs/` | Decision records, curriculum and interview notes |
 
