@@ -1,0 +1,11 @@
+.git
+.gitignore
+.venv
+venv
+**/__pycache__
+*.pyc
+.pytest_cache
+tests_fixture
+test_*.py
+Dockerfile.v1
+README.md

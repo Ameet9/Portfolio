@@ -2,7 +2,7 @@
 # Learning projects
 
 Every project here has its own README with how to run it, what was measured, and what was **not** verified.
-231 projects with READMEs across 9 areas.
+234 projects with READMEs across 9 areas.
 
 ## angular
 
@@ -12,6 +12,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [auth-interceptor](angular/auth-interceptor/README.md) | **Angular Auto-Refreshing Auth Interceptor** — This project demonstrates a production-ready HTTP Interceptor for Angular that automatically refreshes an expired access token using a refresh token, and robustly handles concurrent requests using an RxJS lock (Behavi… |
 | [component-forge](angular/component-forge/README.md) | **ComponentForge: standalone mini UI library** — Three standalone components (no NgModules) built around content projection. |
 | [crypto-ticker](angular/crypto-ticker/README.md) | **Live Crypto Ticker Dashboard** — A real-time cryptocurrency dashboard built with Angular 18 that fetches and displays the current prices of popular cryptocurrencies, using RxJS for data stream management. |
+| [defer-dash](angular/defer-dash/README.md) | **DeferDash — Angular control flow + `@defer` lazy-loaded dashboard** — A dashboard of four widgets rendered with the built-in control flow (@for … track w.id with @empty, @switch for the status badges, @if-free) where each heavy widget sits in its own @defer block with @placeholder / @lo… |
 | [dynamic-form](angular/dynamic-form/README.md) | **Angular Dynamic Form Builder** — This project is a dynamic form builder built with Angular 18 using standalone components and the Reactive Forms module. It takes a JSON schema and generates a form dynamically, applying standard and custom validations. |
 | [form-flow](angular/form-flow/README.md) | **FormFlow** — A 3-step job-application wizard (Personal → Experience → Review & submit) for Angular 18, with one signal-based service as the shared store (no NgRx). |
 | [gatekeeper](angular/gatekeeper/README.md) | **Gatekeeper: lazy routes, guards and a resolver (Angular standalone)** — canMatch -> canActivate -> resolve -> component. Each step can stop or redirect, so the component never renders half-loaded or unauthorized. |
@@ -96,6 +97,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [org-chart-lca](dsa/org-chart-lca/README.md) | **Org Chart Lowest Common Ancestor** — Finds the closest shared manager of two employees in a general (N-ary) tree, three ways, cross-validated against each other. |
 | [org-depth](dsa/org-depth/README.md) | **OrgDepth — tree diameter and maximum path sum (N-ary)** — One iterative post-order pass each. Every node keeps only its height (or best downward gain) and a pointer to the best child, and the second-best child joins at the node that closes the path; the path is rebuilt once… |
 | [overlap-hawk](dsa/overlap-hawk/README.md) | **OverlapHawk** — Interval tree: a treap (balanced BST) ordered by (start, end), where every node stores the max end in its subtree. That one extra number lets a search skip whole subtrees. |
+| [palin-core](dsa/palin-core/README.md) | **PalinCore — Longest Palindromic Subsequence (interval DP)** — lps(i, j): if s[i] == s[j] the matching ends wrap the best inner palindrome (2 + lps(i+1, j-1)); otherwise one end is not in the answer (max(lps(i+1, j), lps(i, j-1))). Implemented as plain recursion (counts calls), m… |
 | [quickselect-topk](dsa/quickselect-topk/README.md) | **Quickselect Top-K Finder** — Counts words in a file and reports the K most frequent, using three methods that are cross-checked against each other. |
 | [rain-catcher](dsa/rain-catcher/README.md) | **RainCatcher: Trapping Rain Water, four ways** — (dsa/trapping-rain-water from Sept 27 has brute force and two-pointer only; this adds prefix/suffix arrays, a monotonic stack, validation, an oracle-style test suite and a larger benchmark.) |
 | [range-scope](dsa/range-scope/README.md) | **RangeScope: O(1) range-minimum queries with a Sparse Table** — Answers "what was the minimum in [l, r]?" in constant time after an O(n log n) build, for data that never changes. A segment tree is included for comparison, because "sparse table or segment tree?" is the real intervi… |
@@ -250,6 +252,7 @@ Every project here has its own README with how to run it, what was measured, and
 | [shadow-mirror](system-design/shadow-mirror/README.md) | **ShadowMirror: test a new version on live traffic without risking users** — A mirroring layer that serves every request from the primary and sends a copy to a shadow (the new version) afterwards. The user always gets the primary's answer; the shadow's answer is only compared and counted. It f… |
 | [sharding-router](system-design/sharding-router/README.md) | **Database Sharding Router** — An application-layer router that picks one of N SQLite files (shards) per user_id. |
 | [shed-guard](system-design/shed-guard/README.md) | **ShedGuard: a backpressure gateway that sheds load instead of queueing forever** — A FastAPI gateway in front of slow work (simulated at 0.5 to 2 s). It admits a bounded backlog, serves it by priority, and rejects the rest immediately with 503 and Retry-After. |
+| [slim-build](system-design/slim-build/README.md) | **SlimBuild — Docker multi-stage builds (static analysis only; no image was built)** — Dockerfile.v1 is the naive single-stage image (full python:3.12.7, COPY . . before the install, pip cache kept, runs as root). Dockerfile is the multi-stage version: a builder stage installs requirements into /install… |
 | [slo-burn](system-design/slo-burn/README.md) | **SLO burn — multi-window burn-rate alerter** — slo.py turns a request log into an error-budget burn rate (error_rate / (1 - slo)) over any window and evaluates three rules: fast burn (1 h and 5 min both above 14.4x -> page), slow burn (6 h and 30 min above 6x -> p… |
 | [snow-id](system-design/snow-id/README.md) | **SnowID — a Snowflake-style distributed id generator** — id = (ms_since_epoch << 22) / (worker << 12) / sequence. Time-ordered (B-tree friendly, unlike random UUIDv4), unique across workers with no coordination at generation time. |
 | [speed-showdown](system-design/speed-showdown/README.md) | **Speed Showdown: REST/JSON vs gRPC/protobuf** — The same "order lookup" (10 hard-coded orders, shared data.py) served two ways, then benchmarked with both servers running as real processes on loopback. |

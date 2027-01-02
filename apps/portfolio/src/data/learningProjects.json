@@ -19,6 +19,12 @@
    "hasReadme": true
   },
   {
+   "id": "defer-dash",
+   "title": "DeferDash — Angular control flow + @defer lazy-loaded dashboard",
+   "desc": "A dashboard of four widgets rendered with the built-in control flow (@for … track w.id with @empty, @switch for the status badges, @if-free) where each heavy widget sits in its own @defer block with @placeholder / @loading / @error:",
+   "hasReadme": true
+  },
+  {
    "id": "dynamic-form",
    "title": "Angular Dynamic Form Builder",
    "desc": "This project is a dynamic form builder built with Angular 18 using standalone components and the Reactive Forms module. It takes a JSON schema and generates a form dynamically, applying standard and custom validations.",
@@ -432,6 +438,12 @@
    "id": "overlap-hawk",
    "title": "OverlapHawk",
    "desc": "Interval tree: a treap (balanced BST) ordered by (start, end), where every node stores the max end in its subtree. That one extra number lets a search skip whole subtrees.",
+   "hasReadme": true
+  },
+  {
+   "id": "palin-core",
+   "title": "PalinCore — Longest Palindromic Subsequence (interval DP)",
+   "desc": "lps(i, j): if s[i] == s[j] the matching ends wrap the best inner palindrome (2 + lps(i+1, j-1)); otherwise one end is not in the answer (max(lps(i+1, j), lps(i, j-1))). Implemented as plain recursion (counts calls), memoised recursion (counts calls and…",
    "hasReadme": true
   },
   {
@@ -1208,6 +1220,12 @@
    "id": "shed-guard",
    "title": "ShedGuard: a backpressure gateway that sheds load instead of queueing forever",
    "desc": "A FastAPI gateway in front of slow work (simulated at 0.5 to 2 s). It admits a bounded backlog, serves it by priority, and rejects the rest immediately with 503 and Retry-After.",
+   "hasReadme": true
+  },
+  {
+   "id": "slim-build",
+   "title": "SlimBuild — Docker multi-stage builds (static analysis only; no image was built)",
+   "desc": "Dockerfile.v1 is the naive single-stage image (full python:3.12.7, COPY . . before the install, pip cache kept, runs as root). Dockerfile is the multi-stage version: a builder stage installs requirements into /install with --no-cache-dir, and the final…",
    "hasReadme": true
   },
   {
